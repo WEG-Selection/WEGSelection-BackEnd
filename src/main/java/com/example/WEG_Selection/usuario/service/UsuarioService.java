@@ -48,9 +48,8 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
-        return new UsuarioPermissoesResponseDTO(
-                usuario.getId(),
-                usuario.getRole()
+        return usuarioMapper.toResponsePermission(
+                usuario
         );
     }
 
@@ -65,8 +64,11 @@ public class UsuarioService {
         usuario.setAtivo(request.ativo());
         usuario.setAtualizadoEm(request.atualizadoEm());
         usuario.setCriadoEm(request.criadoEm());
-        usuario.setUnidades(request.unidades());
+        usuario.setUnidade(request.unidade());
         usuario.setTurmas(request.turmas());
 
+        return usuarioMapper.toResponse(
+                usuario
+        );
     }
 }

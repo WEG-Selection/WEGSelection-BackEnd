@@ -51,18 +51,16 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.fullUpdate(id, request));
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<UsuarioResponseDTO> partialUpdate(
-            @PathVariable UUID id,
-            @Valid @RequestBody UsuarioUpdateRequestDTO partialRequest
-    ){
-        return ResponseEntity.ok(usuarioService.partialUpdate(id, partialRequest));
-    }
+    //@PatchMapping("/{id}")
+    //public ResponseEntity<UsuarioResponseDTO> partialUpdate(
+    //        @PathVariable UUID id,
+    //        @Valid @RequestBody UsuarioUpdateRequestDTO partialRequest
+    //){
+    //    return ResponseEntity.ok(usuarioService.partialUpdate(id, partialRequest));
+    //}
 
     @GetMapping("/{id}/permissoes")
     public ResponseEntity<UsuarioPermissoesResponseDTO> findPermissoesByUsuarioId(@PathVariable UUID id) {
         return ResponseEntity.ok(usuarioService.findPermissoesByUsuarioId(id));
     }
-
-
 }
