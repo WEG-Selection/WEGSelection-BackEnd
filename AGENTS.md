@@ -35,7 +35,7 @@ Todo código novo ou alterado deve sair **documentado**. Não entregue a tarefa 
 - DTOs de entrada e saída: `@Schema(description, example)` em cada campo. Exemplos **somente fictícios** (nunca CPF ou dado real).
 - Endpoints autenticados: `@SecurityRequirement(name = "bearerAuth")`. O login é o único público.
 - Se ainda não existir, crie uma única classe de configuração do OpenAPI (título, versão e o esquema `bearerAuth`) em `compartilhado/config`.
-- Dependência: se o `../pom.xml` não tiver o springdoc, confira a versão do Spring Boot e adicione o `springdoc-openapi-starter-webmvc-ui` compatível. Se houver dúvida sobre a versão, pergunte.
+- Dependência: se o `pom.xml` não tiver o springdoc, confira a versão do Spring Boot e adicione o `springdoc-openapi-starter-webmvc-ui` compatível. Se houver dúvida sobre a versão, pergunte.
 
 **Consistência com o contrato**
 - As anotações devem espelhar `specs/openapi.yaml` (rota, método, status, permissão). Se o código divergir do contrato, **pare e avise**; não altere o contrato por conta própria.
