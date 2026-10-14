@@ -1,10 +1,10 @@
 package com.example.WEG_Selection.usuario.dto;
 
+import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -18,6 +18,6 @@ public record UsuarioResponseDTO(
         Role role,
         LocalDateTime criadoEm,
         LocalDateTime atualizadoEm,
-        List<UnidadeResponseDTO> unidades,
-        List<TurmaResponseDTO> turmas
+        Unidade unidade,
+        Set<TurmaResponseDTO> turmas
 ) {}

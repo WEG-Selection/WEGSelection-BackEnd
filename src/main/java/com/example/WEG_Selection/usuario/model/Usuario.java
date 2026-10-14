@@ -1,9 +1,6 @@
 package com.example.WEG_Selection.usuario.model;
 
-package br.com.ctw.weg_selection.usuario.model;
-
-import br.com.ctw.weg_selection.curso.model.Turma;
-import br.com.ctw.weg_selection.unidade.model.Unidade;
+import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
@@ -56,13 +53,9 @@ public class Usuario {
     @Column(name = "atualizado_em")
     private LocalDateTime atualizadoEm;
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "usuario_unidade",
-            joinColumns = @JoinColumn(name = "usuario_id"),
-            inverseJoinColumns = @JoinColumn(name = "unidade_id")
-    )
-    private Set<Unidade> unidades = new HashSet<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "unidade_id")
+    private Unidade unidade;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
