@@ -1,0 +1,2868 @@
+openapi: 3.0.3
+info:
+  title: WEG Selection API
+  version: 0.1.0
+  description: Contrato derivado das specs 000 a 007, alinhado ao DER (ids bigint, um perfil por usuário com permissões fixas
+    por perfil). Matching por critérios, sem IA. Cada operação declara x-permission e x-spec.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+tags:
+- name: Acesso
+- name: Aprendizes e turmas
+- name: Conversas e interesses
+- name: Oportunidades
+- name: Matching
+- name: Indicações, entrevistas e alocação
+- name: Indicadores
+- name: Histórico
+paths:
+  /auth/login:
+    post:
+      tags:
+      - Acesso
+      summary: Autentica e devolve o token
+      operationId: post_auth_login
+      x-permission: pública
+      x-spec: '000'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                identificador:
+                  type: string
+                senha:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/logout:
+    post:
+      tags:
+      - Acesso
+      summary: Encerra a sessão
+      operationId: post_auth_logout
+      x-permission: autenticado
+      x-spec: '000'
+      responses:
+        '204':
+          description: Sucesso
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/me:
+    get:
+      tags:
+      - Acesso
+      summary: Usuário logado com perfis, permissões efetivas e escopo
+      operationId: get_auth_me
+      x-permission: autenticado
+      x-spec: '000'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /usuarios:
+    get:
+      tags:
+      - Acesso
+      summary: Lista colaboradores
+      operationId: get_usuarios
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      parameters:
+      - name: busca
+        in: query
+        schema:
+          type: string
+      - name: role
+        in: query
+        schema:
+          type: string
+          enum:
+          - COORDENADOR
+          - AUTOR_PROCESSO
+          - GESTAO_CTW
+          - ADMINISTRADOR
+      - name: ativo
+        in: query
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      tags:
+      - Acesso
+      summary: Cria colaborador
+      operationId: post_usuarios
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                email:
+                  type: string
+                matricula:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                  - COORDENADOR
+                  - AUTOR_PROCESSO
+                  - GESTAO_CTW
+                  - ADMINISTRADOR
+                unidadeId:
+                  type: integer
+                  format: int64
+                turmaIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflito (duplicidade ou estado inválido)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /usuarios/{id}:
+    get:
+      tags:
+      - Acesso
+      summary: Detalha colaborador
+      operationId: get_usuarios_id
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      tags:
+      - Acesso
+      summary: Edita dados, perfil ou ativa/desativa
+      operationId: patch_usuarios_id
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nome:
+                  type: string
+                ativo:
+                  type: boolean
+                role:
+                  type: string
+                  enum:
+                  - COORDENADOR
+                  - AUTOR_PROCESSO
+                  - GESTAO_CTW
+                  - ADMINISTRADOR
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /usuarios/{id}/escopo:
+    put:
+      tags:
+      - Acesso
+      summary: Define unidades, turmas e cursos do usuário
+      operationId: put_usuarios_id_escopo
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                unidadeId:
+                  type: integer
+                  format: int64
+                turmaIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /usuarios/{id}/permissoes:
+    get:
+      tags:
+      - Acesso
+      summary: Permissões do perfil do usuário (somente leitura)
+      operationId: get_usuarios_id_permissoes
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /perfis:
+    get:
+      tags:
+      - Acesso
+      summary: Perfis e suas permissões (matriz fixa)
+      operationId: get_perfis
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '000'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /unidades:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Lista unidades
+      operationId: get_unidades
+      x-permission: autenticado
+      x-spec: '001'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /cursos:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Lista cursos
+      operationId: get_cursos
+      x-permission: autenticado
+      x-spec: '001'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /turnos:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Lista turnos
+      operationId: get_turnos
+      x-permission: autenticado
+      x-spec: '001'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /turmas:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Lista turmas
+      operationId: get_turmas
+      x-permission: autenticado
+      x-spec: '001'
+      parameters:
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: cursoId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /turmas/{id}:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Detalha turma com contagem regressiva de formatura
+      operationId: get_turmas_id
+      x-permission: autenticado
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      tags:
+      - Aprendizes e turmas
+      summary: Edita informações da turma
+      operationId: patch_turmas_id
+      x-permission: TURMA_EDITAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dataInicio:
+                  type: string
+                dataFim:
+                  type: string
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Lista aprendizes (no escopo)
+      operationId: get_aprendizes
+      x-permission: APRENDIZ_VISUALIZAR
+      x-spec: '001'
+      parameters:
+      - name: busca
+        in: query
+        schema:
+          type: string
+      - name: turmaId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: cursoId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: situacao
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      tags:
+      - Aprendizes e turmas
+      summary: Cadastra aprendiz
+      operationId: post_aprendizes
+      x-permission: APRENDIZ_EDITAR
+      x-spec: '001'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nomeCompleto:
+                  type: string
+                cpf:
+                  type: string
+                matricula:
+                  type: string
+                turmaId:
+                  type: integer
+                  format: int64
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflito (duplicidade ou estado inválido)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/proximos-conclusao:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Aprendizes próximos da conclusão
+      operationId: get_aprendizes_proximos_conclusao
+      x-permission: APRENDIZ_VISUALIZAR
+      x-spec: '001'
+      parameters:
+      - name: dias
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Detalha aprendiz (CPF mascarado)
+      operationId: get_aprendizes_id
+      x-permission: APRENDIZ_VISUALIZAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    patch:
+      tags:
+      - Aprendizes e turmas
+      summary: Edita dados do aprendiz
+      operationId: patch_aprendizes_id
+      x-permission: APRENDIZ_EDITAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                telefone:
+                  type: string
+                endereco:
+                  type: string
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/academico:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Dados acadêmicos atuais e histórico
+      operationId: get_aprendizes_id_academico
+      x-permission: ACADEMICO_VISUALIZAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      tags:
+      - Aprendizes e turmas
+      summary: Atualiza dados acadêmicos (acrescenta ao histórico)
+      operationId: put_aprendizes_id_academico
+      x-permission: APRENDIZ_EDITAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modulo:
+                  type: string
+                mediaGlobal:
+                  type: number
+                frequenciaPercentual:
+                  type: number
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/conversas:
+    get:
+      tags:
+      - Conversas e interesses
+      summary: Histórico de conversas
+      operationId: get_aprendizes_id_conversas
+      x-permission: CONVERSA_VISUALIZAR
+      x-spec: '002'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: de
+        in: query
+        schema:
+          type: string
+      - name: ate
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      tags:
+      - Conversas e interesses
+      summary: Registra conversa
+      operationId: post_aprendizes_id_conversas
+      x-permission: CONVERSA_CRIAR
+      x-spec: '002'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                assunto:
+                  type: string
+                conteudo:
+                  type: string
+                competencias:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /areas-interesse:
+    get:
+      tags:
+      - Conversas e interesses
+      summary: Lista áreas de interesse ativas
+      operationId: get_areas_interesse
+      x-permission: autenticado
+      x-spec: '002'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/interesses:
+    put:
+      tags:
+      - Conversas e interesses
+      summary: Substitui as áreas de interesse do aprendiz
+      operationId: put_aprendizes_id_interesses
+      x-permission: APRENDIZ_EDITAR
+      x-spec: '002'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                areaInteresseIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades:
+    get:
+      tags:
+      - Oportunidades
+      summary: Lista oportunidades
+      operationId: get_oportunidades
+      x-permission: OPORTUNIDADE_VISUALIZAR
+      x-spec: '003'
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: area
+        in: query
+        schema:
+          type: string
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: disponivel
+        in: query
+        schema:
+          type: boolean
+      - name: busca
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    post:
+      tags:
+      - Oportunidades
+      summary: Cadastra oportunidade (incompleta → PENDENTE_COMPLEMENTO)
+      operationId: post_oportunidades
+      x-permission: OPORTUNIDADE_CRIAR
+      x-spec: '003'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo:
+                  type: string
+                area:
+                  type: string
+                quantidadeVagas:
+                  type: integer
+                localTrabalho:
+                  type: string
+                turno:
+                  type: string
+                prazoIndicacao:
+                  type: string
+                requisitos:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      descricao:
+                        type: string
+                      tipo:
+                        type: string
+                        enum:
+                        - TECNICO
+                        - COMPORTAMENTAL
+                      obrigatorio:
+                        type: boolean
+                      notaMinima:
+                        type: number
+                      disciplinaIds:
+                        type: array
+                        items:
+                          type: integer
+                          format: int64
+                      competenciaId:
+                        type: integer
+                        format: int64
+                perfilPesos:
+                  type: string
+                  enum:
+                  - EQUILIBRADO
+                  - FOCO_DESEMPENHO
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}:
+    get:
+      tags:
+      - Oportunidades
+      summary: Detalha oportunidade e disponibilidade
+      operationId: get_oportunidades_id
+      x-permission: OPORTUNIDADE_VISUALIZAR
+      x-spec: '003'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      tags:
+      - Oportunidades
+      summary: Edita oportunidade
+      operationId: put_oportunidades_id
+      x-permission: OPORTUNIDADE_EDITAR
+      x-spec: '003'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo:
+                  type: string
+                descricao:
+                  type: string
+                quantidadeVagas:
+                  type: integer
+                requisitos:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      descricao:
+                        type: string
+                      tipo:
+                        type: string
+                        enum:
+                        - TECNICO
+                        - COMPORTAMENTAL
+                      obrigatorio:
+                        type: boolean
+                      notaMinima:
+                        type: number
+                      disciplinaIds:
+                        type: array
+                        items:
+                          type: integer
+                          format: int64
+                      competenciaId:
+                        type: integer
+                        format: int64
+                perfilPesos:
+                  type: string
+                  enum:
+                  - EQUILIBRADO
+                  - FOCO_DESEMPENHO
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}/status:
+    patch:
+      tags:
+      - Oportunidades
+      summary: Altera status (transições válidas)
+      operationId: patch_oportunidades_id_status
+      x-permission: OPORTUNIDADE_ALTERAR_STATUS
+      x-spec: '003'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}/coordenadores:
+    put:
+      tags:
+      - Oportunidades
+      summary: Define coordenadores que podem indicar
+      operationId: put_oportunidades_id_coordenadores
+      x-permission: OPORTUNIDADE_EDITAR
+      x-spec: '003'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuarioIds:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/ranking:
+    get:
+      tags:
+      - Matching
+      summary: Classificação técnica e posição na turma
+      operationId: get_aprendizes_id_ranking
+      x-permission: RANKING_VISUALIZAR
+      x-spec: '004'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /turmas/{id}/ranking:
+    get:
+      tags:
+      - Matching
+      summary: Ranking técnico da turma
+      operationId: get_turmas_id_ranking
+      x-permission: RANKING_VISUALIZAR
+      x-spec: '004'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}/indicacoes:
+    post:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Registra indicação
+      operationId: post_oportunidades_id_indicacoes
+      x-permission: INDICACAO_CRIAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                aprendizId:
+                  type: integer
+                  format: int64
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflito (duplicidade ou estado inválido)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes:
+    get:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Lista e acompanha indicações
+      operationId: get_indicacoes
+      x-permission: INDICACAO_VISUALIZAR
+      x-spec: '005'
+      parameters:
+      - name: oportunidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: aprendizId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes/{id}/status:
+    patch:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Altera status da indicação
+      operationId: patch_indicacoes_id_status
+      x-permission: INDICACAO_ALTERAR_STATUS
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes/{id}/cancelar:
+    post:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Cancela a indicação (RETIRADA)
+      operationId: post_indicacoes_id_cancelar
+      x-permission: INDICACAO_CANCELAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motivo:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /entrevistas:
+    get:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Lista entrevistas
+      operationId: get_entrevistas
+      x-permission: ENTREVISTA_VISUALIZAR
+      x-spec: '005'
+      parameters:
+      - name: oportunidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes/{id}/entrevista:
+    post:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Agenda entrevista
+      operationId: post_indicacoes_id_entrevista
+      x-permission: ENTREVISTA_CRIAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dataHora:
+                  type: string
+                local:
+                  type: string
+                observacao:
+                  type: string
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /entrevistas/{id}:
+    patch:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Reagenda, cancela ou marca não comparecimento
+      operationId: patch_entrevistas_id
+      x-permission: ENTREVISTA_EDITAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dataHora:
+                  type: string
+                local:
+                  type: string
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /entrevistas/{id}/resultado:
+    put:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Registra o retorno da entrevista
+      operationId: put_entrevistas_id_resultado
+      x-permission: RESULTADO_REGISTRAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resultado:
+                  type: string
+                observacao:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes/{id}/alocacao:
+    post:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Aloca o aprendiz aprovado
+      operationId: post_indicacoes_id_alocacao
+      x-permission: ALOCACAO_CRIAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                areaDestino:
+                  type: string
+                dataAlocacao:
+                  type: string
+                responsavelId:
+                  type: integer
+                  format: int64
+      responses:
+        '201':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /alocacoes/{id}:
+    patch:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Atualiza ou encerra a alocação
+      operationId: patch_alocacoes_id
+      x-permission: ALOCACAO_CRIAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                areaDestino:
+                  type: string
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprovados:
+    get:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Lista aprendizes aprovados
+      operationId: get_aprovados
+      x-permission: APROVADOS_VISUALIZAR
+      x-spec: '005'
+      parameters:
+      - name: busca
+        in: query
+        schema:
+          type: string
+      - name: turmaId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: cursoId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: turno
+        in: query
+        schema:
+          type: string
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprovados/{id}:
+    get:
+      tags:
+      - Indicações, entrevistas e alocação
+      summary: Detalhe do aprovado, vaga e contratação
+      operationId: get_aprovados_id
+      x-permission: APROVADOS_VISUALIZAR
+      x-spec: '005'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /dashboard/resumo:
+    get:
+      tags:
+      - Indicadores
+      summary: Totais, taxa de alocação e situação
+      operationId: get_dashboard_resumo
+      x-permission: INDICADORES_VISUALIZAR
+      x-spec: '006'
+      parameters:
+      - name: turmaId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /dashboard/turmas:
+    get:
+      tags:
+      - Indicadores
+      summary: Comparativo por turma
+      operationId: get_dashboard_turmas
+      x-permission: INDICADORES_VISUALIZAR
+      x-spec: '006'
+      parameters:
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicadores/oportunidades:
+    get:
+      tags:
+      - Indicadores
+      summary: Vagas abertas x cadastradas e por status
+      operationId: get_indicadores_oportunidades
+      x-permission: INDICADORES_VISUALIZAR
+      x-spec: '006'
+      parameters:
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}/historico:
+    get:
+      tags:
+      - Histórico
+      summary: Histórico de alterações da oportunidade
+      operationId: get_oportunidades_id_historico
+      x-permission: HISTORICO_VISUALIZAR
+      x-spec: '007'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /indicacoes/{id}/historico:
+    get:
+      tags:
+      - Histórico
+      summary: Histórico de alterações da indicação
+      operationId: get_indicacoes_id_historico
+      x-permission: HISTORICO_VISUALIZAR
+      x-spec: '007'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/historico:
+    get:
+      tags:
+      - Histórico
+      summary: Histórico de alterações do aprendiz
+      operationId: get_aprendizes_id_historico
+      x-permission: HISTORICO_VISUALIZAR
+      x-spec: '007'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /oportunidades/{id}/candidatos:
+    get:
+      tags:
+      - Matching
+      summary: Candidatos ranqueados por critérios (consulta pura, não altera estado)
+      x-permission: CANDIDATOS_VISUALIZAR
+      x-spec: '004'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: perfilPesos
+        in: query
+        schema:
+          type: string
+          enum:
+          - EQUILIBRADO
+          - FOCO_DESEMPENHO
+      - name: frequenciaMin
+        in: query
+        schema:
+          type: number
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /perfis-pesos:
+    get:
+      tags:
+      - Matching
+      summary: Perfis de pesos prontos
+      x-permission: autenticado
+      x-spec: '004'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /competencias:
+    get:
+      tags:
+      - Conversas e interesses
+      summary: Catálogo fixo de competências (tags)
+      x-permission: autenticado
+      x-spec: '002'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /disciplinas:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Disciplinas (filtro por curso)
+      x-permission: autenticado
+      x-spec: '001'
+      parameters:
+      - name: cursoId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /aprendizes/{id}/notas:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Notas por disciplina
+      x-permission: ACADEMICO_VISUALIZAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    put:
+      tags:
+      - Aprendizes e turmas
+      summary: Atualiza notas por disciplina
+      x-permission: APRENDIZ_EDITAR
+      x-spec: '001'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notas:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      disciplinaId:
+                        type: integer
+                        format: int64
+                      nota:
+                        type: number
+                        minimum: 0
+                        maximum: 10
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
