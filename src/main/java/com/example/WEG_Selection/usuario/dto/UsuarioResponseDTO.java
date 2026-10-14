@@ -18,6 +18,6 @@ public record UsuarioResponseDTO(
         Role role,
         LocalDateTime criadoEm,
         LocalDateTime atualizadoEm,
-        List<UnidadeResponseDTO> unidades,
-        List<TurmaResponseDTO> turmas
+        Set<UnidadeResponseDTO> unidades,
+        Set<TurmaResponseDTO> turmas
 ) {}
