@@ -13,8 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.UUID;
-
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -29,7 +27,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO findById(UUID id) {
+    public UsuarioResponseDTO findById(Long id) {
         return usuarioRepository.findById(id)
                 .map(usuarioMapper::toResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
@@ -43,7 +41,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioPermissoesResponseDTO findPermissoesByUsuarioId(UUID id) {
+    public UsuarioPermissoesResponseDTO findPermissoesByUsuarioId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
