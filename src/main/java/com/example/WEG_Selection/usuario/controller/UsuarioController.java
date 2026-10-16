@@ -24,7 +24,9 @@ public class UsuarioController {
     private final UsuarioService usuarioService;
 
     @GetMapping
-    public ResponseEntity<Page<UsuarioResponseDTO>> findAll(Pageable pageable) {
+    public ResponseEntity<Page<UsuarioResponseDTO>> findAll(
+            Pageable pageable
+    ){
         return ResponseEntity.ok(usuarioService.findAll(pageable));
     }
 
