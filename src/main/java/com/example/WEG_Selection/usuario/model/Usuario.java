@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.usuario.model;
 
+import com.example.WEG_Selection.turma.model.Turma;
+import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
@@ -7,6 +9,8 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "usuario")
@@ -14,34 +18,44 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Builder
 public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String nome;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(name = "senha_hash", nullable = false)
+    @Column(name = "senha_hash", nullable = false, length = 255)
     private String senhaHash;
 
-    @Column(nullable = false)
+    @Column(unique = true, length = 50)
     private String matricula;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 30)
     private Role role;
 
-    @Column(name = "unidade_id")
-    private Long unidadeId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "unidade_id")
+    private Unidade unidade;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "usuario_turma",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "turma_id")
+    )
+    @Builder.Default
+    private Set<Turma> turmas = new HashSet<>();
 
     @Column(nullable = false)
+    @Builder.Default
     private Boolean ativo = true;
 
     @CreationTimestamp

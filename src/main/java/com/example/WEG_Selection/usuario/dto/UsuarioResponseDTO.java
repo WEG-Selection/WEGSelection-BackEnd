@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.usuario.dto;
 
+import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import lombok.Builder;
@@ -14,7 +15,7 @@ public record UsuarioResponseDTO(
         String matricula,
         Boolean ativo,
         Role role,
-        Long unidadeId,
+        UnidadeResponseDTO unidade,
         LocalDateTime criadoEm,
         LocalDateTime atualizadoEm
 ) {}
