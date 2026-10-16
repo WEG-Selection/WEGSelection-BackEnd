@@ -1,11 +1,9 @@
 package com.example.WEG_Selection.usuario.dto;
 
 import com.example.WEG_Selection.usuario.model.enums.Role;
-
-import java.util.Set;
-import java.util.UUID;
+import lombok.Builder;
 
 public record UsuarioPermissoesResponseDTO(
-        UUID usuarioId,
+        Long usuarioId,
         Role role
 ) {}

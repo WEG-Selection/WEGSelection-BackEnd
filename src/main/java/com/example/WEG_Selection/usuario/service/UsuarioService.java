@@ -4,6 +4,7 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
+import com.example.WEG_Selection.usuario.dto.UsuarioUpdateRequestDTO;
 import com.example.WEG_Selection.usuario.mapper.UsuarioMapper;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -12,8 +13,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +28,7 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioResponseDTO findById(UUID id) {
+    public UsuarioResponseDTO findById(Long id) {
         return usuarioRepository.findById(id)
                 .map(usuarioMapper::toResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
@@ -43,13 +42,31 @@ public class UsuarioService {
     }
 
     @Transactional(readOnly = true)
-    public UsuarioPermissoesResponseDTO findPermissoesByUsuarioId(UUID id) {
+    public UsuarioPermissoesResponseDTO findPermissoesByUsuarioId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
-        return new UsuarioPermissoesResponseDTO(
-                usuario.getId(),
-                usuario.getRole()
+        return usuarioMapper.toResponsePermission(
+                usuario
+        );
+    }
+
+    public UsuarioResponseDTO fullUpdate(UUID id, UsuarioUpdateRequestDTO request){
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        usuario.setNome(request.nome());
+        usuario.setEmail(request.email());
+        usuario.setMatricula(request.matricula());
+        usuario.setRole(request.role());
+        usuario.setAtivo(request.ativo());
+        usuario.setAtualizadoEm(request.atualizadoEm());
+        usuario.setCriadoEm(request.criadoEm());
+        usuario.setUnidade(request.unidade());
+        usuario.setTurmas(request.turmas());
+
+        return usuarioMapper.toResponse(
+                usuario
         );
     }
 }

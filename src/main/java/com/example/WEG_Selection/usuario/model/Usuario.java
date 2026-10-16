@@ -1,9 +1,5 @@
 package com.example.WEG_Selection.usuario.model;
 
-package br.com.ctw.weg_selection.usuario.model;
-
-import br.com.ctw.weg_selection.curso.model.Turma;
-import br.com.ctw.weg_selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
@@ -11,9 +7,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Table(name = "usuario")
@@ -25,9 +18,9 @@ import java.util.UUID;
 public class Usuario {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
-    private UUID id;
+    private Long id;
 
     @Column(nullable = false)
     private String nome;
@@ -35,18 +28,21 @@ public class Usuario {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "senha_hash",nullable = false, unique = true)
+    @Column(name = "senha_hash", nullable = false)
     private String senhaHash;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String matricula;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    @Column(name = "unidade_id")
+    private Long unidadeId;
 
     @Column(nullable = false)
     private Boolean ativo = true;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "role", nullable = false)
-    private Role role;
 
     @CreationTimestamp
     @Column(name = "criado_em", updatable = false)
@@ -55,20 +51,4 @@ public class Usuario {
     @UpdateTimestamp
     @Column(name = "atualizado_em")
     private LocalDateTime atualizadoEm;
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "usuario_unidade",
-            joinColumns = @JoinColumn(name = "usuario_id"),
-            inverseJoinColumns = @JoinColumn(name = "unidade_id")
-    )
-    private Set<Unidade> unidades = new HashSet<>();
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "usuario_turma",
-            joinColumns = @JoinColumn(name = "usuario_id"),
-            inverseJoinColumns = @JoinColumn(name = "turma_id")
-    )
-    private Set<Turma> turmas = new HashSet<>();
 }
