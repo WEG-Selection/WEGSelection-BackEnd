@@ -1,13 +1,23 @@
 package com.example.WEG_Selection.usuario.mapper;
 
+import com.example.WEG_Selection.turma.model.Turma;
+import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
+import com.example.WEG_Selection.unidade.mapper.UnidadeMapper;
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import com.example.WEG_Selection.usuario.model.Usuario;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Component
+@RequiredArgsConstructor
 public class UsuarioMapper {
+
+    private final UnidadeMapper unidadeMapper;
 
     public Usuario toEntity(UsuarioRequestDTO request) {
         if (request == null) {
@@ -17,11 +27,10 @@ public class UsuarioMapper {
         Usuario usuario = new Usuario();
         usuario.setNome(request.nome());
         usuario.setEmail(request.email());
-        usuario.setSenhaHash(request.senhaHash());
+        usuario.setSenhaHash(request.senha());
         usuario.setMatricula(request.matricula());
-        usuario.setAtivo(request.ativo());
         usuario.setRole(request.role());
-        usuario.setUnidadeId(request.unidadeId());
+        usuario.setAtivo(true);
 
         return usuario;
     }
@@ -31,6 +40,10 @@ public class UsuarioMapper {
             return null;
         }
 
+        UnidadeResponseDTO unidadeDTO = (entity.getUnidade() != null)
+                ? unidadeMapper.toResponse(entity.getUnidade())
+                : null;
+
         return UsuarioResponseDTO.builder()
                 .id(entity.getId())
                 .nome(entity.getNome())
@@ -38,9 +51,30 @@ public class UsuarioMapper {
                 .matricula(entity.getMatricula())
                 .ativo(entity.getAtivo())
                 .role(entity.getRole())
-                .unidadeId(entity.getUnidadeId())
+                .unidade(unidadeDTO)
                 .criadoEm(entity.getCriadoEm())
                 .atualizadoEm(entity.getAtualizadoEm())
                 .build();
+    }
+
+    public UsuarioPermissoesResponseDTO toResponsePermission(Usuario usuario) {
+        if (usuario == null) return null;
+
+        Long unidadeId = usuario.getUnidade().getId();
+
+        Set<Long> turmasIds = new HashSet<>();
+        if (usuario.getTurmas() != null) {
+            for (Turma turma : usuario.getTurmas()) {
+                turmasIds.add(turma.getId());
+            }
+        }
+
+        return new UsuarioPermissoesResponseDTO(
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getRole(),
+                unidadeId,
+                turmasIds
+        );
     }
 }

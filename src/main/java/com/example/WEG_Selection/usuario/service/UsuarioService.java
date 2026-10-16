@@ -1,6 +1,8 @@
 package com.example.WEG_Selection.usuario.service;
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.unidade.model.Unidade;
+import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final UnidadeRepository unidadeRepository;
     private final UsuarioMapper usuarioMapper;
 
     @Transactional(readOnly = true)
@@ -37,6 +40,13 @@ public class UsuarioService {
     @Transactional
     public UsuarioResponseDTO create(UsuarioRequestDTO request) {
         Usuario usuario = usuarioMapper.toEntity(request);
+
+        if (request.unidade().id() != null) {
+            Unidade unidade = unidadeRepository.findById(request.unidade().id())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada com id: " + request.unidade().id()));
+            usuario.setUnidade(unidade);
+        }
+
         usuario = usuarioRepository.save(usuario);
         return usuarioMapper.toResponse(usuario);
     }
@@ -46,12 +56,32 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
-        return usuarioMapper.toResponsePermission(
-                usuario
-        );
+        return usuarioMapper.toResponsePermission(usuario);
     }
 
-    public UsuarioResponseDTO fullUpdate(UUID id, UsuarioUpdateRequestDTO request){
+    @Transactional
+    public UsuarioResponseDTO partialUpdate(Long id, UsuarioUpdateRequestDTO request) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        if (request.nome() != null) usuario.setNome(request.nome());
+        if (request.email() != null) usuario.setEmail(request.email());
+        if (request.matricula() != null) usuario.setMatricula(request.matricula());
+        if (request.role() != null) usuario.setRole(request.role());
+        if (request.ativo() != null) usuario.setAtivo(request.ativo());
+
+        if (request.unidade() != null && request.unidade().id() != null) {
+            Unidade unidade = unidadeRepository.findById(request.unidade().id())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada com id: " + request.unidade().id()));
+            usuario.setUnidade(unidade);
+        }
+
+        usuario = usuarioRepository.save(usuario);
+        return usuarioMapper.toResponse(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponseDTO fullUpdate(Long id, UsuarioUpdateRequestDTO request) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
@@ -60,13 +90,16 @@ public class UsuarioService {
         usuario.setMatricula(request.matricula());
         usuario.setRole(request.role());
         usuario.setAtivo(request.ativo());
-        usuario.setAtualizadoEm(request.atualizadoEm());
-        usuario.setCriadoEm(request.criadoEm());
-        usuario.setUnidade(request.unidade());
-        usuario.setTurmas(request.turmas());
 
-        return usuarioMapper.toResponse(
-                usuario
-        );
+        if (request.unidade() != null) {
+            Unidade unidade = unidadeRepository.findById(request.unidade().id())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada com id: " + request.unidade().id()));
+            usuario.setUnidade(unidade);
+        } else {
+            usuario.setUnidade(null);
+        }
+
+        usuario = usuarioRepository.save(usuario);
+        return usuarioMapper.toResponse(usuario);
     }
 }
