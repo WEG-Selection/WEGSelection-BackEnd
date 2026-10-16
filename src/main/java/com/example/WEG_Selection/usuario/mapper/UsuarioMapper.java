@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.usuario.mapper;
 
+import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -18,7 +19,7 @@ public class UsuarioMapper {
         usuario.setEmail(request.email());
         usuario.setSenhaHash(request.senhaHash());
         usuario.setMatricula(request.matricula());
-        usuario.setAtivo(request.ativo() != null ? request.ativo() : true);
+        usuario.setAtivo(request.ativo());
         usuario.setRole(request.role());
         usuario.setUnidadeId(request.unidadeId());
 

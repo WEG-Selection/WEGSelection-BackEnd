@@ -4,6 +4,7 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
+import com.example.WEG_Selection.usuario.dto.UsuarioUpdateRequestDTO;
 import com.example.WEG_Selection.usuario.mapper.UsuarioMapper;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -45,9 +46,27 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
-        return new UsuarioPermissoesResponseDTO(
-                usuario.getId(),
-                usuario.getRole()
+        return usuarioMapper.toResponsePermission(
+                usuario
+        );
+    }
+
+    public UsuarioResponseDTO fullUpdate(UUID id, UsuarioUpdateRequestDTO request){
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        usuario.setNome(request.nome());
+        usuario.setEmail(request.email());
+        usuario.setMatricula(request.matricula());
+        usuario.setRole(request.role());
+        usuario.setAtivo(request.ativo());
+        usuario.setAtualizadoEm(request.atualizadoEm());
+        usuario.setCriadoEm(request.criadoEm());
+        usuario.setUnidade(request.unidade());
+        usuario.setTurmas(request.turmas());
+
+        return usuarioMapper.toResponse(
+                usuario
         );
     }
 }
