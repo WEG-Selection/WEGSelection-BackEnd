@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.usuario.dto;
 
+import com.example.WEG_Selection.turma.dto.TurmaResponseDTO;
+import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import lombok.Builder;
@@ -15,6 +17,6 @@ public record UsuarioUpdateRequestDTO (
     Role role,
     LocalDateTime criadoEm,
     LocalDateTime atualizadoEm,
-    Unidade unidade,
-    Set<Turma> turmas
+    UnidadeResponseDTO unidade,
+    Set<TurmaResponseDTO> turmas
 ) {}

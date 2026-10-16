@@ -2,7 +2,9 @@ package com.example.WEG_Selection.turma.mapper;
 
 import com.example.WEG_Selection.turma.dto.TurmaResponseDTO;
 import com.example.WEG_Selection.turma.model.Turma;
+import org.springframework.stereotype.Component;
 
+@Component
 public class TurmaMapper {
 
     public TurmaResponseDTO toResponse(Turma entity){
