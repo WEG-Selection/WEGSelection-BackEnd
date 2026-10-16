@@ -1,4 +1,76 @@
 package com.example.WEG_Selection.compartilhado.security;
 
+import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
+import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+
+/**
+ * Configuração do Spring Security para a API: stateless, sem sessão e com CSRF desativado.
+ *
+ * <p>Rotas públicas: apenas {@code POST /api/v1/auth/login} e a documentação OpenAPI/Swagger;
+ * todo o restante exige autenticação. Registra o {@link JwtAuthenticationFilter} e o
+ * {@link PasswordEncoder} (BCrypt). Erros de autenticação e autorização respondem
+ * {@code 401} e {@code 403} em {@code application/problem+json}.</p>
+ *
+ * <p>Atende RF01-A1, RF01-A2, RF01-A5, RF01-A6 e RF01-A8 (specs/000-login-perfis-e-permissoes).</p>
+ */
+@Configuration
 public class SecurityConfig {
+
+    private static final String LOGIN = "/api/v1/auth/login";
+
+    private static final String[] DOCUMENTACAO = {
+            "/v3/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"
+    };
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            JwtService jwtService,
+            UsuarioRepository usuarioRepository,
+            MatrizPermissoes matrizPermissoes,
+            AutenticacaoEntryPoint entryPoint,
+            AcessoNegadoHandler acessoNegadoHandler) throws Exception {
+
+        JwtAuthenticationFilter jwtAuthenticationFilter =
+                new JwtAuthenticationFilter(jwtService, usuarioRepository, matrizPermissoes, entryPoint);
+
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(sessao ->
+                        sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers(HttpMethod.POST, LOGIN).permitAll()
+                        .requestMatchers(DOCUMENTACAO).permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .anyRequest().authenticated())
+                .exceptionHandling(excecoes -> excecoes
+                        .authenticationEntryPoint(entryPoint)
+                        .accessDeniedHandler(acessoNegadoHandler))
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
+    }
+
+    /**
+     * Codificador de senhas usado no login e no cadastro de usuários.
+     *
+     * @return {@link BCryptPasswordEncoder}, conforme RF01-A5 (senha só como hash BCrypt)
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 }
