@@ -4,7 +4,9 @@ import com.example.WEG_Selection.acesso.model.enums.Permissao;
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.dto.LoginRequest;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
+import com.example.WEG_Selection.auth.dto.UsuarioLogadoResponse;
 import com.example.WEG_Selection.compartilhado.exception.CredenciaisInvalidasException;
+import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +25,7 @@ import java.util.List;
  * <strong>mesma</strong> {@link CredenciaisInvalidasException}, sem revelar o motivo e sem
  * registrar a senha (RF01-A2 e RF01-A5).</p>
  *
- * <p>Atende RF01-A1, RF01-A2 e RF01-A5 (specs/000-login-perfis-e-permissoes).</p>
+ * <p>Atende RF01-A1, RF01-A2, RF01-A3, RF01-A5 e RF01-A6 (specs/000-login-perfis-e-permissoes).</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -71,6 +73,41 @@ public class AuthService {
                 .tipo("Bearer")
                 .expiraEm(jwtService.expiracaoEm())
                 .usuario(autenticado)
+                .build();
+    }
+
+    /**
+     * Monta os dados do usuário logado para o {@code GET /auth/me}, relendo o usuário e as
+     * permissões do seu perfil <strong>atual</strong> no banco a cada chamada — por isso a troca
+     * de perfil vale imediatamente, sem depender do conteúdo do token (RF01-A6).
+     *
+     * @param usuarioId id do usuário autenticado, extraído do token pelo filtro
+     * @return {@link UsuarioLogadoResponse} com id, nome, perfil, permissões e escopo
+     * @throws CredenciaisInvalidasException se o usuário não existir ou estiver inativo
+     */
+    @Transactional(readOnly = true)
+    public UsuarioLogadoResponse usuarioLogado(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
+                .orElseThrow(CredenciaisInvalidasException::new);
+
+        List<String> permissoes = matrizPermissoes.permissoesDe(usuario.getRole()).stream()
+                .map(Permissao::name)
+                .sorted()
+                .toList();
+
+        List<Long> turmaIds = usuario.getTurmas() == null
+                ? List.of()
+                : usuario.getTurmas().stream().map(Turma::getId).sorted().toList();
+
+        Long unidadeId = usuario.getUnidade() != null ? usuario.getUnidade().getId() : null;
+
+        return UsuarioLogadoResponse.builder()
+                .id(usuario.getId())
+                .nome(usuario.getNome())
+                .perfil(usuario.getRole())
+                .permissoes(permissoes)
+                .escopo(new UsuarioLogadoResponse.Escopo(unidadeId, turmaIds))
                 .build();
     }
 
