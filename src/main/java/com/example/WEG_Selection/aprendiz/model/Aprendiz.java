@@ -8,8 +8,14 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 
+/**
+ * Aprendiz do programa, com dados acadêmicos atuais e vínculo a uma turma.
+ *
+ * <p>Os carimbos de data usam {@code timestamptz}, conforme o DER v3
+ * (specs/001-aprendizes-e-turmas).</p>
+ */
 @Entity
 @Table(name = "aprendiz")
 @Getter
@@ -68,9 +74,9 @@ public class Aprendiz {
 
     @CreationTimestamp
     @Column(name = "criado_em", updatable = false)
-    private LocalDateTime criadoEm;
+    private OffsetDateTime criadoEm;
 
     @UpdateTimestamp
     @Column(name = "atualizado_em")
-    private LocalDateTime atualizadoEm;
+    private OffsetDateTime atualizadoEm;
 }

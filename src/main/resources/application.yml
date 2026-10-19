@@ -1,0 +1,44 @@
+# ============================================================================
+# Configuracao do WEG Selection.
+# Schema unico: weg_selection. Migracoes versionadas via Flyway (db/migration).
+# O JPA apenas VALIDA o schema (ddl-auto=validate); nunca o altera em runtime.
+# Acesso por permissao do perfil; matching por criterios, sem IA.
+# ============================================================================
+
+spring:
+  application:
+    name: WEG-Selection
+
+  datasource:
+    # Conexao DIRETA com o Neon (sem pooler, sem "-pooler" no host).
+    # currentSchema fixa o schema unico em weg_selection.
+    url: jdbc:postgresql://ep-spring-bar-b68ho1p9.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&currentSchema=weg_selection
+    username: neondb_owner
+    password: npg_Sr5uCFwWf6zA
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      max-lifetime: 600000
+      idle-timeout: 300000
+      keepalive-time: 30000
+
+  jpa:
+    # validate: o schema e responsabilidade do Flyway; o Hibernate so confere.
+    hibernate:
+      ddl-auto: validate
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        default_schema: weg_selection
+
+  flyway:
+    # V1__schema_inicial.sql cria o schema weg_selection do zero (sem seed).
+    enabled: true
+    locations: classpath:db/migration
+    default-schema: weg_selection
+    schemas: weg_selection
+
+# Segredos de aplicacao vem de variavel de ambiente (JWT_SECRET,
+# DEV_ADMIN_PASSWORD), conforme specs/constitution.md (regra 4).
+app:
+  jwt:
+    expiration-minutes: 60
