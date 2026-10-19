@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.curso.model;
 
+import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.turma.model.Turma;
 import jakarta.persistence.*;
 import lombok.*;
@@ -33,4 +34,8 @@ public class Curso {
     @OneToMany(mappedBy = "curso", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Turma> turmas = new ArrayList<>();
+
+    @OneToMany(mappedBy = "curso", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Disciplina> disciplinas = new ArrayList<>();
 }
