@@ -28,6 +28,14 @@ public class UsuarioMapper {
 
     private final UnidadeMapper unidadeMapper;
 
+    /**
+     * Monta a entidade a partir do formulário de cadastro. A senha <strong>não</strong> é
+     * copiada aqui: quem grava o hash BCrypt é o {@link com.example.WEG_Selection.usuario.service.UsuarioService},
+     * com o {@code PasswordEncoder} (RF01-A5).
+     *
+     * @param request dados do cadastro
+     * @return a entidade montada, sem senha
+     */
     public Usuario toEntity(UsuarioRequestDTO request) {
         if (request == null) {
             return null;
@@ -36,7 +44,6 @@ public class UsuarioMapper {
         Usuario usuario = new Usuario();
         usuario.setNome(request.nome());
         usuario.setEmail(request.email());
-        usuario.setSenhaHash(request.senha());
         usuario.setMatricula(request.matricula());
         usuario.setRole(request.role());
         usuario.setAtivo(true);

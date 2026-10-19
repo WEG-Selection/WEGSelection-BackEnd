@@ -34,7 +34,7 @@ paths:
             schema:
               type: object
               properties:
-                identificador:
+                email:
                   type: string
                 senha:
                   type: string
