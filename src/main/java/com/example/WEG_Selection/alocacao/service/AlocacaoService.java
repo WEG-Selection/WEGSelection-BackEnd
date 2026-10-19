@@ -1,94 +1,75 @@
 package com.example.WEG_Selection.alocacao.service;
 
-import com.example.WEG_Selection.alocacao.dto.AlocacaoRequestDTO;
 import com.example.WEG_Selection.alocacao.dto.AlocacaoResponseDTO;
+import com.example.WEG_Selection.alocacao.dto.AtualizarAlocacaoRequestDTO;
 import com.example.WEG_Selection.alocacao.mapper.AlocacaoMapper;
 import com.example.WEG_Selection.alocacao.model.Alocacao;
+import com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao;
 import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
-import com.example.WEG_Selection.disciplina.model.Disciplina;
-import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
-import com.example.WEG_Selection.turma.model.Turma;
-import com.example.WEG_Selection.turma.repository.TurmaRepository;
-import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Atualização e encerramento de alocação (RF17-A2).
+ *
+ * <p>Só existem as transições previstas na máquina de estados: {@code ATIVA} →
+ * {@code ENCERRADA} | {@code CANCELADA}; encerrar/cancelar devolve o aprendiz à situação
+ * derivada {@code SEM_OPORTUNIDADE} (constituição, regra 5).</p>
+ *
+ * <p>Atende RF17-A2 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class AlocacaoService {
 
     private final AlocacaoRepository alocacaoRepository;
-    private final TurmaRepository turmaRepository;
-    private final DisciplinaRepository disciplinaRepository;
     private final UsuarioRepository usuarioRepository;
     private final AlocacaoMapper alocacaoMapper;
 
-    @Transactional(readOnly = true)
-    public Page<AlocacaoResponseDTO> findAll(Pageable pageable) {
-        return alocacaoRepository.findAll(pageable)
-                .map(alocacaoMapper::toResponse);
-    }
-
-    @Transactional(readOnly = true)
-    public AlocacaoResponseDTO findById(Long id) {
-        return alocacaoRepository.findById(id)
-                .map(alocacaoMapper::toResponse)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Alocação não encontrada com id: " + id));
-    }
-
+    /**
+     * Atualiza área, data, responsável e/ou status de uma alocação (PATCH parcial).
+     *
+     * @param id id da alocação
+     * @param request campos a alterar; os nulos são ignorados
+     * @return a alocação atualizada
+     * @throws RecursoNaoEncontradoException se a alocação ou o responsável informado não existir
+     * @throws RegraDeNegocioException se o status informado não for uma transição válida (RF17-A2)
+     */
     @Transactional
-    public AlocacaoResponseDTO create(AlocacaoRequestDTO request) {
-        Turma turma = turmaRepository.findById(request.turmaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com id: " + request.turmaId()));
-
-        Disciplina disciplina = disciplinaRepository.findById(request.disciplinaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Disciplina não encontrada com id: " + request.disciplinaId()));
-
-        Usuario instrutor = null;
-        if (request.instrutorId() != null) {
-            instrutor = usuarioRepository.findById(request.instrutorId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário instrutor não encontrado com id: " + request.instrutorId()));
-        }
-
-        Alocacao alocacao = Alocacao.builder()
-                .turma(turma)
-                .disciplina(disciplina)
-                .instrutor(instrutor)
-                .cargaHorariaAlocada(request.cargaHorariaAlocada())
-                .build();
-
-        alocacao = alocacaoRepository.save(alocacao);
-        return alocacaoMapper.toResponse(alocacao);
-    }
-
-    @Transactional
-    public AlocacaoResponseDTO update(Long id, AlocacaoRequestDTO request) {
+    public AlocacaoResponseDTO atualizar(Long id, AtualizarAlocacaoRequestDTO request) {
         Alocacao alocacao = alocacaoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Alocação não encontrada com id: " + id));
 
-        Turma turma = turmaRepository.findById(request.turmaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com id: " + request.turmaId()));
-
-        Disciplina disciplina = disciplinaRepository.findById(request.disciplinaId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Disciplina não encontrada com id: " + request.disciplinaId()));
-
-        Usuario instrutor = null;
-        if (request.instrutorId() != null) {
-            instrutor = usuarioRepository.findById(request.instrutorId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário instrutor não encontrado com id: " + request.instrutorId()));
+        if (request.areaDestino() != null) {
+            alocacao.setAreaDestino(request.areaDestino());
         }
-
-        alocacao.setTurma(turma);
-        alocacao.setDisciplina(disciplina);
-        alocacao.setInstrutor(instrutor);
-        alocacao.setCargaHorariaAlocada(request.cargaHorariaAlocada());
+        if (request.dataAlocacao() != null) {
+            alocacao.setDataAlocacao(request.dataAlocacao());
+        }
+        if (request.responsavelId() != null) {
+            alocacao.setResponsavel(usuarioRepository.findById(request.responsavelId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Responsável não encontrado com id: " + request.responsavelId())));
+        }
+        if (request.status() != null) {
+            aplicarTransicao(alocacao, request.status());
+        }
 
         alocacao = alocacaoRepository.save(alocacao);
         return alocacaoMapper.toResponse(alocacao);
+    }
+
+    private void aplicarTransicao(Alocacao alocacao, StatusAlocacao novoStatus) {
+        boolean transicaoValida = alocacao.getStatus() == StatusAlocacao.ATIVA
+                && (novoStatus == StatusAlocacao.ENCERRADA || novoStatus == StatusAlocacao.CANCELADA);
+
+        if (!transicaoValida) {
+            throw new RegraDeNegocioException("Transição de status inválida para a alocação.");
+        }
+
+        alocacao.setStatus(novoStatus);
     }
 }

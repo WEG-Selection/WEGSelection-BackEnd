@@ -6,6 +6,7 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -22,9 +23,14 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * {@link PasswordEncoder} (BCrypt). Erros de autenticação e autorização respondem
  * {@code 401} e {@code 403} em {@code application/problem+json}.</p>
  *
+ * <p>Com {@link EnableMethodSecurity}, cada endpoint pode exigir a permissão do perfil por
+ * código ({@code @PreAuthorize("hasAuthority('...')")}), nunca pelo nome do perfil
+ * (constituição, regra 3).</p>
+ *
  * <p>Atende RF01-A1, RF01-A2, RF01-A5, RF01-A6 e RF01-A8 (specs/000-login-perfis-e-permissoes).</p>
  */
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private static final String LOGIN = "/api/v1/auth/login";

@@ -25,6 +25,8 @@ public class GlobalHandlerException {
 
     private static final String TITULO_NAO_AUTENTICADO = "Não autenticado";
     private static final String TITULO_REQUISICAO_INVALIDA = "Requisição inválida";
+    private static final String TITULO_NAO_ENCONTRADO = "Não encontrado";
+    private static final String TITULO_REGRA_DE_NEGOCIO = "Regra de negócio violada";
 
     /**
      * Converte credenciais inválidas em {@code 401} com a mensagem genérica e sem detalhe interno.
@@ -59,6 +61,40 @@ public class GlobalHandlerException {
         problema.setTitle(TITULO_REQUISICAO_INVALIDA);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte recurso inexistente em {@code 404 application/problem+json}.
+     *
+     * @param excecao falha de busca que não encontrou o recurso
+     * @return resposta {@code 404 application/problem+json}
+     */
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<ProblemDetail> tratarNaoEncontrado(RecursoNaoEncontradoException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, excecao.getMessage());
+        problema.setTitle(TITULO_NAO_ENCONTRADO);
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte violação de regra de negócio prevista na spec em {@code 422 application/problem+json}.
+     *
+     * @param excecao regra de negócio violada (ex.: transição de estado inválida)
+     * @return resposta {@code 422 application/problem+json}
+     */
+    @ExceptionHandler(RegraDeNegocioException.class)
+    public ResponseEntity<ProblemDetail> tratarRegraDeNegocio(RegraDeNegocioException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.UNPROCESSABLE_ENTITY, excecao.getMessage());
+        problema.setTitle(TITULO_REGRA_DE_NEGOCIO);
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problema);
     }
