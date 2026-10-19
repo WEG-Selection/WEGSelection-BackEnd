@@ -13,9 +13,17 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Regras de gerenciamento de colaboradores (spec 000, RF02).
+ *
+ * <p>A senha do cadastro é gravada apenas como hash BCrypt, nunca em texto puro
+ * (RF01-A5); por isso a codificação fica aqui, não no mapper. Perfis, permissões e
+ * escopo são resolvidos fora daqui (constituição, regra 3).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -23,6 +31,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UnidadeRepository unidadeRepository;
     private final UsuarioMapper usuarioMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public Page<UsuarioResponseDTO> findAll(Pageable pageable) {
@@ -37,11 +46,22 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
     }
 
+    /**
+     * Cadastra um colaborador, gravando a senha como hash BCrypt.
+     *
+     * <p>Cria o vínculo com a unidade quando informada. Cada perfil passa a poder fazer login
+     * com as credenciais cadastradas, pois a senha é persistida de forma verificável.</p>
+     *
+     * @param request dados do cadastro (nome, e-mail, senha, matrícula, perfil e unidade)
+     * @return o colaborador criado
+     * @throws RecursoNaoEncontradoException se a unidade informada não existir
+     */
     @Transactional
     public UsuarioResponseDTO create(UsuarioRequestDTO request) {
         Usuario usuario = usuarioMapper.toEntity(request);
+        usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
 
-        if (request.unidade().id() != null) {
+        if (request.unidade() != null && request.unidade().id() != null) {
             Unidade unidade = unidadeRepository.findById(request.unidade().id())
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Unidade não encontrada com id: " + request.unidade().id()));
             usuario.setUnidade(unidade);
