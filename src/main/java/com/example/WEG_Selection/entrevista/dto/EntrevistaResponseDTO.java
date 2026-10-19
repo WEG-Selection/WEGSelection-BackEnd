@@ -11,11 +11,11 @@ public record EntrevistaResponseDTO(
         Long id,
         Long indicacaoId,
         UsuarioResponseDTO agendadoPor,
-        LocalDate dataHora,
+        OffsetDateTime dataHora,
         String localEntrevista,
         String observacao,
         String status,
-        LocalDate criadoEm,
-        LocalDate atualizadoEm,
+        OffsetDateTime criadoEm,
+        OffsetDateTime atualizadoEm,
         ResultadoEntrevistaDTO resultado
 ) {}

@@ -11,7 +11,7 @@ public record EntrevistaRequestDTO(
         Long indicacaoId,
 
         Long agendadoPorId,
-        LocalDate dataHora,
+        OffsetDateTime dataHora,
 
         @Size(max = 255)
         String localEntrevista,

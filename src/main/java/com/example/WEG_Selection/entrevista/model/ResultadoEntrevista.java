@@ -4,6 +4,7 @@ import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -36,10 +37,4 @@ public class ResultadoEntrevista {
     @Column(name = "registrado_em")
     private OffsetDateTime registradoEm;
 
-    @PrePersist
-    protected void onCreate() {
-        if (this.registradoEm == null) {
-            this.registradoEm = OffsetDateTime.now();
-        }
-    }
 }

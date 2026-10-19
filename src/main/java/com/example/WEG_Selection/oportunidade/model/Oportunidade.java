@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -58,10 +59,10 @@ public class Oportunidade {
     private String status;
 
     @Column(name = "criado_em", updatable = false)
-    private LocalDate criadoEm;
+    private OffsetDateTime criadoEm;
 
     @Column(name = "atualizado_em")
-    private LocalDate atualizadoEm;
+    private OffsetDateTime atualizadoEm;
 
     @ManyToMany
     @JoinTable(
