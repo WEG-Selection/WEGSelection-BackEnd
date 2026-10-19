@@ -4,15 +4,17 @@ import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.turma.model.enums.Status;
 import com.example.WEG_Selection.unidade.model.Unidade;
-import com.example.WEG_Selection.usuario.model.Usuario;
-import jakarta.persistence.*;
 import lombok.Builder;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
+/**
+ * Dados de saída de uma turma. Conforme o DER v3, expõe o coordenador e o gestor
+ * apenas como id e nome ({@link ResponsavelTurmaDTO}), sem dados sensíveis.
+ *
+ * <p>Atende RF04-A5 e RF04-A6 (specs/001-aprendizes-e-turmas).</p>
+ */
 @Builder
 public record TurmaResponseDTO(
     Long id,
@@ -20,10 +22,10 @@ public record TurmaResponseDTO(
     Integer ano,
     Curso curso,
     Unidade unidade,
-    Usuario gestor,
-    Usuario coordenador,
+    ResponsavelTurmaDTO coordenador,
+    ResponsavelTurmaDTO gestor,
     Set<Aprendiz> aprendizes,
     LocalDate dataInicio,
     LocalDate dataFim,
     Status status
-){}
+){} 

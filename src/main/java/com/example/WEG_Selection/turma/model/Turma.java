@@ -11,8 +11,14 @@ import lombok.*;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 
+/**
+ * Turma do programa de aprendizagem: agrupa aprendizes de um curso em uma unidade.
+ *
+ * <p>Conforme o DER atual (v3), a turma guarda um coordenador e um gestor
+ * (ambos opcionais; RF04-A6/A8) e o vínculo de escopo com usuários também é feito
+ * por {@code usuario_turma}. Alinha com specs/001-aprendizes-e-turmas.</p>
+ */
 @Entity
 @Table(name = "turma")
 @Getter
@@ -40,13 +46,15 @@ public class Turma {
     @JoinColumn(name = "unidade_id", nullable = false)
     private Unidade unidade;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "gestor_id")
-    private Usuario gestor;
-
+    /** Coordenador responsável pela turma (opcional) — RF04-A6/A8. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "coordenador_id")
     private Usuario coordenador;
+
+    /** Gestor responsável pela turma (opcional) — RF04-A6/A8. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gestor_id")
+    private Usuario gestor;
 
     @OneToMany(mappedBy = "turma", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Aprendiz> aprendizes = new HashSet<>();

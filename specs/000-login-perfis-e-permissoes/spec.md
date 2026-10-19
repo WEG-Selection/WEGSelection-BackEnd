@@ -15,7 +15,7 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 **RF01 — Autenticação**
 - **RF01-A1** Dado credenciais válidas de usuário ativo, quando faz login, então recebe token com expiração e seu perfil e permissões.
 - **RF01-A2** Senha errada, e-mail inexistente ou usuário inativo → `401` com a **mesma** mensagem genérica.
-- **RF01-A3** `GET /auth/me` devolve o usuário logado com `id`, `nome`, `perfil` (o `role`), `permissoes` (calculadas na hora pela matriz perfil → permissões) e `escopo` (`unidadeId` e `turmaIds` do usuário); o front monta menu e botões a partir dele. Nunca devolve senha, hash nem token. Sem token válido ou para usuário inexistente/inativo → `401` genérico, sem detalhe do motivo.
+- **RF01-A3** `GET /auth/me` devolve usuário, perfil, permissões e escopo; o front monta menu e botões a partir dele.
 - **RF01-A4** Logout invalida o token até expirar. **[CONFIRMAR]** (ou apenas descarte no cliente)
 - **RF01-A5** Senha guardada só como hash (BCrypt); nunca aparece em resposta ou log.
 - **RF01-A6** O token leva só o id do usuário; perfil e permissões são lidos do banco a cada requisição, então a troca de perfil vale imediatamente.
