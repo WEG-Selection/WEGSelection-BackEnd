@@ -31,7 +31,7 @@ public class Entrevista {
     private Usuario agendadoPor;
 
     @Column(name = "data_hora")
-    private LocalDate dataHora;
+    private OffsetDateTime dataHora;
 
     @Column(name = "local_entrevista", length = 255)
     private String localEntrevista;
@@ -43,10 +43,10 @@ public class Entrevista {
     private String status;
 
     @Column(name = "criado_em", updatable = false)
-    private LocalDate criadoEm;
+    private OffsetDateTime criadoEm;
 
     @Column(name = "atualizado_em")
-    private LocalDate atualizadoEm;
+    private OffsetDateTime atualizadoEm;
 
     @OneToOne(mappedBy = "entrevista", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private ResultadoEntrevista resultado;

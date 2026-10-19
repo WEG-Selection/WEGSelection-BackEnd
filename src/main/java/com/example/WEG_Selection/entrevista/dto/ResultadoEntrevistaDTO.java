@@ -11,5 +11,5 @@ public record ResultadoEntrevistaDTO(
         String resultado,
         String observacao,
         UsuarioResponseDTO registradoPor,
-        LocalDate registradoEm
+        OffsetDateTime registradoEm
 ) {}
