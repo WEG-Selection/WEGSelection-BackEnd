@@ -1,0 +1,79 @@
+package com.example.WEG_Selection.oportunidade.model;
+
+import com.example.WEG_Selection.usuario.model.Usuario;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+@Entity
+@Table(name = "oportunidade")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Oportunidade {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 200)
+    private String titulo;
+
+    @Column(columnDefinition = "TEXT")
+    private String descricao;
+
+    @Column(name = "quantidade_vagas")
+    private Integer quantidadeVagas;
+
+    @Column(length = 150)
+    private String area;
+
+    @Column(name = "local_trabalho", length = 200)
+    private String localTrabalho;
+
+    @Column(length = 100)
+    private String turno;
+
+    @Column(name = "data_recebimento")
+    private LocalDate dataRecebimento;
+
+    @Column(name = "prazo_indicacao")
+    private LocalDate prazoIndicacao;
+
+    @Column(name = "perfil_pesos", length = 30)
+    private String perfilPesos;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "criado_por")
+    private Usuario criadoPor;
+
+    @Column(length = 30)
+    private String status;
+
+    @Column(name = "criado_em", updatable = false)
+    private LocalDate criadoEm;
+
+    @Column(name = "atualizado_em")
+    private LocalDate atualizadoEm;
+
+    @ManyToMany
+    @JoinTable(
+            name = "oportunidade_coordenador",
+            joinColumns = @JoinColumn(name = "oportunidade_id"),
+            inverseJoinColumns = @JoinColumn(name = "usuario_id")
+    )
+    @Builder.Default
+    private Set<Usuario> coordenadores = new HashSet<>();
+
+    @OneToMany(mappedBy = "oportunidade", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<OportunidadeRequisito> requisitos = new ArrayList<>();
+
+}

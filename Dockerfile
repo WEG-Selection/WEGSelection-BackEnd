@@ -1,24 +1,14 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
-
+# 1. Estágio de Build (compila o projeto)
+FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
+COPY src ./src
+RUN mvn clean package -DskipTests
 
-RUN chmod +x mvnw
-
-COPY src src
-
-RUN ./mvnw -DskipTests package
-
-# Etapa 2: executar a aplicação
-FROM eclipse-temurin:21-jre
-
+# 2. Estágio de Execução (gera uma imagem leve para rodar)
+FROM eclipse-temurin:17-jre
 WORKDIR /app
-
 COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
-
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]
