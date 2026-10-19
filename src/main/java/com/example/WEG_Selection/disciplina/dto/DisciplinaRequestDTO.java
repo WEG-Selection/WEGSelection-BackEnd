@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.disciplina.dto;
 
+import com.example.WEG_Selection.curso.dto.CursoResponseDTO;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
