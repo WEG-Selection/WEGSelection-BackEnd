@@ -94,7 +94,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/UsuarioLogado'
         '401':
           description: Não autenticado
           content:
@@ -2866,3 +2866,40 @@ components:
           type: integer
         detail:
           type: string
+    UsuarioLogado:
+      type: object
+      description: Usuário logado, com perfil, permissões efetivas e escopo. Nunca inclui senha, hash nem token.
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        nome:
+          type: string
+          example: Maria Souza
+        perfil:
+          type: string
+          enum: [COORDENADOR, AUTOR_PROCESSO, GESTAO_CTW, ADMINISTRADOR]
+          example: COORDENADOR
+        permissoes:
+          type: array
+          items:
+            type: string
+          example: [APRENDIZ_VISUALIZAR, TURMA_EDITAR]
+        escopo:
+          $ref: '#/components/schemas/EscopoUsuario'
+    EscopoUsuario:
+      type: object
+      description: Escopo do usuário: unidade principal e turmas vinculadas.
+      properties:
+        unidadeId:
+          type: integer
+          format: int64
+          nullable: true
+          example: 10
+        turmaIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+          example: [100, 101]
