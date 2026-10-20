@@ -3,19 +3,13 @@ package com.example.WEG_Selection.aprendiz.model;
 import com.example.WEG_Selection.turma.model.Turma;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
-/**
- * Aprendiz do programa, com dados acadêmicos atuais e vínculo a uma turma.
- *
- * <p>Os carimbos de data usam {@code timestamptz}, conforme o DER v3
- * (specs/001-aprendizes-e-turmas).</p>
- */
 @Entity
 @Table(name = "aprendiz")
 @Getter
@@ -72,11 +66,18 @@ public class Aprendiz {
     @Column(name = "data_fim_curso")
     private LocalDate dataFimCurso;
 
-    @CreationTimestamp
+    @ManyToMany
+    @JoinTable(
+            name = "aprendiz_area_interesse",
+            joinColumns = @JoinColumn(name = "aprendiz_id"),
+            inverseJoinColumns = @JoinColumn(name = "area_interesse_id")
+    )
+    @Builder.Default
+    private Set<AreaInteresse> areasInteresse = new HashSet<>();
+
     @Column(name = "criado_em", updatable = false)
     private OffsetDateTime criadoEm;
 
-    @UpdateTimestamp
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
 }
