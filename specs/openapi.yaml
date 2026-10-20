@@ -34,7 +34,7 @@ paths:
             schema:
               type: object
               properties:
-                email:
+                identificador:
                   type: string
                 senha:
                   type: string
@@ -548,25 +548,55 @@ paths:
     get:
       tags:
       - Aprendizes e turmas
-      summary: Lista turmas
+      summary: Lista turmas (filtros combinados com E, dentro do escopo)
       operationId: get_turmas
       x-permission: autenticado
       x-spec: '001'
       parameters:
-      - name: unidadeId
+      - name: busca
         in: query
         schema:
-          type: integer
-          format: int64
+          type: string
       - name: cursoId
         in: query
         schema:
           type: integer
           format: int64
+      - name: turno
+        in: query
+        schema:
+          type: string
+          enum:
+          - MANHA_TARDE
+          - TARDE_NOITE
+        description: 'Turno da turma: MANHA_TARDE (Manhã/Tarde) ou TARDE_NOITE (Tarde/Noite)'
+      - name: dataDe
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: dataAte
+        in: query
+        schema:
+          type: string
+          format: date
       - name: status
         in: query
         schema:
           type: string
+      - name: unidadeId
+        in: query
+        schema:
+          type: integer
+          format: int64
+      - name: page
+        in: query
+        schema:
+          type: integer
+      - name: size
+        in: query
+        schema:
+          type: integer
       responses:
         '200':
           description: Sucesso
@@ -582,6 +612,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Validação
           content:
             application/problem+json:
               schema:
@@ -705,10 +741,11 @@ paths:
       x-permission: APRENDIZ_VISUALIZAR
       x-spec: '001'
       parameters:
-      - name: busca
+      - name: nome
         in: query
         schema:
           type: string
+        description: Trecho do nome, sem diferenciar maiúsculas nem acentos
       - name: turmaId
         in: query
         schema:
