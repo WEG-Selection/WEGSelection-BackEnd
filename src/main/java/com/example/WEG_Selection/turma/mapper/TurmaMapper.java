@@ -38,6 +38,7 @@ public class TurmaMapper {
                 .dataInicio(entity.getDataInicio())
                 .dataFim(entity.getDataFim())
                 .status(entity.getStatus())
+                .turno(entity.getTurno())
                 .build();
     }
 

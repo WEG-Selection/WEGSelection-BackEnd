@@ -8,7 +8,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
@@ -58,6 +60,54 @@ public class GlobalHandlerException {
                 .collect(Collectors.joining("; "));
 
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
+        problema.setTitle(TITULO_REQUISICAO_INVALIDA);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte parâmetro de query/path com tipo incompatível (ex.: turno diferente de
+     * {@code MANHA_TARDE}/{@code TARDE_NOITE}) em {@code 400} com a lista de valores
+     * aceitos, quando o tipo for enum (RF04-A13).
+     *
+     * @param excecao falha de conversão do parâmetro
+     * @return resposta {@code 400 application/problem+json}
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ProblemDetail> tratarParametroIncompativel(MethodArgumentTypeMismatchException excecao) {
+        String nome = excecao.getParameter().getParameterName();
+        String detalhe;
+
+        if (excecao.getRequiredType() != null && excecao.getRequiredType().isEnum()) {
+            String valores = Arrays.stream(excecao.getRequiredType().getEnumConstants())
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", "));
+            detalhe = "Parâmetro inválido: " + nome + ". Valores aceitos: " + valores;
+        } else {
+            detalhe = "Parâmetro inválido: " + nome;
+        }
+
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
+        problema.setTitle(TITULO_REQUISICAO_INVALIDA);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte parâmetro presente, mas inválido para a regra do endpoint (ex.: período
+     * {@code dataDe} posterior a {@code dataAte}; RF04-A13) em {@code 400}.
+     *
+     * @param excecao regra de requisição inválida vinda do serviço
+     * @return resposta {@code 400 application/problem+json}
+     */
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ResponseEntity<ProblemDetail> tratarRequisicaoInvalida(RequisicaoInvalidaException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, excecao.getMessage());
         problema.setTitle(TITULO_REQUISICAO_INVALIDA);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

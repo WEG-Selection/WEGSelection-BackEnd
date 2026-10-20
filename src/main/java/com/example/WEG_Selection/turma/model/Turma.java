@@ -3,6 +3,7 @@ package com.example.WEG_Selection.turma.model;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.turma.model.enums.Status;
+import com.example.WEG_Selection.turma.model.enums.Turno;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
@@ -68,4 +69,9 @@ public class Turma {
     @Enumerated(EnumType.STRING)
     @Column(length = 30)
     private Status status;
+
+    /** Turno da turma (opcional): MANHA_TARDE ou TARDE_NOITE — RF04-A13. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private Turno turno;
 }
