@@ -1,0 +1,47 @@
+package com.example.WEG_Selection.oportunidade.model;
+
+import com.example.WEG_Selection.disciplina.model.Disciplina;
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Table(name = "oportunidade_requisito")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class OportunidadeRequisito {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "oportunidade_id", nullable = false)
+    private Oportunidade oportunidade;
+
+    @Column(length = 500)
+    private String descricao;
+
+    @Column(length = 30)
+    private String tipo;
+
+    private Boolean obrigatorio;
+
+    @Column(name = "nota_minima", precision = 4, scale = 2)
+    private BigDecimal notaMinima;
+
+    @ManyToMany
+    @JoinTable(
+            name = "requisito_disciplina",
+            joinColumns = @JoinColumn(name = "requisito_id"),
+            inverseJoinColumns = @JoinColumn(name = "disciplina_id")
+    )
+    @Builder.Default
+    private Set<Disciplina> disciplinas = new HashSet<>();
+}

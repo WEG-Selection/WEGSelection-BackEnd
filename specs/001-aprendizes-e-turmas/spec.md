@@ -34,12 +34,15 @@ Cadastrar, consultar e manter dados acadêmicos de aprendizes e identificar quem
 
 **Turmas**
 - **RF04-A5** `GET /turmas`, `GET /turmas/{id}`; `PATCH /turmas/{id}` exige `TURMA_EDITAR`; `data_fim >= data_inicio`.
+- **RF04-A6** Toda turma tem um **coordenador** (`coordenadorId`, usuário de perfil `COORDENADOR`) e um **gestor** (`gestorId`, usuário de perfil `GESTAO_CTW`). `GET /turmas` e `GET /turmas/{id}` devolvem id e nome dos dois.
+- **RF04-A7** `PATCH /turmas/{id}` aceita trocar coordenador e gestor; usuário com perfil errado ou inativo → `422`. A troca grava auditoria.
+- **RF04-A8** Os dois campos são opcionais no cadastro (turma ainda sem responsável) e a tela sinaliza "sem coordenador". **[CONFIRMAR]**
 
 ## 3. API
 `GET|POST /aprendizes` · `GET|PATCH /aprendizes/{id}` · `GET|PUT /aprendizes/{id}/academico` · `GET /aprendizes/proximos-conclusao` · `GET /turmas` · `GET|PATCH /turmas/{id}` · `GET /unidades` · `GET /cursos`
 
 ## 4. Dados
-`aprendiz`, `aprendiz_historico_academico`, `disciplina`, `aprendiz_nota`, `turma`, `curso`, `unidade`, `vw_aprendiz_situacao`. `aprendiz.classificacao_tecnica` foi removida (RF13-A3: vale a média global). **[DADOS]** não consta no DER: `aprendiz.foto_url`.
+`aprendiz`, `aprendiz_historico_academico`, `disciplina`, `aprendiz_nota`, `turma` (com `coordenador_id` e `gestor_id`, FK para `usuario`), `curso`, `unidade`, `vw_aprendiz_situacao`. `aprendiz.classificacao_tecnica` foi removida (RF13-A3: vale a média global). **[DADOS]** não consta no DER: `aprendiz.foto_url`.
 
 ## 5. Dúvidas **[CONFIRMAR]**
 Quem pode editar `status` do aprendiz (`INATIVO`, `DESLIGADO`); importação em lote de aprendizes.

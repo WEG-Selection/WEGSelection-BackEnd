@@ -34,7 +34,7 @@ paths:
             schema:
               type: object
               properties:
-                identificador:
+                email:
                   type: string
                 senha:
                   type: string
@@ -653,6 +653,12 @@ paths:
                   type: string
                 status:
                   type: string
+                coordenadorId:
+                  type: integer
+                  format: int64
+                gestorId:
+                  type: integer
+                  format: int64
       responses:
         '200':
           description: Sucesso
@@ -680,6 +686,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '404':
           description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Regra de negócio violada
           content:
             application/problem+json:
               schema:

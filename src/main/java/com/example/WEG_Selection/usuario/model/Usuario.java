@@ -8,10 +8,17 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Usuário do sistema (colaborador). Guarda o perfil ({@link Role}) e o vínculo
+ * de escopo com a unidade e as turmas ({@code usuario_turma}).
+ *
+ * <p>Os carimbos de data usam {@code timestamptz}, conforme o DER v3
+ * (specs/000-login-perfis-e-permissoes).</p>
+ */
 @Entity
 @Table(name = "usuario")
 @Getter
@@ -60,9 +67,9 @@ public class Usuario {
 
     @CreationTimestamp
     @Column(name = "criado_em", updatable = false)
-    private LocalDateTime criadoEm;
+    private OffsetDateTime criadoEm;
 
     @UpdateTimestamp
     @Column(name = "atualizado_em")
-    private LocalDateTime atualizadoEm;
+    private OffsetDateTime atualizadoEm;
 }
