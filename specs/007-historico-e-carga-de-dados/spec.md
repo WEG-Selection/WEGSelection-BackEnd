@@ -14,7 +14,7 @@ Garantir rastreabilidade de todas as mudanças relevantes e fornecer dados inici
 - **RF21-A5** Se a mudança falha, nenhum histórico é gravado (mesma transação).
 
 **Seed**
-- **RF21-A6** Migrações versionadas (Flyway): `V1` schema, `V2` seed de referência (unidades, cursos, disciplinas, competências), `V3` dados de demonstração.
+- **RF21-A6** Migrações versionadas (Flyway), numeradas em sequência por ordem de criação e com nome descritivo; migração já aplicada nunca é editada. Dados de referência (ex.: catálogo de competências) ficam em migrações próprias; dados de demonstração ficam fora de `db/migration`, em pasta carregada só no profile `dev`.
 - **RF21-A7** O seed é **idempotente** e usa **apenas dados fictícios**.
 - **RF21-A8** Dados de demonstração: unidade(s), cursos, turmas (incluindo uma perto da formatura), ~20 aprendizes em situações variadas, áreas de interesse, disciplinas (Programação Back-End, Programação Front-end, Implantação de banco de dados) com notas, competências do catálogo, conversas com e sem tags (alguns aprendizes sem histórico), 3 oportunidades (uma indisponível, uma `PENDENTE_COMPLEMENTO`), um usuário por perfil.
 - **RF21-A9** Senhas do seed vêm de variável de ambiente; nunca ficam no repositório.
