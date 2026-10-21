@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Sua entrevista foi agendada | WEG Selection</title>
+</head>
+
+<body style="margin:0; padding:0; background-color:#eef1fa;
+             font-family:Arial, Helvetica, sans-serif; color:#171717;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"
+       border="0" style="background-color:#eef1fa; padding:24px 8px;">
+    <tr>
+        <td align="center">
+
+            <!-- Container principal -->
+            <table role="presentation" width="600" cellpadding="0"
+                   cellspacing="0" border="0"
+                   style="width:100%; max-width:600px; background-color:#ffffff;
+                          border-radius:10px; overflow:hidden;">
+
+                <!-- Cabeçalho -->
+                <tr>
+                    <td style="background-color:#2422a0;
+                               background-image:linear-gradient(115deg,#171b87,#4034e8);
+                               padding:28px 30px 25px;">
+
+                        <!-- Marca -->
+                        <table role="presentation" width="100%" cellpadding="0"
+                               cellspacing="0" border="0">
+                            <tr>
+                                <td valign="middle">
+                                    <table role="presentation" cellpadding="0"
+                                           cellspacing="0" border="0">
+                                        <tr>
+                                            <td style="color:#ffffff; font-size:28px;
+                                                       font-weight:bold; letter-spacing:-2px;
+                                                       padding-right:12px;">
+                                                WEG
+                                            </td>
+                                            <td style="border-left:1px solid #b8c2ff;
+                                                       padding-left:12px; color:#ffffff;
+                                                       font-size:20px; font-weight:bold;">
+                                                SELECTION
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Título -->
+                        <table role="presentation" width="100%" cellpadding="0"
+                               cellspacing="0" border="0">
+                            <tr>
+                                <td style="padding-top:34px;">
+                                    <h1 style="margin:0; color:#ffffff;
+                                               font-size:27px; line-height:1.25;
+                                               font-weight:700;">
+                                        Sua entrevista<br>foi agendada!
+                                    </h1>
+
+                                    <p style="margin:15px 0 0; color:#e2e5ff;
+                                              font-size:14px; line-height:1.6;">
+                                        Confira os detalhes abaixo e prepare-se
+                                        para essa etapa.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+
+                    </td>
+                </tr>
+
+                <!-- Conteúdo -->
+                <tr>
+                    <td style="padding:32px 34px 28px;">
+
+                        <p style="margin:0 0 20px; color:#111827;
+                                  font-size:17px; line-height:1.5;">
+                            Olá,
+                            <strong style="color:#173b9a;"
+                                    th:text="${nomeAprendiz}">Daniel</strong>!
+                        </p>
+
+                        <p style="margin:0 0 18px; color:#252525;
+                                  font-size:14px; line-height:1.65;">
+                            Temos uma ótima notícia: sua entrevista para uma
+                            oportunidade no Programa de Aprendizagem WEG
+                            foi agendada.
+                        </p>
+
+                        <p style="margin:0 0 16px; color:#252525;
+                                  font-size:14px;">
+                            Confira os detalhes:
+                        </p>
+
+                        <!-- Informações da entrevista -->
+                        <table role="presentation" width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="border:1px solid #cbd2ee;
+                                      border-radius:7px;">
+
+                            <!-- Data e horário -->
+                            <tr>
+                                <td style="padding:15px 18px 13px;">
+                                    <p style="margin:0 0 5px; color:#193b9c;
+                                              font-size:13px; font-weight:bold;">
+                                        Data e horário
+                                    </p>
+                                    <p style="margin:0; color:#222222;
+                                              font-size:14px; line-height:1.5;"
+                                       th:text="${dataEntrevista}">
+                                        26/10/2026 às 14h00
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding:0 18px;">
+                                    <div style="height:1px; background-color:#d6d8df;
+                                                font-size:1px; line-height:1px;">
+                                        &nbsp;
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Local -->
+                            <tr>
+                                <td style="padding:13px 18px;">
+                                    <p style="margin:0 0 5px; color:#193b9c;
+                                              font-size:13px; font-weight:bold;">
+                                        Local
+                                    </p>
+                                    <p style="margin:0; color:#222222;
+                                              font-size:14px; line-height:1.6;"
+                                       th:text="${localEntrevista}">
+                                        CentroWEG - Sala de Entrevistas
+                                    </p>
+                                    <p style="margin:0; color:#555555;
+                                              font-size:12px; line-height:1.6;"
+                                       th:if="${enderecoEntrevista != null
+                                               and !#strings.isEmpty(enderecoEntrevista)}"
+                                       th:text="${enderecoEntrevista}">
+                                        Endereço da entrevista
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td style="padding:0 18px;">
+                                    <div style="height:1px; background-color:#d6d8df;
+                                                font-size:1px; line-height:1px;">
+                                        &nbsp;
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Entrevistador -->
+                            <tr th:if="${entrevistador != null
+                                        and !#strings.isEmpty(entrevistador)}">
+                                <td style="padding:13px 18px;">
+                                    <p style="margin:0 0 5px; color:#193b9c;
+                                              font-size:13px; font-weight:bold;">
+                                        Entrevistador(a)
+                                    </p>
+                                    <p style="margin:0; color:#222222;
+                                              font-size:14px; line-height:1.5;"
+                                       th:text="${entrevistador}">
+                                        Nome do entrevistador
+                                    </p>
+                                </td>
+                            </tr>
+
+                            <tr th:if="${observacoes != null
+                                        and !#strings.isEmpty(observacoes)}">
+                                <td style="padding:0 18px;">
+                                    <div style="height:1px; background-color:#d6d8df;
+                                                font-size:1px; line-height:1px;">
+                                        &nbsp;
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Observações -->
+                            <tr th:if="${observacoes != null
+                                        and !#strings.isEmpty(observacoes)}">
+                                <td style="padding:13px 18px 16px;">
+                                    <p style="margin:0 0 5px; color:#193b9c;
+                                              font-size:13px; font-weight:bold;">
+                                        Observações
+                                    </p>
+                                    <p style="margin:0; color:#222222;
+                                              font-size:14px; line-height:1.6;
+                                              white-space:pre-line;"
+                                       th:text="${observacoes}">
+                                        Orientações para a entrevista.
+                                    </p>
+                                </td>
+                            </tr>
+
+                        </table>
+
+                        <!-- Contato -->
+                        <table role="presentation" width="100%" cellpadding="0"
+                               cellspacing="0" border="0"
+                               style="margin-top:20px; background-color:#f0f3ff;
+                                      border:1px solid #dce3ff; border-radius:7px;">
+                            <tr>
+                                <td style="padding:17px 18px;">
+                                    <p style="margin:0 0 6px; color:#18245c;
+                                              font-size:14px; font-weight:bold;">
+                                        Dúvidas ou imprevistos?
+                                    </p>
+                                    <p style="margin:0 0 8px; color:#333333;
+                                              font-size:13px; line-height:1.5;">
+                                        Entre em contato com o CentroWEG.
+                                    </p>
+                                    <a th:href="'mailto:' + ${emailContato}"
+                                       th:text="${emailContato}"
+                                       href="mailto:centroweg@weg.net"
+                                       style="color:#193bba; font-size:13px;
+                                              font-weight:bold; text-decoration:underline;">
+                                        E-mail de contato
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Encerramento -->
+                        <p style="margin:26px 0 5px; color:#333333;
+                                  font-size:14px; line-height:1.5;">
+                            Desejamos uma ótima entrevista!
+                        </p>
+
+                        <p style="margin:0; color:#172e76; font-size:14px;
+                                  font-weight:bold;">
+                            Equipe WEG Selection
+                        </p>
+
+                    </td>
+                </tr>
+
+                <!-- Rodapé -->
+                <tr>
+                    <td style="background-color:#151e70; padding:22px 25px;">
+                        <table role="presentation" width="100%" cellpadding="0"
+                               cellspacing="0" border="0">
+                            <tr>
+                                <td width="95" valign="middle"
+                                    style="border-right:1px solid #6872b1;
+                                           padding-right:15px;">
+                                    <p style="margin:0; color:#ffffff;
+                                              font-size:24px; font-weight:bold;
+                                              letter-spacing:-1px;">
+                                        WEG
+                                    </p>
+                                    <p style="margin:2px 0 0; color:#ffffff;
+                                              font-size:9px; letter-spacing:1px;">
+                                        SELECTION
+                                    </p>
+                                </td>
+
+                                <td valign="middle" style="padding-left:17px;">
+                                    <p style="margin:0; color:#e1e5ff;
+                                              font-size:10px; line-height:1.7;">
+                                        Este é um e-mail automático, por favor,
+                                        não responda.<br>
+                                        Em caso de dúvidas, entre em contato
+                                        com o CentroWEG.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+            </table>
+
+            <!-- Aviso inferior -->
+            <table role="presentation" width="600" cellpadding="0"
+                   cellspacing="0" border="0"
+                   style="width:100%; max-width:600px;">
+                <tr>
+                    <td align="center"
+                        style="padding:15px 10px; color:#6b7280;
+                               font-size:11px; line-height:1.5;">
+                        WEG Selection · Sistema de gestão de oportunidades
+                    </td>
+                </tr>
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>
