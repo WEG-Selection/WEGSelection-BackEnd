@@ -20,6 +20,8 @@ Registrar e consultar o histórico de conversas com o aprendiz, marcando **compe
 
 **Competências e interesses**
 - **RF05-A6** `GET /competencias` lista o catálogo (ex.: Comunicativo, Proativo, Liderança), cada uma com sinônimos usados na busca por palavra-chave do matching.
+- **RF05-A8** Competência inativa (`ativo=false`) não pode ser usada em conversas novas (`400`), mas continua aparecendo nas conversas antigas.
+- **RF05-A9** O catálogo inicial de competências é carregado por migração (dado de referência, não fictício) e mantido pelo time; não há endpoint de cadastro.
 - **RF05-A7** `GET /areas-interesse` e `PUT /aprendizes/{id}/interesses` (substitui o conjunto; exige `APRENDIZ_EDITAR`).
 
 ## 3. Regras
