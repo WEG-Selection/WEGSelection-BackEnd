@@ -1,4 +1,4 @@
 package com.example.WEG_Selection.notificacao.service;
 
-public class NotificaoService {
+public class NotificacaoService {
 }
