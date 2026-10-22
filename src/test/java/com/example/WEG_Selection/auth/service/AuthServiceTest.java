@@ -3,6 +3,7 @@ package com.example.WEG_Selection.auth.service;
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.dto.LoginRequest;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.CredenciaisInvalidasException;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
@@ -45,7 +46,9 @@ class AuthServiceTest {
         usuarioRepository = mock(UsuarioRepository.class);
         passwordEncoder = new BCryptPasswordEncoder();
         JwtService jwtService = new JwtService(SEGREDO, 60);
-        authService = new AuthService(usuarioRepository, passwordEncoder, jwtService, new MatrizPermissoes());
+        EscopoService escopoService = mock(EscopoService.class);
+        authService = new AuthService(
+                usuarioRepository, passwordEncoder, jwtService, new MatrizPermissoes(), escopoService);
     }
 
     private Usuario usuario(String senha, boolean ativo) {
