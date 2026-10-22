@@ -70,12 +70,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Processamento dos templates HTML -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
-        </dependency>
-
         <!-- Envio de e-mails -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
