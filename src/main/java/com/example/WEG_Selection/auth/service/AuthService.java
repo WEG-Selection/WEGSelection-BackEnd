@@ -5,8 +5,8 @@ import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.dto.LoginRequest;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
 import com.example.WEG_Selection.auth.dto.UsuarioLogadoResponse;
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.CredenciaisInvalidasException;
-import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +35,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final MatrizPermissoes matrizPermissoes;
+    private final EscopoService escopoService;
 
     /**
      * Autentica as credenciais e devolve o token com perfil e permissões.
@@ -81,6 +82,10 @@ public class AuthService {
      * permissões do seu perfil <strong>atual</strong> no banco a cada chamada — por isso a troca
      * de perfil vale imediatamente, sem depender do conteúdo do token (RF01-A6).
      *
+     * <p>O escopo devolvido (unidade e turmas) é montado pelo {@link EscopoService}, o mesmo
+     * componente que restringe a leitura de dados no restante da API — a regra de escopo fica
+     * em um único lugar (constituição, regra 2).</p>
+     *
      * @param usuarioId id do usuário autenticado, extraído do token pelo filtro
      * @return {@link UsuarioLogadoResponse} com id, nome, perfil, permissões e escopo
      * @throws CredenciaisInvalidasException se o usuário não existir ou estiver inativo
@@ -96,9 +101,7 @@ public class AuthService {
                 .sorted()
                 .toList();
 
-        List<Long> turmaIds = usuario.getTurmas() == null
-                ? List.of()
-                : usuario.getTurmas().stream().map(Turma::getId).sorted().toList();
+        List<Long> turmaIds = escopoService.turmaIdsNoEscopo(usuario);
 
         Long unidadeId = usuario.getUnidade() != null ? usuario.getUnidade().getId() : null;
 

@@ -3,6 +3,7 @@ package com.example.WEG_Selection.auth.controller;
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandler;
 import com.example.WEG_Selection.compartilhado.security.AutenticacaoEntryPoint;
 import com.example.WEG_Selection.compartilhado.security.ProblemaJson;
@@ -14,6 +15,7 @@ import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -25,6 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -32,6 +35,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -72,6 +76,9 @@ class AuthMeControllerTest {
     @MockitoBean
     private UsuarioRepository usuarioRepository;
 
+    @MockitoBean
+    private EscopoService escopoService;
+
     private Usuario usuario(Role role, boolean ativo) {
         Unidade unidade = Unidade.builder().id(10L).nome("Unidade Teste").sigla("UT").build();
         Turma turma = Turma.builder().id(100L).codigo("T1").ano(2026).build();
@@ -88,11 +95,16 @@ class AuthMeControllerTest {
         return usuario;
     }
 
+    @BeforeEach
+    void preparaEscopo() {
+        // O escopo passa a ser montado pelo EscopoService (turmas coordenadas pelo usuário).
+        when(escopoService.turmaIdsNoEscopo(any(Usuario.class))).thenReturn(List.of(100L));
+    }
+
     @Test
     void rf01_a3_token_valido_retorna_id_nome_e_perfil() throws Exception {
         when(jwtService.extrairUsuarioId("token-valido")).thenReturn(1L);
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuario(Role.COORDENADOR, true)));
-
         MvcResult resultado = mockMvc.perform(get(ME).header(HttpHeaders.AUTHORIZATION, TOKEN_VALIDO))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))

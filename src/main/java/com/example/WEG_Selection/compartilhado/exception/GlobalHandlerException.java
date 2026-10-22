@@ -18,9 +18,11 @@ import java.util.stream.Collectors;
  * com mensagens que não vazam detalhe interno (constituição, regra 4).
  *
  * <p>Traduz as falhas de login e de validação do corpo em respostas {@code 401} e {@code 400}
- * coerentes com o contrato OpenAPI.</p>
+ * coerentes com o contrato OpenAPI, além do acesso fora do escopo ({@code 403}) e da regra
+ * de negócio violada ({@code 422}).</p>
  *
- * <p>Atende RF01-A1 e RF01-A2 (specs/000-login-perfis-e-permissoes).</p>
+ * <p>Atende RF01-A1, RF01-A2, RF05-A4 e RF06-A3 (specs/000-login-perfis-e-permissoes e
+ * specs/002-conversas-e-interesses).</p>
  */
 @RestControllerAdvice
 public class GlobalHandlerException {
@@ -29,6 +31,7 @@ public class GlobalHandlerException {
     private static final String TITULO_REQUISICAO_INVALIDA = "Requisição inválida";
     private static final String TITULO_NAO_ENCONTRADO = "Não encontrado";
     private static final String TITULO_REGRA_DE_NEGOCIO = "Regra de negócio violada";
+    private static final String TITULO_ACESSO_NEGADO = "Acesso negado";
 
     /**
      * Converte credenciais inválidas em {@code 401} com a mensagem genérica e sem detalhe interno.
@@ -145,6 +148,26 @@ public class GlobalHandlerException {
         problema.setTitle(TITULO_REGRA_DE_NEGOCIO);
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte acesso a recurso fora do escopo do usuário em {@code 403 application/problem+json}.
+     *
+     * <p>A mensagem é genérica e não revela se o recurso existe nem seu
+     * conteúdo (constituição, regra 2 e regra 4).</p>
+     *
+     * @param excecao falha de escopo vinda do serviço
+     * @return resposta {@code 403 application/problem+json}
+     */
+    @ExceptionHandler(ForaDoEscopoException.class)
+    public ResponseEntity<ProblemDetail> tratarForaDoEscopo(ForaDoEscopoException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(
+                HttpStatus.FORBIDDEN, excecao.getMessage());
+        problema.setTitle(TITULO_ACESSO_NEGADO);
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problema);
     }
