@@ -1,3 +1,4 @@
+
 package com.example.WEG_Selection.notificacao.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;

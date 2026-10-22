@@ -11,6 +11,7 @@ import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class EntrevistaService {
     private final IndicacaoRepository indicacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final EntrevistaMapper entrevistaMapper;
+    private final NotificacaoService notificacaoService;
 
     @Transactional(readOnly = true)
     public Page<EntrevistaResponseDTO> findAll(Pageable pageable) {
@@ -66,6 +68,11 @@ public class EntrevistaService {
                 .build();
 
         entrevista = entrevistaRepository.save(entrevista);
+
+        if ("AGENDADA".equalsIgnoreCase(entrevista.getStatus())) {
+            notificacaoService.notificarEntrevistaAgendada(entrevista.getId());
+        }
+
         return entrevistaMapper.toResponse(entrevista);
     }
 

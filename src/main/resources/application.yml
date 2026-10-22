@@ -40,7 +40,7 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME}
+    username: wegselection@gmail.com
     password: ${MAIL_PASSWORD}
     properties:
       mail:
@@ -54,3 +54,12 @@ spring:
 app:
   jwt:
     expiration-minutes: 60
+
+# Contato exibido nos e-mails enviados pelo sistema.
+weg-selection:
+  notificacoes:
+    recepcao:
+      - nome: "Fran"
+        email: "marianacsilva1127@gmail.com"
+      - nome: "Julia"
+        email: "marianacostas0111@gmail.com"
