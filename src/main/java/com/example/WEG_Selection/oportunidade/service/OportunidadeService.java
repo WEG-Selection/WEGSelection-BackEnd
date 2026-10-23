@@ -64,6 +64,20 @@ public class OportunidadeService {
         return oportunidadeMapper.toResponse(oportunidade);
     }
 
+    @Transactional(readOnly = true)
+    public Page<OportunidadeResponseDTO> buscar(
+            String termo, String localTrabalho, String status, String area, Pageable pageable
+    ) {
+        String termoFiltro = (termo != null && !termo.isBlank()) ? termo.trim() : null;
+        String localFiltro = (localTrabalho != null && !localTrabalho.isBlank()) ? localTrabalho.trim() : null;
+        String statusFiltro = (status != null && !status.isBlank()) ? status.trim() : null;
+        String areaFiltro = (area != null && !area.isBlank()) ? area.trim() : null;
+
+        return oportunidadeRepository
+                .buscarComFiltros(termoFiltro, localFiltro, statusFiltro, areaFiltro, pageable)
+                .map(oportunidadeMapper::toResponse);
+    }
+
     private void preencherDados(Oportunidade oportunidade, OportunidadeRequestDTO request) {
         oportunidade.setTitulo(request.titulo());
         oportunidade.setDescricao(request.descricao());
