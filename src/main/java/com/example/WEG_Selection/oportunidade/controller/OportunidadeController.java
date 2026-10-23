@@ -19,8 +19,14 @@ public class OportunidadeController {
     private final OportunidadeService oportunidadeService;
 
     @GetMapping
-    public ResponseEntity<Page<OportunidadeResponseDTO>> findAll(Pageable pageable) {
-        return ResponseEntity.ok(oportunidadeService.findAll(pageable));
+    public ResponseEntity<Page<OportunidadeResponseDTO>> findAll(
+            @RequestParam(required = false) String termo,
+            @RequestParam(required = false) String local,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String area,
+            Pageable pageable
+    ) {
+        return ResponseEntity.ok(oportunidadeService.buscar(termo, local, status, area, pageable));
     }
 
     @GetMapping("/{id}")
@@ -30,8 +36,7 @@ public class OportunidadeController {
 
     @PostMapping
     public ResponseEntity<OportunidadeResponseDTO> create(@Valid @RequestBody OportunidadeRequestDTO request) {
-        OportunidadeResponseDTO response = oportunidadeService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(oportunidadeService.create(request));
     }
 
     @PutMapping("/{id}")
