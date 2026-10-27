@@ -30,13 +30,6 @@ spring:
       hibernate:
         default_schema: weg_selection
 
-  flyway:
-    # V1__schema_inicial.sql cria o schema weg_selection do zero (sem seed).
-    enabled: true
-    locations: classpath:db/migration
-    default-schema: weg_selection
-    schemas: weg_selection
-
   mail:
     host: smtp.gmail.com
     port: 587
