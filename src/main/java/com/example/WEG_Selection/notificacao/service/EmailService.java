@@ -10,7 +10,6 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -38,8 +37,8 @@ public class EmailService {
 
         MimeMessageHelper helper = new MimeMessageHelper(mensagem, MimeMessageHelper.MULTIPART_MODE_RELATED, "UTF-8");
         helper.setText(html, true);
-        helper.addInline("banner", new ClassPathResource("emails/images/banner-apresentacao.png"));
-        helper.addInline("logoRodape", new ClassPathResource("emails/images/logo-weg-selection-rodape.png"));
+        helper.addInline("banner", new ClassPathResource("emails/images/banners/banner-apresentacao.png"));
+        helper.addInline("logoRodape", new ClassPathResource("emails/images/rodape/logo-weg-selection-rodape.png"));
 
         helper.setFrom(remetente);
         helper.setTo(destinatarios.toArray(new String[0]));
