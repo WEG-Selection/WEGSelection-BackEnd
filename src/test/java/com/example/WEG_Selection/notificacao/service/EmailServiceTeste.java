@@ -44,7 +44,7 @@ class EmailServiceTeste {
                         "enderecoEntrevista", "Consulte a recepção",
                         "entrevistador", "Equipe CentroWEG",
                         "observacoes", "Chegue com 10 minutos de antecedência.",
-                        "emailContato", "centroweg@weg.net"
+                        "emailContato", "wegselection@weg.net"
                 )
         );
     }
@@ -79,7 +79,7 @@ class EmailServiceTeste {
                 "apresentacao-weg-selection.html",
                 Map.of(
                         "nomeDestinatario", "pessoal",
-                        "emailContato", "centroweg@weg.net"
+                        "emailContato", "wegselection@weg.net"
                 )
         );
     }
@@ -93,7 +93,7 @@ class EmailServiceTeste {
                 "apresentacao-weg-selection.html",
                 Map.of(
                         "nomeDestinatario", "pessoal",
-                        "emailContato", "centroweg@weg.net"
+                        "emailContato", "wegselection@weg.net"
                 )
         );
 
@@ -132,7 +132,7 @@ class EmailServiceTeste {
                         "enderecoEntrevista", "Recepção",
                         "entrevistador", "Equipe CentroWEG",
                         "observacoes", "Nenhuma",
-                        "emailContato", "centroweg@weg.net"
+                        "emailContato", "wegselection@weg.net"
                 )
         );
 
@@ -194,5 +194,137 @@ class EmailServiceTeste {
         );
 
         return emailService;
+    }
+
+    @Test
+    void deveEnviarEmailDeAprendizAprovado() throws MessagingException {
+        String usuario = System.getenv("MAIL_USERNAME");
+        String senha = System.getenv("MAIL_PASSWORD");
+        String destinatarios = System.getenv("MAIL_TEST_TO");
+        String copias = System.getenv("MAIL_TEST_CC");
+
+
+        exigirVariavel(usuario, "MAIL_USERNAME");
+        exigirVariavel(senha, "MAIL_PASSWORD");
+        exigirVariavel(destinatarios, "MAIL_TEST_TO");
+
+
+        EmailService emailService = criarEmailService(usuario, senha);
+
+
+        emailService.enviarEmailHtml(
+                separarEmails(destinatarios),
+                separarEmails(copias),
+                "Sua vaga foi aprovada | WEG Selection",
+                "aprendiz-aprovado.html",
+                Map.ofEntries(
+                        Map.entry("nomeAprendiz", "Matheus"),
+                        Map.entry("numeroCadastro", "123456"),
+                        Map.entry("turno", "Matutino"),
+                        Map.entry("gestorArea", "Equipe CentroWEG"),
+                        Map.entry("dataInicio", "03/11/2026"),
+                        Map.entry("predio", "Prédio 1"),
+                        Map.entry("secao", "Seção de Tecnologia"),
+                        Map.entry("fabrica", "Jaraguá do Sul"),
+                        Map.entry("horario", "07h30 às 11h30"),
+                        Map.entry("orientacoesVestimenta", "Utilize roupas adequadas ao ambiente de trabalho."),
+                        Map.entry("emailContato", "wegselection@weg.net")
+
+                )
+        );
+    }
+
+
+    @Test
+    void deveRenderizarAprendizAprovadoSemMarcadoresPendentes() {
+        EmailTemplateService templateService = new EmailTemplateService();
+
+
+        String html = templateService.renderizar(
+                "aprendiz-aprovado.html",
+                Map.ofEntries(
+                        Map.entry("nomeAprendiz", "Matheus"),
+                        Map.entry("numeroCadastro", "123456"),
+                        Map.entry("turno", "Matutino"),
+                        Map.entry("gestorArea", "Equipe CentroWEG"),
+                        Map.entry("dataInicio", "03/11/2026"),
+                        Map.entry("predio", "Prédio 1"),
+                        Map.entry("secao", "Seção de Tecnologia"),
+                        Map.entry("fabrica", "Jaraguá do Sul"),
+                        Map.entry("horario", "07h30 às 11h30"),
+                        Map.entry("orientacoesVestimenta", "Utilize roupas adequadas ao ambiente de trabalho."),
+                        Map.entry("emailContato", "wegselection@weg.net")
+
+                )
+        );
+
+
+        assertTrue(html.contains("Matheus"));
+        assertTrue(html.contains("123456"));
+        assertTrue(html.contains("03/11/2026"));
+        assertTrue(html.contains("centroweg@weg.net"));
+        assertFalse(html.contains("{{"),
+                "Não devem sobrar marcadores sem substituição no HTML.");
+    }
+
+
+    @Test
+    void deveEnviarEmailDeNovaOportunidade() throws MessagingException {
+        String usuario = System.getenv("MAIL_USERNAME");
+        String senha = System.getenv("MAIL_PASSWORD");
+        String destinatarios = System.getenv("MAIL_TEST_TO");
+        String copias = System.getenv("MAIL_TEST_CC");
+
+
+        exigirVariavel(usuario, "MAIL_USERNAME");
+        exigirVariavel(senha, "MAIL_PASSWORD");
+        exigirVariavel(destinatarios, "MAIL_TEST_TO");
+
+
+        EmailService emailService = criarEmailService(usuario, senha);
+
+
+        emailService.enviarEmailHtml(
+                separarEmails(destinatarios),
+                separarEmails(copias),
+                "Nova oportunidade | WEG Selection",
+                "nova-oportunidade.html",
+                Map.of(
+                        "nomeAprendiz", "Matheus",
+                        "vaga", "Desenvolvedor de Software",
+                        "turno", "Matutino",
+                        "local", "Jaraguá do Sul",
+                        "gestorArea", "Equipe de Tecnologia",
+                        "emailContato", "wegselection@weg.net"
+                )
+        );
+    }
+
+
+    @Test
+    void deveRenderizarNovaOportunidadeSemMarcadoresPendentes() {
+        EmailTemplateService templateService = new EmailTemplateService();
+
+
+        String html = templateService.renderizar(
+                "nova-oportunidade.html",
+                Map.of(
+                        "nomeAprendiz", "Matheus",
+                        "vaga", "Desenvolvedor de Software",
+                        "turno", "Matutino",
+                        "local", "Jaraguá do Sul",
+                        "gestorArea", "Equipe de Tecnologia",
+                        "emailContato", "wegselection@weg.net"
+                )
+        );
+
+
+        assertTrue(html.contains("Matheus"));
+        assertTrue(html.contains("Desenvolvedor de Software"));
+        assertTrue(html.contains("Matutino"));
+        assertTrue(html.contains("Jaraguá do Sul"));
+        assertTrue(html.contains("centroweg@weg.net"));
+        assertFalse(html.contains("{{"),
+                "Não devem sobrar marcadores sem substituição no HTML.");
     }
 }
