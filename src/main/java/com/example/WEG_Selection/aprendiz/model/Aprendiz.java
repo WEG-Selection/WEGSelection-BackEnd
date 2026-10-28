@@ -7,9 +7,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -43,7 +41,7 @@ public class Aprendiz {
     @Column(length = 255)
     private String endereco;
 
-    @Column(length = 50, unique = true)
+    @Column(length = 50)
     private String matricula;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -77,28 +75,9 @@ public class Aprendiz {
     @Builder.Default
     private Set<AreaInteresse> areasInteresse = new HashSet<>();
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "aprendiz_nota",
-            joinColumns = @JoinColumn(name = "aprendiz_id")
-    )
-    @Builder.Default
-    private List<NotaMateria> notas = new ArrayList<>();
-
     @Column(name = "criado_em", updatable = false)
     private OffsetDateTime criadoEm;
 
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
-
-    @PrePersist
-    protected void onCreate() {
-        this.criadoEm = OffsetDateTime.now();
-        this.atualizadoEm = OffsetDateTime.now();
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.atualizadoEm = OffsetDateTime.now();
-    }
 }
