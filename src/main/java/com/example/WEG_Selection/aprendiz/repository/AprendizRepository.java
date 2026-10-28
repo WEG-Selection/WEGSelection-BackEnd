@@ -31,4 +31,6 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
 
     Optional<Aprendiz> findByMatricula(String matricula);
+
+    List<Aprendiz> findAllByOrderByMediaGlobalDesc();
 }

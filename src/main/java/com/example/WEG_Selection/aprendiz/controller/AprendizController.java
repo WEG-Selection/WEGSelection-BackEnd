@@ -34,6 +34,11 @@ public class AprendizController {
         return ResponseEntity.ok(aprendizService.findById(id));
     }
 
+    @GetMapping("/ranking-media-global")
+    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal() {
+        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal());
+    }
+
     @PostMapping
     public ResponseEntity<AprendizResponseDTO> create(@Valid @RequestBody AprendizRequestDTO request) {
         AprendizResponseDTO response = aprendizService.create(request);

@@ -148,6 +148,13 @@ public class AprendizService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
+        return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
     private BigDecimal calcularScoreMatch(Aprendiz aprendiz, Map<Materia, BigDecimal> pesosVaga) {
         if (pesosVaga == null || pesosVaga.isEmpty()) return BigDecimal.ZERO;
 
