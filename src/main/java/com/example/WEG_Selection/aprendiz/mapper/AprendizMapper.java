@@ -2,54 +2,82 @@ package com.example.WEG_Selection.aprendiz.mapper;
 
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.dto.AreaInteresseDTO;
+import com.example.WEG_Selection.aprendiz.dto.NotaResponseDTO;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
+import com.example.WEG_Selection.aprendiz.model.NotaMateria;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Component
 public class AprendizMapper {
 
-    public AprendizResponseDTO toResponse(Aprendiz entity) {
-        if (entity == null) return null;
+    public AprendizResponseDTO toResponse(Aprendiz aprendiz) {
+        return toResponseComScore(aprendiz, null);
+    }
 
-        var areasDTO = (entity.getAreasInteresse() != null)
-                ? entity.getAreasInteresse().stream()
+    public AprendizResponseDTO toResponseComScore(Aprendiz aprendiz, BigDecimal scoreMatch) {
+        if (aprendiz == null) {
+            return null;
+        }
+
+        Long turmaId = aprendiz.getTurma() != null ? aprendiz.getTurma().getId() : null;
+
+        Set<AreaInteresseDTO> areasInteresseDTO = aprendiz.getAreasInteresse() != null
+                ? aprendiz.getAreasInteresse().stream()
                 .map(this::toAreaInteresseDTO)
                 .collect(Collectors.toSet())
-                : Collections.<AreaInteresseDTO>emptySet();
+                : Collections.emptySet();
+
+        List<NotaResponseDTO> notasDTO = aprendiz.getNotas() != null
+                ? aprendiz.getNotas().stream()
+                .map(this::toNotaResponseDTO)
+                .toList()
+                : Collections.emptyList();
 
         return AprendizResponseDTO.builder()
-                .id(entity.getId())
-                .nomeCompleto(entity.getNomeCompleto())
-                .cpf(entity.getCpf())
-                .dataNascimento(entity.getDataNascimento())
-                .email(entity.getEmail())
-                .telefone(entity.getTelefone())
-                .endereco(entity.getEndereco())
-                .matricula(entity.getMatricula())
-                .turmaId(entity.getTurma() != null ? entity.getTurma().getId() : null)
-                .moduloAtual(entity.getModuloAtual())
-                .mediaGlobal(entity.getMediaGlobal())
-                .frequenciaPercentual(entity.getFrequenciaPercentual())
-                .status(entity.getStatus())
-                .dataInicioCurso(entity.getDataInicioCurso())
-                .dataFimCurso(entity.getDataFimCurso())
-                .areasInteresse(areasDTO)
-                .criadoEm(entity.getCriadoEm())
-                .atualizadoEm(entity.getAtualizadoEm())
+                .id(aprendiz.getId())
+                .nomeCompleto(aprendiz.getNomeCompleto())
+                .cpf(aprendiz.getCpf())
+                .dataNascimento(aprendiz.getDataNascimento())
+                .email(aprendiz.getEmail())
+                .telefone(aprendiz.getTelefone())
+                .endereco(aprendiz.getEndereco())
+                .matricula(aprendiz.getMatricula())
+                .turmaId(turmaId)
+                .moduloAtual(aprendiz.getModuloAtual())
+                .mediaGlobal(aprendiz.getMediaGlobal())
+                .frequenciaPercentual(aprendiz.getFrequenciaPercentual())
+                .status(aprendiz.getStatus())
+                .dataInicioCurso(aprendiz.getDataInicioCurso())
+                .dataFimCurso(aprendiz.getDataFimCurso())
+                .areasInteresse(areasInteresseDTO)
+                .notas(notasDTO)
+                .scoreMatch(scoreMatch)
+                .criadoEm(aprendiz.getCriadoEm())
+                .atualizadoEm(aprendiz.getAtualizadoEm())
                 .build();
     }
 
-    public AreaInteresseDTO toAreaInteresseDTO(AreaInteresse entity) {
-        if (entity == null) return null;
+    private AreaInteresseDTO toAreaInteresseDTO(AreaInteresse area) {
+        if (area == null) return null;
         return new AreaInteresseDTO(
-                entity.getId(),
-                entity.getNome(),
-                entity.getDescricao(),
-                entity.getAtivo()
+                area.getId(),
+                area.getNome()
+        );
+    }
+
+    private NotaResponseDTO toNotaResponseDTO(NotaMateria nota) {
+        if (nota == null || nota.getMateria() == null) return null;
+        return new NotaResponseDTO(
+                nota.getMateria().name(),
+                nota.getMateria().getNomeExibicao(),
+                nota.getNota()
         );
     }
 }
