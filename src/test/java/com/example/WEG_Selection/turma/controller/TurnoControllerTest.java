@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.turma.controller;
 
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import com.example.WEG_Selection.turma.service.TurmaService;
@@ -37,6 +38,9 @@ class TurnoControllerTest {
 
     @MockitoBean
     private TurmaMapper turmaMapper;
+
+    @MockitoBean
+    private EscopoService escopoService;
 
     @Test
     void rf04_a13_get_turnos_retorna_200_com_valores_e_rotulos() throws Exception {

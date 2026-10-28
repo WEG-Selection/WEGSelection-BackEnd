@@ -1,9 +1,10 @@
 package com.example.WEG_Selection.turma.controller;
 
-import com.example.WEG_Selection.turma.dto.TurmaResponseDTO;
+import com.example.WEG_Selection.turma.dto.TurmaResumo;
 import com.example.WEG_Selection.turma.dto.TurmaUpdateRequestDTO;
 import com.example.WEG_Selection.turma.model.enums.Turno;
 import com.example.WEG_Selection.turma.service.TurmaService;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -21,16 +22,18 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 
 /**
  * Endpoints de consulta e atualização parcial de turmas. Exige apenas autenticação
- * (permissão {@code autenticado} do contrato); o filtro de escopo por unidade/turma
- * do usuário ainda não é aplicado.
+ * (permissão {@code autenticado} do contrato); a listagem aplica o escopo do usuário
+ * e devolve {@link TurmaResumo}, sem entidades JPA.
  *
- * <p>Atende RF04-A5, RF04-A10, RF04-A12 e RF04-A13 (specs/001-aprendizes-e-turmas).</p>
+ * <p>Atende RF04-A5, RF04-A10, RF04-A12, RF04-A13 e RF04-A14
+ * (specs/001-aprendizes-e-turmas).</p>
  */
 @RequiredArgsConstructor
 @RestController
@@ -45,6 +48,7 @@ public class TurmaController {
      * Turno fora de {@code MANHA_TARDE}/{@code TARDE_NOITE} ou período com
      * {@code dataDe} posterior a {@code dataAte} devolve {@code 400} (RF04-A13).
      *
+     * @param usuario  usuário autenticado, usado para aplicar o escopo
      * @param turno    turno da turma ou vazio para qualquer
      * @param dataDe   início do período (AAAA-MM-DD) ou vazio
      * @param dataAte  fim do período (AAAA-MM-DD) ou vazio
@@ -86,7 +90,8 @@ public class TurmaController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<Page<TurmaResponseDTO>> listAll(
+    public ResponseEntity<Page<TurmaResumo>> listAll(
+            @AuthenticationPrincipal Usuario usuario,
             @Parameter(description = "Turno da turma: MANHA_TARDE ou TARDE_NOITE", example = "MANHA_TARDE")
             @RequestParam(required = false) Turno turno,
             @Parameter(description = "Início do período em que a turma estaria em andamento (AAAA-MM-DD)", example = "2026-02-01")
@@ -97,13 +102,14 @@ public class TurmaController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataAte,
             @ParameterObject @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ){
-        return ResponseEntity.ok(turmaService.findAll(turno, dataDe, dataAte, pageable));
+        return ResponseEntity.ok(turmaService.findAll(usuario, turno, dataDe, dataAte, pageable));
     }
 
     /**
      * Detalha uma turma pelo identificador, com coordenador e gestor como id e nome.
      *
-     * @param id identificador da turma
+     * @param id      identificador da turma
+     * @param usuario usuário autenticado
      * @return {@code 200} com a turma
      */
     @GetMapping("/{id}")
@@ -111,7 +117,8 @@ public class TurmaController {
     @Operation(
             summary = "Detalha turma",
             operationId = "get_turmas_id",
-            description = "Permissão exigida: autenticado."
+            description = "Permissão exigida: autenticado. Turma fora do escopo do usuário "
+                    + "devolve 403."
     )
     @ApiResponses({
             @ApiResponse(
@@ -119,7 +126,7 @@ public class TurmaController {
                     description = "Sucesso",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = TurmaResponseDTO.class))),
+                            schema = @Schema(implementation = TurmaResumo.class))),
             @ApiResponse(
                     responseCode = "401",
                     description = "Não autenticado",
@@ -139,11 +146,12 @@ public class TurmaController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<TurmaResponseDTO> findById(
+    public ResponseEntity<TurmaResumo> findById(
             @ParameterObject @Parameter(description = "Id da turma", example = "1")
-            @PathVariable Long id
+            @PathVariable Long id,
+            @AuthenticationPrincipal Usuario usuario
     ){
-        return ResponseEntity.ok(turmaService.findById(id));
+        return ResponseEntity.ok(turmaService.findById(usuario, id));
     }
 
     /**
@@ -151,6 +159,7 @@ public class TurmaController {
      *
      * @param id      identificador da turma
      * @param request campos a alterar (parcial)
+     * @param usuario usuário autenticado
      * @return {@code 200} com a turma atualizada
      */
     @PatchMapping("/{id}")
@@ -158,7 +167,8 @@ public class TurmaController {
     @Operation(
             summary = "Atualiza parcialmente uma turma",
             operationId = "patch_turmas_id",
-            description = "Permissão exigida: autenticado. Não altera coordenador e gestor (RF04-A7)."
+            description = "Permissão exigida: autenticado. Turma fora do escopo do usuário "
+                    + "devolve 403. Não altera coordenador e gestor (RF04-A7)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -166,7 +176,7 @@ public class TurmaController {
                     description = "Sucesso",
                     content = @Content(
                             mediaType = "application/json",
-                            schema = @Schema(implementation = TurmaResponseDTO.class))),
+                            schema = @Schema(implementation = TurmaResumo.class))),
             @ApiResponse(
                     responseCode = "401",
                     description = "Não autenticado",
@@ -186,11 +196,12 @@ public class TurmaController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<TurmaResponseDTO> partialUpdate(
+    public ResponseEntity<TurmaResumo> partialUpdate(
             @Parameter(description = "Id da turma", example = "1")
             @PathVariable Long id,
-            @RequestBody TurmaUpdateRequestDTO request
+            @RequestBody TurmaUpdateRequestDTO request,
+            @AuthenticationPrincipal Usuario usuario
     ){
-        return ResponseEntity.ok(turmaService.partialUpdate(id, request));
+        return ResponseEntity.ok(turmaService.partialUpdate(usuario, id, request));
     }
 }

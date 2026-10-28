@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.turma.controller;
 
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import com.example.WEG_Selection.turma.service.TurmaService;
@@ -15,6 +16,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -26,8 +29,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@code MANHA_TARDE}/{@code TARDE_NOITE} e período com {@code dataDe} posterior a
  * {@code dataAte} devolvem {@code 400} em {@code application/problem+json} (spec 001).
  *
- * <p>Os filtros de segurança ficam desligados aqui; o repositório e o mapper são dublês
- * e a validação de período roda no serviço real importado.</p>
+ * <p>Os filtros de segurança ficam desligados aqui; o repositório, o mapper e o escopo
+ * são dublês e a validação de período roda no serviço real importado.</p>
  */
 @WebMvcTest(controllers = TurmaController.class)
 @AutoConfigureMockMvc(addFilters = false)
@@ -42,6 +45,9 @@ class TurmaControllerTest {
 
     @MockitoBean
     private TurmaMapper turmaMapper;
+
+    @MockitoBean
+    private EscopoService escopoService;
 
     @Test
     void rf04_a13_turno_invalido_retorna_400_problem_json() throws Exception {
@@ -73,7 +79,7 @@ class TurmaControllerTest {
 
     @Test
     void rf04_a10_filtros_validos_retornam_200() throws Exception {
-        when(turmaRepository.buscar(any(), any(), any(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), any(), any(), any(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         mockMvc.perform(get("/v1/turmas")

@@ -1,13 +1,15 @@
 package com.example.WEG_Selection.unidade.model;
 
-import com.example.WEG_Selection.turma.model.Turma;
-import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * Unidade da WEG à qual pertencem usuários, turmas e aprendizes. As relações
+ * inversas de usuários e turmas foram removidas por não terem uso de negócio e
+ * por facilitarem ciclos de serialização.
+ *
+ * <p>Atende RF03-A1 e RF03-A2 (specs/001-aprendizes-e-turmas).</p>
+ */
 @Entity
 @Table(name = "unidade")
 @Getter
@@ -36,12 +38,4 @@ public class Unidade {
     @Column(nullable = false)
     @Builder.Default
     private Boolean ativo = true;
-
-    @OneToMany(mappedBy = "unidade", fetch = FetchType.LAZY)
-    @Builder.Default
-    private List<Usuario> usuarios = new ArrayList<>();
-
-    @OneToMany(mappedBy = "unidade", fetch = FetchType.LAZY)
-    @Builder.Default
-    private List<Turma> turmas = new ArrayList<>();
 }

@@ -87,6 +87,28 @@ public class EscopoService {
     }
 
     /**
+     * Exige que a turma esteja no escopo do usuário: administrador acessa qualquer
+     * turma; os demais acessam apenas as que coordenam.
+     *
+     * @param usuario usuário autenticado
+     * @param turma   turma acessada
+     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
+     */
+    public void exigirTurmaNoEscopo(Usuario usuario, Turma turma) {
+        if (usuario == null || turma == null) {
+            throw new ForaDoEscopoException();
+        }
+
+        if (acessoTotal(usuario)) {
+            return;
+        }
+
+        if (turma.getCoordenador() == null || !turma.getCoordenador().getId().equals(usuario.getId())) {
+            throw new ForaDoEscopoException();
+        }
+    }
+
+    /**
      * Lista as turmas que o usuário pode acessar: as que ele coordena, ou todas
      * quando o usuário tem acesso total.
      *
