@@ -9,6 +9,7 @@ import com.example.WEG_Selection.oportunidade.mapper.OportunidadeMapper;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
 import com.example.WEG_Selection.oportunidade.model.OportunidadeRequisito;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeSpecification;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,11 +31,26 @@ public class OportunidadeService {
     private final DisciplinaRepository disciplinaRepository;
     private final OportunidadeMapper oportunidadeMapper;
 
+
     @Transactional(readOnly = true)
-    public Page<OportunidadeResponseDTO> findAll(Pageable pageable) {
-        return oportunidadeRepository.findAll(pageable)
-                .map(oportunidadeMapper::toResponse);
+    public Page<OportunidadeResponseDTO> buscar(
+            String termo,
+            String localTrabalho,
+            String status,
+            String area,
+            Pageable pageable
+    ) {
+        return oportunidadeRepository.findAll(
+                OportunidadeSpecification.comFiltros(
+                        termo,
+                        localTrabalho,
+                        status,
+                        area
+                ),
+                pageable
+        ).map(oportunidadeMapper::toResponse);
     }
+
 
     @Transactional(readOnly = true)
     public OportunidadeResponseDTO findById(Long id) {
@@ -63,20 +79,7 @@ public class OportunidadeService {
         oportunidade = oportunidadeRepository.save(oportunidade);
         return oportunidadeMapper.toResponse(oportunidade);
     }
-
-    @Transactional(readOnly = true)
-    public Page<OportunidadeResponseDTO> buscar(
-            String termo, String localTrabalho, String status, String area, Pageable pageable
-    ) {
-        String termoFiltro = (termo != null && !termo.isBlank()) ? termo.trim() : null;
-        String localFiltro = (localTrabalho != null && !localTrabalho.isBlank()) ? localTrabalho.trim() : null;
-        String statusFiltro = (status != null && !status.isBlank()) ? status.trim() : null;
-        String areaFiltro = (area != null && !area.isBlank()) ? area.trim() : null;
-
-        return oportunidadeRepository
-                .buscarComFiltros(termoFiltro, localFiltro, statusFiltro, areaFiltro, pageable)
-                .map(oportunidadeMapper::toResponse);
-    }
+    
 
     private void preencherDados(Oportunidade oportunidade, OportunidadeRequestDTO request) {
         oportunidade.setTitulo(request.titulo());
