@@ -17,10 +17,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * {@code ADMINISTRADOR} fictício para permitir o login local.
  *
  * <p>A senha nunca fica no código nem no repositório: vem da variável de ambiente
- * {@code DEV_ADMIN_PASSWORD} e é gravada apenas como hash BCrypt (RF01-A5). O seed é
- * idempotente — se o e-mail já existir, nada é feito.</p>
+ * {@code DEV_ADMIN_PASSWORD} e é gravada apenas como hash BCrypt (RF01-A5). Se o e-mail já
+ * existir, o seed <strong>redefine</strong> a senha para o valor atual da variável de ambiente
+ * (e garante perfil {@code ADMINISTRADOR} e usuário ativo), de modo que a senha de
+ * desenvolvimento seja sempre a que está no ambiente — útil quando a senha se perde.</p>
  *
- * <p>Fora do perfil {@code dev} este seed não é carregado; em produção inexiste.</p>
+ * <p>Fora do perfil {@code dev} este seed não é carregado; em produção inexiste. Por
+ * redefinir a senha a cada start, ele nunca deve ser habilitado fora de desenvolvimento.</p>
  */
 @Configuration
 @Profile("dev")
@@ -33,7 +36,10 @@ public class SeedUsuarioDev {
     private static final String ADMIN_MATRICULA = "DEV-0001";
 
     /**
-     * Cria o administrador de desenvolvimento, exigindo {@code DEV_ADMIN_PASSWORD}.
+     * Garante o administrador de desenvolvimento, exigindo {@code DEV_ADMIN_PASSWORD}.
+     *
+     * <p>Se o e-mail ainda não existir, cria o usuário. Se já existir, redefine a senha para a
+     * {@code DEV_ADMIN_PASSWORD} atual e garante perfil {@code ADMINISTRADOR} e usuário ativo.</p>
      *
      * @param usuarioRepository repositório de usuários
      * @param passwordEncoder codificador BCrypt usado no login e no cadastro
@@ -53,21 +59,22 @@ public class SeedUsuarioDev {
                                 + "desenvolvimento (perfil 'dev').");
             }
 
-            if (usuarioRepository.findByEmail(ADMIN_EMAIL).isPresent()) {
-                log.info("Seed dev: usuário administrador '{}' já existe; nada a fazer.", ADMIN_EMAIL);
-                return;
-            }
+            String hash = passwordEncoder.encode(senhaDev);
 
-            Usuario admin = new Usuario();
-            admin.setNome(ADMIN_NOME);
-            admin.setEmail(ADMIN_EMAIL);
-            admin.setMatricula(ADMIN_MATRICULA);
+            Usuario admin = usuarioRepository.findByEmail(ADMIN_EMAIL).orElseGet(() -> {
+                Usuario novo = new Usuario();
+                novo.setNome(ADMIN_NOME);
+                novo.setEmail(ADMIN_EMAIL);
+                novo.setMatricula(ADMIN_MATRICULA);
+                return novo;
+            });
+
             admin.setRole(Role.ADMINISTRADOR);
-            admin.setSenhaHash(passwordEncoder.encode(senhaDev));
+            admin.setSenhaHash(hash);
             admin.setAtivo(true);
 
             usuarioRepository.save(admin);
-            log.info("Seed dev: usuário administrador '{}' criado.", ADMIN_EMAIL);
+            log.info("Seed dev: administrador '{}' garantido com a senha atual de DEV_ADMIN_PASSWORD.", ADMIN_EMAIL);
         };
     }
 }

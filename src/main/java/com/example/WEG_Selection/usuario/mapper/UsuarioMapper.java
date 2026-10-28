@@ -10,15 +10,32 @@ import com.example.WEG_Selection.usuario.model.Usuario;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Converte {@link Usuario} para os DTOs de entrada/saída.
+ *
+ * <p>Os carimbos de data vêm como {@link OffsetDateTime} (coluna {@code timestamptz}
+ * do DER v3) e são convertidos para {@link LocalDateTime} na resposta, mantendo o
+ * contrato da API. Atende RF02 (specs/000-login-perfis-e-permissoes).</p>
+ */
 @Component
 @RequiredArgsConstructor
 public class UsuarioMapper {
 
     private final UnidadeMapper unidadeMapper;
 
+    /**
+     * Monta a entidade a partir do formulário de cadastro. A senha <strong>não</strong> é
+     * copiada aqui: quem grava o hash BCrypt é o {@link com.example.WEG_Selection.usuario.service.UsuarioService},
+     * com o {@code PasswordEncoder} (RF01-A5).
+     *
+     * @param request dados do cadastro
+     * @return a entidade montada, sem senha
+     */
     public Usuario toEntity(UsuarioRequestDTO request) {
         if (request == null) {
             return null;
@@ -27,7 +44,6 @@ public class UsuarioMapper {
         Usuario usuario = new Usuario();
         usuario.setNome(request.nome());
         usuario.setEmail(request.email());
-        usuario.setSenhaHash(request.senha());
         usuario.setMatricula(request.matricula());
         usuario.setRole(request.role());
         usuario.setAtivo(true);
@@ -52,8 +68,8 @@ public class UsuarioMapper {
                 .ativo(entity.getAtivo())
                 .role(entity.getRole())
                 .unidade(unidadeDTO)
-                .criadoEm(entity.getCriadoEm())
-                .atualizadoEm(entity.getAtualizadoEm())
+                .criadoEm(paraLocalDateTime(entity.getCriadoEm()))
+                .atualizadoEm(paraLocalDateTime(entity.getAtualizadoEm()))
                 .build();
     }
 
@@ -76,5 +92,16 @@ public class UsuarioMapper {
                 unidadeId,
                 turmasIds
         );
+    }
+
+    /**
+     * Converte um carimbo {@code timestamptz} da entidade para o {@code LocalDateTime}
+     * exposto pela API.
+     *
+     * @param valor data/hora com fuso da entidade (pode ser {@code null})
+     * @return a data/hora local correspondente, ou {@code null}
+     */
+    private LocalDateTime paraLocalDateTime(OffsetDateTime valor) {
+        return valor == null ? null : valor.toLocalDateTime();
     }
 }

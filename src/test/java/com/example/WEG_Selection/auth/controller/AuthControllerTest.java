@@ -3,6 +3,7 @@ package com.example.WEG_Selection.auth.controller;
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -58,6 +59,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    @MockitoBean
+    private EscopoService escopoService;
 
     private Usuario usuario(boolean ativo) {
         Usuario usuario = new Usuario();

@@ -405,10 +405,10 @@ Cada critério de aceite das specs vira pelo menos um teste (JUnit 5).
 
 | Integrante | Responsabilidade | GitHub |
 |---|---|---|
-| _Nome do integrante_ | _Ex.: acesso e usuários_ | [@usuario](https://github.com/usuario) |
-| _Nome do integrante_ | _Ex.: aprendizes e conversas_ | [@usuario](https://github.com/usuario) |
-| _Nome do integrante_ | _Ex.: oportunidades e indicações_ | [@usuario](https://github.com/usuario) |
-| _Nome do integrante_ | _Ex.: indicadores e documentação_ | [@usuario](https://github.com/usuario) |
+| _Matheus Felipe Alves Ribeiro_ | _(A atualizar)_ | [@matheus](https://github.com/matheus-ribeiro08) |
+| _Miguel Ricardo Sebastiana_ | _(A atualizar)_ | [@miguel](https://github.com/MiguelSebastiana) |
+| _Adriel Cavalheiro_ | _(A atualizar)_ | [@adriel](https://github.com/adriel0610) |
+| _Daniel Erthal Dapper_ | _(A atualizar)_ | [@daniel](https://github.com/DanielEDapper) |
 
 ---
 
