@@ -1,22 +1,51 @@
 package com.example.WEG_Selection.usuario.dto;
 
-import com.example.WEG_Selection.turma.dto.TurmaResponseDTO;
 import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
-import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.usuario.model.enums.Role;
-import lombok.Builder;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
-import java.util.Set;
 
-public record UsuarioUpdateRequestDTO (
-    String nome,
-    String email,
-    String matricula,
-    Boolean ativo,
-    Role role,
-    LocalDateTime criadoEm,
-    LocalDateTime atualizadoEm,
-    UnidadeResponseDTO unidade,
-    Set<TurmaResponseDTO> turmas
-) {}
+/**
+ * Dados aceitos na edição de um usuário. A unidade é referenciada pelo seu DTO
+ * (somente id e dados cadastrais), sem entidades JPA.
+ *
+ * <p>Atende RF02-A1 e RF02-A2 (specs/000-login-perfis-e-permissoes).</p>
+ *
+ * @param nome        nome do usuário
+ * @param email       e-mail do usuário
+ * @param matricula   matrícula do usuário
+ * @param ativo       indica se o usuário está ativo
+ * @param role        perfil do usuário
+ * @param criadoEm    instante de criação
+ * @param atualizadoEm instante da última atualização
+ * @param unidade     unidade do usuário
+ */
+@Schema(name = "UsuarioUpdateRequest", description = "Dados para edição de um usuário.")
+public record UsuarioUpdateRequestDTO(
+
+        @Schema(description = "Nome do usuário.", example = "Maria Souza")
+        String nome,
+
+        @Schema(description = "E-mail do usuário.", example = "maria.souza@weg.net")
+        String email,
+
+        @Schema(description = "Matrícula do usuário.", example = "W123456")
+        String matricula,
+
+        @Schema(description = "Indica se o usuário está ativo.", example = "true")
+        Boolean ativo,
+
+        @Schema(description = "Perfil do usuário.", example = "COORDENADOR")
+        Role role,
+
+        @Schema(description = "Instante de criação (ISO-8601).", example = "2026-02-01T10:00:00")
+        LocalDateTime criadoEm,
+
+        @Schema(description = "Instante da última atualização (ISO-8601).", example = "2026-02-01T10:00:00")
+        LocalDateTime atualizadoEm,
+
+        @Schema(description = "Unidade do usuário.")
+        UnidadeResponseDTO unidade
+) {
+}

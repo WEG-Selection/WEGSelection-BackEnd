@@ -22,6 +22,9 @@ spring:
       keepalive-time: 30000
 
   jpa:
+    # Sem open-in-view: o carregamento lazy fica restrito ao limite transacional,
+    # evitando N+1 acidental na serializacao.
+    open-in-view: false
     # validate: o schema e responsabilidade do Flyway; o Hibernate so confere.
     hibernate:
       ddl-auto: validate
