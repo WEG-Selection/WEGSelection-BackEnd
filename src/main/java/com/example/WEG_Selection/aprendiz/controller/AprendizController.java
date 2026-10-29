@@ -28,6 +28,11 @@ public class AprendizController {
         return ResponseEntity.ok(aprendizService.findAll(pageable));
     }
 
+    @GetMapping("/elegiveis/coordenador/{coordenadorId}")
+    public ResponseEntity<List<AprendizResponseDTO>> buscarElegiveisParaIndicacao(@PathVariable Long coordenadorId) {
+        return ResponseEntity.ok(aprendizService.buscarElegiveisParaIndicacao(coordenadorId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<AprendizResponseDTO> findById(@PathVariable Long id) {
         return ResponseEntity.ok(aprendizService.findById(id));

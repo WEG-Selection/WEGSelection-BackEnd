@@ -13,18 +13,17 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
 import java.net.URL;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -149,6 +148,10 @@ public class AprendizService {
                 aprendizParaSalvar.setTurma(turma);
             }
 
+            // Calcula a Média Global automaticamente com base nas notas importadas da planilha
+            BigDecimal mediaCalculada = calcularMediaGlobal(aprendizParaSalvar.getNotas());
+            aprendizParaSalvar.setMediaGlobal(mediaCalculada);
+
             aprendizesSalvos.add(aprendizRepository.save(aprendizParaSalvar));
         }
 
@@ -161,6 +164,28 @@ public class AprendizService {
     public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
         return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
                 .map(aprendiz -> aprendizMapper.toResponseComScore(aprendiz, aprendiz.getMediaGlobal()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarElegiveisParaIndicacao(Long coordenadorId) {
+        LocalDate dataLimite = LocalDate.now().plusDays(120);
+        List<Aprendiz> elegiveis = aprendizRepository.findElegiveisParaIndicacao(coordenadorId, dataLimite);
+        return elegiveis.stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
+        List<Aprendiz> todos = aprendizRepository.findAll();
+
+        return todos.stream()
+                .map(aprendiz -> {
+                    BigDecimal score = calcularScoreMatch(aprendiz, pesosVaga);
+                    return aprendizMapper.toResponseComScore(aprendiz, score);
+                })
+                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
     }
 
@@ -181,19 +206,6 @@ public class AprendizService {
         if (quantidade == 0) return null;
 
         return soma.divide(BigDecimal.valueOf(quantidade), 2, RoundingMode.HALF_UP);
-    }
-
-    @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
-        List<Aprendiz> todos = aprendizRepository.findAll();
-
-        return todos.stream()
-                .map(aprendiz -> {
-                    BigDecimal score = calcularScoreMatch(aprendiz, pesosVaga);
-                    return aprendizMapper.toResponseComScore(aprendiz, score);
-                })
-                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch).reversed())
-                .toList();
     }
 
     private BigDecimal calcularScoreMatch(Aprendiz aprendiz, Map<Materia, BigDecimal> pesosVaga) {
