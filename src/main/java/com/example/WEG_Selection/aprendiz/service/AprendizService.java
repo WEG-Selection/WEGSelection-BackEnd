@@ -108,6 +108,72 @@ public class AprendizService {
         return aprendizMapper.toResponse(aprendiz);
     }
 
+    @Transactional
+    public List<AprendizResponseDTO> importarPlanilha(MultipartFile file) throws Exception {
+        List<Aprendiz> aprendizesLidos = excelImportService.importarPlanilha(file);
+        List<Aprendiz> aprendizesSalvos = new ArrayList<>();
+
+        for (Aprendiz lido : aprendizesLidos) {
+            Optional<Aprendiz> existente = aprendizRepository.findByMatricula(lido.getMatricula());
+            if (existente.isPresent()) {
+                Aprendiz emp = existente.get();
+                emp.getNotas().clear();
+                emp.getNotas().addAll(lido.getNotas());
+                aprendizesSalvos.add(aprendizRepository.save(emp));
+            } else {
+                aprendizesSalvos.add(aprendizRepository.save(lido));
+            }
+        }
+
+        return aprendizesSalvos.stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
+        List<Aprendiz> todos = aprendizRepository.findAll();
+
+        return todos.stream()
+                .map(aprendiz -> {
+                    BigDecimal score = calcularScoreMatch(aprendiz, pesosVaga);
+                    return aprendizMapper.toResponseComScore(aprendiz, score);
+                })
+                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch).reversed())
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
+        return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
+    private BigDecimal calcularScoreMatch(Aprendiz aprendiz, Map<Materia, BigDecimal> pesosVaga) {
+        if (pesosVaga == null || pesosVaga.isEmpty()) return BigDecimal.ZERO;
+
+        Map<Materia, BigDecimal> mapaNotasAluno = new HashMap<>();
+        for (NotaMateria nm : aprendiz.getNotas()) {
+            mapaNotasAluno.put(nm.getMateria(), nm.getNota());
+        }
+
+        BigDecimal somaPonderada = BigDecimal.ZERO;
+        BigDecimal somaPesos = BigDecimal.ZERO;
+
+        for (Map.Entry<Materia, BigDecimal> entry : pesosVaga.entrySet()) {
+            Materia materia = entry.getKey();
+            BigDecimal peso = entry.getValue();
+            BigDecimal nota = mapaNotasAluno.getOrDefault(materia, BigDecimal.ZERO);
+
+            somaPonderada = somaPonderada.add(nota.multiply(peso));
+            somaPesos = somaPesos.add(peso);
+        }
+
+        if (somaPesos.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
+        return somaPonderada.divide(somaPesos, 2, RoundingMode.HALF_UP);
+    }
+
     private Set<AreaInteresse> carregarAreasInteresse(Set<Long> ids) {
         if (ids == null || ids.isEmpty()) {
             return new HashSet<>();
