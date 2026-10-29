@@ -32,4 +32,6 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
     Optional<Aprendiz> findByMatricula(String matricula);
 
+    List<Aprendiz> findAllByOrderByMediaGlobalDesc();
+
 }
