@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.turma.controller;
 
+import com.example.WEG_Selection.aprendiz.dto.AprendizInTurmaDTO;
 import com.example.WEG_Selection.turma.dto.TurmaResumo;
 import com.example.WEG_Selection.turma.dto.TurmaUpdateRequestDTO;
 import com.example.WEG_Selection.turma.model.enums.Turno;
@@ -222,7 +223,7 @@ public class TurmaController {
             operationId = "get_turmas_id_aprendizes",
             description = "Permissão exigida: autenticado. Turma fora do escopo do usuário devolve 403."
     )
-    public ResponseEntity<List<ResumoDTO>> findAprendizes(
+    public ResponseEntity<List<AprendizInTurmaDTO>> findAprendizes(
             @Parameter(description = "Id da turma", example = "1")
             @PathVariable Long id,
             @AuthenticationPrincipal Usuario usuario

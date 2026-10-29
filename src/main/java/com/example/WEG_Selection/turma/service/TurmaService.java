@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.turma.service;
 
+import com.example.WEG_Selection.aprendiz.dto.AprendizInTurmaDTO;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -110,7 +111,7 @@ public class TurmaService {
      * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
      */
     @Transactional(readOnly = true)
-    public List<ResumoDTO> findAprendizesByTurmaId(Usuario usuario, Long id) {
+    public List<AprendizInTurmaDTO> findAprendizesByTurmaId(Usuario usuario, Long id) {
         Turma turma = turmaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com id: " + id));
 
@@ -118,7 +119,7 @@ public class TurmaService {
 
         return turma.getAprendizes().stream()
                 .sorted(Comparator.comparing(Aprendiz::getNomeCompleto, String.CASE_INSENSITIVE_ORDER))
-                .map(a -> new ResumoDTO(a.getId(), a.getNomeCompleto()))
+                .map(a -> new AprendizInTurmaDTO(a.getId(), a.getMatricula(), a.getNomeCompleto()))
                 .toList();
     }
 
