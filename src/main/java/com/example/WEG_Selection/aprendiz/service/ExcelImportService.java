@@ -14,12 +14,11 @@ import java.util.*;
 @Service
 public class ExcelImportService {
 
-    public List<Aprendiz> importarPlanilha(MultipartFile file) throws Exception {
+    public List<Aprendiz> importarPlanilha(InputStream inputStream) throws Exception {
         List<Aprendiz> aprendizes = new ArrayList<>();
         DataFormatter formatter = new DataFormatter();
 
-        try (InputStream inputStream = file.getInputStream();
-             Workbook workbook = WorkbookFactory.create(inputStream)) {
+        try (Workbook workbook = WorkbookFactory.create(inputStream)) {
 
             Sheet sheet = workbook.getSheetAt(0);
             Row headerRow = sheet.getRow(0);
@@ -64,6 +63,12 @@ public class ExcelImportService {
             }
         }
         return aprendizes;
+    }
+
+    public List<Aprendiz> importarPlanilha(MultipartFile file) throws Exception {
+        try (InputStream is = file.getInputStream()) {
+            return importarPlanilha(is);
+        }
     }
 
     private String getCellValueAsString(Cell cell, DataFormatter formatter) {
