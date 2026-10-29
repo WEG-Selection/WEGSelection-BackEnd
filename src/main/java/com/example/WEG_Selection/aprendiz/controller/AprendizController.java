@@ -2,6 +2,7 @@ package com.example.WEG_Selection.aprendiz.controller;
 
 import com.example.WEG_Selection.aprendiz.dto.AprendizRequestDTO;
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.service.AprendizService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +11,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/aprendizes")
@@ -28,11 +34,6 @@ public class AprendizController {
         return ResponseEntity.ok(aprendizService.findById(id));
     }
 
-    @GetMapping("/ranking-media-global")
-    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal() {
-        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal());
-    }
-
     @PostMapping
     public ResponseEntity<AprendizResponseDTO> create(@Valid @RequestBody AprendizRequestDTO request) {
         AprendizResponseDTO response = aprendizService.create(request);
@@ -45,5 +46,15 @@ public class AprendizController {
             @Valid @RequestBody AprendizRequestDTO request
     ) {
         return ResponseEntity.ok(aprendizService.update(id, request));
+    }
+
+    @PostMapping("/importar")
+    public ResponseEntity<List<AprendizResponseDTO>> importarPlanilha(@RequestParam("file") MultipartFile file) throws Exception {
+        return ResponseEntity.ok(aprendizService.importarPlanilha(file));
+    }
+
+    @PostMapping("/ranking")
+    public ResponseEntity<List<AprendizResponseDTO>> buscarRanking(@RequestBody Map<Materia, BigDecimal> pesosVaga) {
+        return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga));
     }
 }
