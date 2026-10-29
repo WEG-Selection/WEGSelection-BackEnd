@@ -2,6 +2,7 @@ package com.example.WEG_Selection.conversa.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.conversa.dto.ConversaRequestDTO;
 import com.example.WEG_Selection.conversa.dto.ConversaResponseDTO;
@@ -240,5 +241,19 @@ public class ConversaService {
                     "Parâmetro inválido: size. O valor máximo é " + TAMANHO_PAGINA_MAXIMO + ".");
         }
         return size;
+    }
+
+    @Transactional(readOnly = true)
+    public ConversaResponseDTO findById(Usuario usuario, Long aprendizId, Long conversaId) {
+        Conversa conversa = conversaRepository.findById(conversaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Conversa não encontrada com id: " + conversaId));
+
+        if (!conversa.getAprendiz().getId().equals(aprendizId)) {
+            throw new RecursoNaoEncontradoException("Conversa não encontrada para o aprendiz " + aprendizId);
+        }
+
+        escopoService.exigirTurmaNoEscopo(usuario, conversa.getAprendiz().getTurma());
+
+        return conversaMapper.toResponse(conversa);
     }
 }
