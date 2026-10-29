@@ -17,6 +17,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.example.WEG_Selection.aprendiz.model.Aprendiz;
+import com.example.WEG_Selection.compartilhado.dto.ResumoDTO;
+import java.util.Comparator;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -95,6 +98,28 @@ public class TurmaService {
         escopoService.exigirTurmaNoEscopo(usuario, turma);
 
         return turmaMapper.toResumo(turma);
+    }
+    /**
+     * Lista os aprendizes vinculados a uma turma, em ordem alfabética, exigindo que a turma
+     * esteja no escopo do usuário.
+     *
+     * @param usuario usuário autenticado
+     * @param id      identificador da turma
+     * @return aprendizes da turma como id e nome
+     * @throws RecursoNaoEncontradoException se a turma não existir
+     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
+     */
+    @Transactional(readOnly = true)
+    public List<ResumoDTO> findAprendizesByTurmaId(Usuario usuario, Long id) {
+        Turma turma = turmaRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com id: " + id));
+
+        escopoService.exigirTurmaNoEscopo(usuario, turma);
+
+        return turma.getAprendizes().stream()
+                .sorted(Comparator.comparing(Aprendiz::getNomeCompleto, String.CASE_INSENSITIVE_ORDER))
+                .map(a -> new ResumoDTO(a.getId(), a.getNomeCompleto()))
+                .toList();
     }
 
     /**
