@@ -29,4 +29,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
      */
     @Query("SELECT a FROM Aprendiz a JOIN FETCH a.turma t LEFT JOIN FETCH t.coordenador WHERE a.id = :id")
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
+
+    Optional<Aprendiz> findByMatricula(String matricula);
+
 }

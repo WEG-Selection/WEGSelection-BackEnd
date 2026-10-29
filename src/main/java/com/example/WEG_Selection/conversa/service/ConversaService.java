@@ -18,7 +18,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import com.example.WEG_Selection.conversa.repository.ConversaSpecification;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -136,8 +136,17 @@ public class ConversaService {
                 tamanhoValido(size),
                 Sort.by(Sort.Direction.DESC, "dataConversa"));
 
-        return conversaRepository.buscar(aprendizId, inicio, fim, competenciaId, pageable)
-                .map(conversaMapper::toResponse);
+        Page<Conversa> conversas = conversaRepository.findAll(
+                ConversaSpecification.buscar(
+                        aprendizId,
+                        inicio,
+                        fim,
+                        competenciaId
+                ),
+                pageable
+        );
+
+        return conversas.map(conversaMapper::toResponse);
     }
 
     /**

@@ -5,6 +5,8 @@ import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
+import com.example.WEG_Selection.aprendiz.model.NotaMateria;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.aprendiz.repository.AreaInteresseRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -15,9 +17,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ public class AprendizService {
     private final AreaInteresseRepository areaInteresseRepository;
     private final TurmaRepository turmaRepository;
     private final AprendizMapper aprendizMapper;
+    private final ExcelImportService excelImportService;
 
     @Transactional(readOnly = true)
     public Page<AprendizResponseDTO> findAll(Pageable pageable) {
@@ -106,6 +111,65 @@ public class AprendizService {
 
         aprendiz = aprendizRepository.save(aprendiz);
         return aprendizMapper.toResponse(aprendiz);
+    }
+
+    @Transactional
+    public List<AprendizResponseDTO> importarPlanilha(MultipartFile file) throws Exception {
+        List<Aprendiz> aprendizesLidos = excelImportService.importarPlanilha(file);
+        List<Aprendiz> aprendizesSalvos = new ArrayList<>();
+
+        for (Aprendiz lido : aprendizesLidos) {
+            Optional<Aprendiz> existente = aprendizRepository.findByMatricula(lido.getMatricula());
+            if (existente.isPresent()) {
+                Aprendiz emp = existente.get();
+                emp.getNotas().clear();
+                emp.getNotas().addAll(lido.getNotas());
+                aprendizesSalvos.add(aprendizRepository.save(emp));
+            } else {
+                aprendizesSalvos.add(aprendizRepository.save(lido));
+            }
+        }
+
+        return aprendizesSalvos.stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
+        List<Aprendiz> todos = aprendizRepository.findAll();
+
+        return todos.stream()
+                .map(aprendiz -> {
+                    BigDecimal score = calcularScoreMatch(aprendiz, pesosVaga);
+                    return aprendizMapper.toResponseComScore(aprendiz, score);
+                })
+                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch).reversed())
+                .toList();
+    }
+
+    private BigDecimal calcularScoreMatch(Aprendiz aprendiz, Map<Materia, BigDecimal> pesosVaga) {
+        if (pesosVaga == null || pesosVaga.isEmpty()) return BigDecimal.ZERO;
+
+        Map<Materia, BigDecimal> mapaNotasAluno = new HashMap<>();
+        for (NotaMateria nm : aprendiz.getNotas()) {
+            mapaNotasAluno.put(nm.getMateria(), nm.getNota());
+        }
+
+        BigDecimal somaPonderada = BigDecimal.ZERO;
+        BigDecimal somaPesos = BigDecimal.ZERO;
+
+        for (Map.Entry<Materia, BigDecimal> entry : pesosVaga.entrySet()) {
+            Materia materia = entry.getKey();
+            BigDecimal peso = entry.getValue();
+            BigDecimal nota = mapaNotasAluno.getOrDefault(materia, BigDecimal.ZERO);
+
+            somaPonderada = somaPonderada.add(nota.multiply(peso));
+            somaPesos = somaPesos.add(peso);
+        }
+
+        if (somaPesos.compareTo(BigDecimal.ZERO) == 0) return BigDecimal.ZERO;
+        return somaPonderada.divide(somaPesos, 2, RoundingMode.HALF_UP);
     }
 
     private Set<AreaInteresse> carregarAreasInteresse(Set<Long> ids) {
