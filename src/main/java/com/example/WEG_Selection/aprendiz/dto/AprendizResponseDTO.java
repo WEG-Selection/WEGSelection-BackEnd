@@ -5,6 +5,7 @@ import lombok.Builder;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Set;
 
 @Builder
@@ -25,6 +26,8 @@ public record AprendizResponseDTO(
         LocalDate dataInicioCurso,
         LocalDate dataFimCurso,
         Set<AreaInteresseDTO> areasInteresse,
+        List<NotaResponseDTO> notas,
+        BigDecimal scoreMatch,
         OffsetDateTime criadoEm,
         OffsetDateTime atualizadoEm
 ) {}

@@ -5,6 +5,8 @@ import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
+import com.example.WEG_Selection.aprendiz.model.NotaMateria;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.aprendiz.repository.AreaInteresseRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -15,9 +17,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ public class AprendizService {
     private final AreaInteresseRepository areaInteresseRepository;
     private final TurmaRepository turmaRepository;
     private final AprendizMapper aprendizMapper;
+    private final ExcelImportService excelImportService;
 
     @Transactional(readOnly = true)
     public Page<AprendizResponseDTO> findAll(Pageable pageable) {
@@ -140,13 +145,6 @@ public class AprendizService {
                     return aprendizMapper.toResponseComScore(aprendiz, score);
                 })
                 .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch).reversed())
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
-        return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
-                .map(aprendizMapper::toResponse)
                 .toList();
     }
 
