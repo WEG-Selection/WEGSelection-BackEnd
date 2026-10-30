@@ -47,6 +47,8 @@ public class Entrevista {
 
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
+    
+    private String gestor;
 
     @OneToOne(mappedBy = "entrevista", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private ResultadoEntrevista resultado;
