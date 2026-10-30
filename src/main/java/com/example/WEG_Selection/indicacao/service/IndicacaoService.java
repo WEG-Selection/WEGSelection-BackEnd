@@ -19,22 +19,15 @@ import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Regras da alocação e gerenciamento a partir de indicações (RF14 e RF17-A1).
- *
- * <p>O sistema recomenda, o Coordenador decide: a alocação só existe por ação humana
- * explícita e sobre uma indicação {@code APROVADA}, uma vez por indicação (constituição,
- * regra 1 e 5).
- * </p>
- *
- * <p>Atende RF14 e RF17-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
- */
 @Service
 @RequiredArgsConstructor
 public class IndicacaoService {
@@ -45,13 +38,14 @@ public class IndicacaoService {
     private final AprendizRepository aprendizRepository;
     private final AlocacaoMapper alocacaoMapper;
 
-    /**
-     * Cria uma indicação individual de aprendiz para uma oportunidade com status {@code INDICADA}.
-     */
     @Transactional
     public IndicacaoResponseDTO criarIndicacao(IndicacaoRequestDTO request) {
+        Usuario coordenador = obterUsuarioAutenticado();
+
         Aprendiz aprendiz = aprendizRepository.findById(request.aprendizId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aprendiz não encontrado com id: " + request.aprendizId()));
+
+        validarElegibilidadeAprendiz(aprendiz, coordenador.getId());
 
         if (indicacaoRepository.existsByOportunidadeIdAndAprendizId(request.oportunidadeId(), request.aprendizId())) {
             throw new RegraDeNegocioException("O aprendiz " + aprendiz.getNomeCompleto() + " já foi indicado para esta oportunidade.");
@@ -60,29 +54,33 @@ public class IndicacaoService {
         Indicacao indicacao = Indicacao.builder()
                 .oportunidadeId(request.oportunidadeId())
                 .aprendiz(aprendiz)
+                .coordenador(coordenador)
                 .status(StatusIndicacao.INDICADA)
+                .rankingScore(aprendiz.getMediaGlobal())
                 .build();
 
         indicacao = indicacaoRepository.save(indicacao);
         return toResponseDTO(indicacao);
     }
 
-    /**
-     * Cria indicações em lote para múltiplos aprendizes em uma mesma oportunidade com status {@code INDICADA}.
-     */
     @Transactional
     public List<IndicacaoResponseDTO> criarIndicacoesEmLote(IndicacaoBatchRequestDTO request) {
+        Usuario coordenador = obterUsuarioAutenticado();
         List<IndicacaoResponseDTO> respostas = new ArrayList<>();
 
         for (Long aprendizId : request.aprendizesIds()) {
-            if (!indicacaoRepository.existsByOportunidadeIdAndAprendizId(request.oportunidadeId(), aprendizId)) {
-                Aprendiz aprendiz = aprendizRepository.findById(aprendizId)
-                        .orElseThrow(() -> new RecursoNaoEncontradoException("Aprendiz não encontrado com id: " + aprendizId));
+            Aprendiz aprendiz = aprendizRepository.findById(aprendizId)
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Aprendiz não encontrado com id: " + aprendizId));
 
+            validarElegibilidadeAprendiz(aprendiz, coordenador.getId());
+
+            if (!indicacaoRepository.existsByOportunidadeIdAndAprendizId(request.oportunidadeId(), aprendizId)) {
                 Indicacao indicacao = Indicacao.builder()
                         .oportunidadeId(request.oportunidadeId())
                         .aprendiz(aprendiz)
+                        .coordenador(coordenador)
                         .status(StatusIndicacao.INDICADA)
+                        .rankingScore(aprendiz.getMediaGlobal())
                         .build();
 
                 indicacao = indicacaoRepository.save(indicacao);
@@ -93,9 +91,6 @@ public class IndicacaoService {
         return respostas;
     }
 
-    /**
-     * Busca todas as indicações associadas a uma oportunidade específica.
-     */
     @Transactional(readOnly = true)
     public List<IndicacaoResponseDTO> buscarPorOportunidade(Long oportunidadeId) {
         return indicacaoRepository.findByOportunidadeId(oportunidadeId).stream()
@@ -103,19 +98,6 @@ public class IndicacaoService {
                 .toList();
     }
 
-    /**
-     * Aloca o aprendiz de uma indicação {@code APROVADA}, criando a alocação {@code ATIVA}.
-     *
-     * <p>Cria no máximo uma alocação por indicação e exige que a indicação esteja
-     * {@code APROVADA}; caso contrário a regra é violada ({@code 422}).</p>
-     *
-     * @param indicacaoId id da indicação alvo
-     * @param request área de destino, data e responsável (opcional)
-     * @return a alocação criada
-     * @throws RecursoNaoEncontradoException se a indicação ou o responsável informado não existir
-     * @throws RegraDeNegocioException se a indicação não estiver {@code APROVADA} ou já tiver alocação
-     *     (RF17-A1)
-     */
     @Transactional
     public AlocacaoResponseDTO alocar(Long indicacaoId, CriarAlocacaoRequestDTO request) {
         Indicacao indicacao = indicacaoRepository.findById(indicacaoId)
@@ -141,11 +123,32 @@ public class IndicacaoService {
         return alocacaoMapper.toResponse(alocacao);
     }
 
+    private void validarElegibilidadeAprendiz(Aprendiz aprendiz, Long coordenadorId) {
+        if (aprendiz.getTurma() == null || aprendiz.getTurma().getCoordenador() == null
+                || !aprendiz.getTurma().getCoordenador().getId().equals(coordenadorId)) {
+            throw new RegraDeNegocioException("O aprendiz " + aprendiz.getNomeCompleto() + " não pertence a uma turma coordenada por você.");
+        }
+
+        LocalDate dataLimite = LocalDate.now().plusDays(120);
+        if (aprendiz.getDataFimCurso() == null || aprendiz.getDataFimCurso().isAfter(dataLimite)) {
+            throw new RegraDeNegocioException("O aprendiz " + aprendiz.getNomeCompleto() + " só pode ser indicado quando faltarem 120 dias ou menos para a conclusão do curso.");
+        }
+    }
+
+    private Usuario obterUsuarioAutenticado() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new RegraDeNegocioException("Usuário não autenticado.");
+        }
+        String email = auth.getName();
+        return usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Coordenador não encontrado com o e-mail: " + email));
+    }
+
     private Usuario resolverResponsavel(Long responsavelId) {
         if (responsavelId == null) {
             return null;
         }
-
         return usuarioRepository.findById(responsavelId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Responsável não encontrado com id: " + responsavelId));
     }
