@@ -66,7 +66,7 @@ class IndicacaoServiceTest {
     }
 
     private CriarAlocacaoRequestDTO request(Long responsavelId) {
-        return new CriarAlocacaoRequestDTO("Célula de Montagem A", DATA, responsavelId);
+        return new CriarAlocacaoRequestDTO("Célula de Montagem A", DATA,"BOM", responsavelId);
     }
 
     @Test
