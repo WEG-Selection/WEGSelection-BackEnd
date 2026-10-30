@@ -1,5 +1,9 @@
 package com.example.WEG_Selection.oportunidade.service;
 
+import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
+import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
+import com.example.WEG_Selection.aprendiz.model.Aprendiz;
+import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
@@ -15,12 +19,14 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -29,8 +35,9 @@ public class OportunidadeService {
     private final OportunidadeRepository oportunidadeRepository;
     private final UsuarioRepository usuarioRepository;
     private final DisciplinaRepository disciplinaRepository;
+    private final AprendizRepository aprendizRepository;
     private final OportunidadeMapper oportunidadeMapper;
-
+    private final AprendizMapper aprendizMapper;
 
     @Transactional(readOnly = true)
     public Page<OportunidadeResponseDTO> buscar(
@@ -51,12 +58,33 @@ public class OportunidadeService {
         ).map(oportunidadeMapper::toResponse);
     }
 
-
     @Transactional(readOnly = true)
     public OportunidadeResponseDTO findById(Long id) {
         return oportunidadeRepository.findById(id)
                 .map(oportunidadeMapper::toResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Oportunidade não encontrada com id: " + id));
+    }
+
+    /**
+     * Retorna os aprendizes do coordenador logado que faltam 120 dias ou menos para concluir o curso.
+     */
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarAprendizesElegiveisParaOportunidade(Long oportunidadeId) {
+        if (!oportunidadeRepository.existsById(oportunidadeId)) {
+            throw new RecursoNaoEncontradoException("Oportunidade não encontrada com id: " + oportunidadeId);
+        }
+
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        String email = auth.getName();
+        Usuario coordenador = usuarioRepository.findByEmail(email)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Coordenador não encontrado com e-mail: " + email));
+
+        LocalDate dataLimite = LocalDate.now().plusDays(120);
+        List<Aprendiz> elegiveis = aprendizRepository.findElegiveisParaIndicacao(coordenador.getId(), dataLimite);
+
+        return elegiveis.stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
     }
 
     @Transactional
@@ -79,7 +107,6 @@ public class OportunidadeService {
         oportunidade = oportunidadeRepository.save(oportunidade);
         return oportunidadeMapper.toResponse(oportunidade);
     }
-    
 
     private void preencherDados(Oportunidade oportunidade, OportunidadeRequestDTO request) {
         oportunidade.setTitulo(request.titulo());
