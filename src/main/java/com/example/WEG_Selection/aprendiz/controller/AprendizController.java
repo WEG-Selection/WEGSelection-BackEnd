@@ -2,8 +2,8 @@ package com.example.WEG_Selection.aprendiz.controller;
 
 import com.example.WEG_Selection.aprendiz.dto.AprendizRequestDTO;
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.service.AprendizService;
-import com.example.WEG_Selection.turma.model.enums.Materia;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -11,7 +11,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -27,6 +26,11 @@ public class AprendizController {
     @GetMapping
     public ResponseEntity<Page<AprendizResponseDTO>> findAll(Pageable pageable) {
         return ResponseEntity.ok(aprendizService.findAll(pageable));
+    }
+
+    @GetMapping("/elegiveis/coordenador/{coordenadorId}")
+    public ResponseEntity<List<AprendizResponseDTO>> buscarElegiveisParaIndicacao(@PathVariable Long coordenadorId) {
+        return ResponseEntity.ok(aprendizService.buscarElegiveisParaIndicacao(coordenadorId));
     }
 
     @GetMapping("/{id}")
@@ -48,13 +52,18 @@ public class AprendizController {
         return ResponseEntity.ok(aprendizService.update(id, request));
     }
 
-    @PostMapping("/importar")
-    public ResponseEntity<List<AprendizResponseDTO>> importarPlanilha(@RequestParam("file") MultipartFile file) throws Exception {
-        return ResponseEntity.ok(aprendizService.importarPlanilha(file));
+    @PostMapping("/importar/turma/{turmaId}")
+    public ResponseEntity<List<AprendizResponseDTO>> importarPlanilhaPorTurma(@PathVariable Long turmaId) throws Exception {
+        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId));
     }
 
     @PostMapping("/ranking")
     public ResponseEntity<List<AprendizResponseDTO>> buscarRanking(@RequestBody Map<Materia, BigDecimal> pesosVaga) {
         return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga));
+    }
+
+    @GetMapping("/ranking-media-global")
+    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal() {
+        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal());
     }
 }

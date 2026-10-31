@@ -183,4 +183,17 @@ public class ConversaController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(conversaService.registrar(id, request, autor));
     }
+
+    @GetMapping("/{aprendizId}/conversas/{conversaId}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(summary = "Detalha uma conversa do aprendiz", operationId = "get_aprendizes_id_conversas_id")
+    public ResponseEntity<ConversaResponseDTO> findConversaById(
+            @Parameter(description = "Id do aprendiz", example = "1")
+            @PathVariable Long aprendizId,
+            @Parameter(description = "Id da conversa", example = "1")
+            @PathVariable Long conversaId,
+            @AuthenticationPrincipal Usuario usuario
+    ){
+        return ResponseEntity.ok(conversaService.findById(usuario, aprendizId, conversaId));
+    }
 }
