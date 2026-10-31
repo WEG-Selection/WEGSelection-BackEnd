@@ -79,7 +79,7 @@ public class Aprendiz {
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
-            name = "aprendiz_materia",
+            name = "aprendiz_nota",
             joinColumns = @JoinColumn(name = "aprendiz_id")
     )
     @Builder.Default

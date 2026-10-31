@@ -21,8 +21,6 @@ public record CriarAlocacaoRequestDTO(
         @NotNull(message = "A data da alocação é obrigatória")
         LocalDate dataAlocacao,
 
-        String observacoes,
-
         @Schema(description = "Id do usuário responsável (opcional)", example = "10")
         Long responsavelId
 ) {}

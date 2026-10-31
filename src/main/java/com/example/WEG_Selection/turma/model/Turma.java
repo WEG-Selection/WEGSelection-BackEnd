@@ -70,9 +70,6 @@ public class Turma {
     @Column(length = 30)
     private Status status;
 
-    @Column(name = "url_planilha", length = 500)
-    private String urlPlanilha;
-
     /** Turno da turma (opcional): MANHA_TARDE ou TARDE_NOITE — RF04-A13. */
     @Enumerated(EnumType.STRING)
     @Column(length = 20)

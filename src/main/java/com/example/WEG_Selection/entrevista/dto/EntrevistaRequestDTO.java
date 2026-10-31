@@ -16,8 +16,6 @@ public record EntrevistaRequestDTO(
         @Size(max = 255)
         String localEntrevista,
 
-        String gestor,
-
         String observacao,
         String status
 ) {}
