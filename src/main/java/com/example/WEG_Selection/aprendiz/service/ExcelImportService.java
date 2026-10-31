@@ -2,7 +2,7 @@ package com.example.WEG_Selection.aprendiz.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.NotaMateria;
-import com.example.WEG_Selection.turma.model.enums.Materia;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,18 +14,16 @@ import java.util.*;
 @Service
 public class ExcelImportService {
 
-    public List<Aprendiz> importarPlanilha(MultipartFile file) throws Exception {
+    public List<Aprendiz> importarPlanilha(InputStream inputStream) throws Exception {
         List<Aprendiz> aprendizes = new ArrayList<>();
         DataFormatter formatter = new DataFormatter();
 
-        try (InputStream inputStream = file.getInputStream();
-             Workbook workbook = WorkbookFactory.create(inputStream)) {
+        try (Workbook workbook = WorkbookFactory.create(inputStream)) {
 
             Sheet sheet = workbook.getSheetAt(0);
             Row headerRow = sheet.getRow(0);
             if (headerRow == null) return aprendizes;
 
-            // Mapeia colunas da 4ª posição em diante (índice 3) para o Enum Materia
             Map<Integer, Materia> mapaMateriaColuna = new HashMap<>();
             for (int c = 3; c < headerRow.getLastCellNum(); c++) {
                 Cell cell = headerRow.getCell(c);
@@ -65,6 +63,12 @@ public class ExcelImportService {
             }
         }
         return aprendizes;
+    }
+
+    public List<Aprendiz> importarPlanilha(MultipartFile file) throws Exception {
+        try (InputStream is = file.getInputStream()) {
+            return importarPlanilha(is);
+        }
     }
 
     private String getCellValueAsString(Cell cell, DataFormatter formatter) {

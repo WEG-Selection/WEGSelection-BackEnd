@@ -2,20 +2,16 @@ package com.example.WEG_Selection.indicacao.model;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
-/**
- * Indicação de um aprendiz a uma oportunidade, com o registro do momento (spec 005, RF14).
- *
- * <p>Para o escopo atendido aqui (alocação), mapeia apenas o necessário: a identificação,
- * o aprendiz indicado e o {@link StatusIndicacao}, que decide se a alocação é permitida
- * (RF17-A1). Campos do DER ainda não mapeados (ex.: {@code composicao_score} jsonb) serão
- * incluídos quando as specs RF14/RF15 forem implementadas; o Hibernate só valida o que
- * está mapeado.</p>
- *
- * <p>Atende RF17-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
- */
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.Map;
+
 @Entity
 @Table(name = "indicacao")
 @Getter
@@ -29,17 +25,53 @@ public class Indicacao {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Oportunidade alvo da indicação (fk {@code oportunidade_id}). */
     @Column(name = "oportunidade_id", nullable = false)
     private Long oportunidadeId;
 
-    /** Aprendiz indicado (obrigatório). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "aprendiz_id", nullable = false)
     private Aprendiz aprendiz;
 
-    /** Estado atual na máquina de estados da indicação. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coordenador_id", nullable = false)
+    private Usuario coordenador;
+
+    @Column(name = "ranking_score", precision = 5, scale = 2)
+    private BigDecimal rankingScore;
+
+    @Column(name = "perfil_pesos", nullable = false, length = 30)
+    private String perfilPesos;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "composicao_score", columnDefinition = "jsonb", nullable = false)
+    private Map<String, Object> composicaoScore;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private StatusIndicacao status;
+
+    private String observacao;
+
+    @Column(name = "criada_em", updatable = false, nullable = false)
+    private OffsetDateTime criadaEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private OffsetDateTime atualizadoEm;
+
+    @PrePersist
+    protected void onCreate() {
+        this.criadaEm = OffsetDateTime.now();
+        this.atualizadoEm = OffsetDateTime.now();
+        if (this.perfilPesos == null) {
+            this.perfilPesos = "PADRAO";
+        }
+        if (this.composicaoScore == null) {
+            this.composicaoScore = new java.util.HashMap<>();
+        }
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.atualizadoEm = OffsetDateTime.now();
+    }
 }

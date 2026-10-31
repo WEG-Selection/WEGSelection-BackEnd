@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.turma.controller;
 
+import com.example.WEG_Selection.aprendiz.dto.AprendizInTurmaDTO;
 import com.example.WEG_Selection.turma.dto.TurmaResumo;
 import com.example.WEG_Selection.turma.dto.TurmaUpdateRequestDTO;
 import com.example.WEG_Selection.turma.model.enums.Turno;
@@ -24,6 +25,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import com.example.WEG_Selection.compartilhado.dto.ResumoDTO;
+import java.util.List;
 
 import java.time.LocalDate;
 
@@ -201,7 +204,30 @@ public class TurmaController {
             @PathVariable Long id,
             @RequestBody TurmaUpdateRequestDTO request,
             @AuthenticationPrincipal Usuario usuario
+
     ){
         return ResponseEntity.ok(turmaService.partialUpdate(usuario, id, request));
+    }
+
+    /**
+     * Lista os aprendizes vinculados a uma turma.
+     *
+     * @param id      identificador da turma
+     * @param usuario usuário autenticado
+     * @return {@code 200} com os aprendizes (id e nome)
+     */
+    @GetMapping("/{id}/aprendizes")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Lista os aprendizes da turma",
+            operationId = "get_turmas_id_aprendizes",
+            description = "Permissão exigida: autenticado. Turma fora do escopo do usuário devolve 403."
+    )
+    public ResponseEntity<List<AprendizInTurmaDTO>> findAprendizes(
+            @Parameter(description = "Id da turma", example = "1")
+            @PathVariable Long id,
+            @AuthenticationPrincipal Usuario usuario
+    ){
+        return ResponseEntity.ok(turmaService.findAprendizesByTurmaId(usuario, id));
     }
 }
