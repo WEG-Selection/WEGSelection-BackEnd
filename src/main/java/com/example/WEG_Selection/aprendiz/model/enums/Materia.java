@@ -150,7 +150,7 @@ public enum Materia {
     PROTOTIPAGEM_NEGOCIOS_INOVADORES("Prototipagem de Negócios Inovadores", 1.2),
     IMPLEMENTACAO_NEGOCIOS_INOVADORES("Implementação de Negócios Inovadores", 1.2),
     CRIATIVIDADE_IDEACAO_PROJETOS_INOVACAO("Criatividade e Ideação em Projetos de Inovação", 1.0),
-    PESQUISAS_APLICACAO_PRODUTOS_SERVICOS("PesquisAS e Aplicação de Produtos e Serviços", 1.0),
+    PESQUISAS_APLICACAO_PRODUTOS_SERVICOS("Pesquisas e Aplicação de Produtos e Serviços", 1.0),
     GESTÃO_EQUIPES_TRABALHO("Gestão de Equipes de Trabalho", 1.2),
     APRIMORAMENTO_PROFISSIONAL("Aprimoramento Profissional", 1.0),
     DESENVOLVIMENTO_SOCIOPROFISSIONAL("Desenvolvimento Socioprofissional", 1.0),
@@ -168,9 +168,6 @@ public enum Materia {
         this.pesoPadrao = pesoPadrao;
     }
 
-    /**
-     * Mapeia automaticamente o texto do cabeçalho da planilha Excel para a matéria correspondente.
-     */
     public static Materia deCabecalho(String headerText) {
         if (headerText == null || headerText.isBlank() || headerText.trim().equals("#")) {
             return null;

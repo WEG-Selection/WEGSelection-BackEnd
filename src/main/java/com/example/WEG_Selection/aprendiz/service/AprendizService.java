@@ -6,21 +6,24 @@ import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
 import com.example.WEG_Selection.aprendiz.model.NotaMateria;
+import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.aprendiz.repository.AreaInteresseRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.turma.model.Turma;
-import com.example.WEG_Selection.turma.model.enums.Materia;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URI;
+import java.net.URL;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -114,23 +117,61 @@ public class AprendizService {
     }
 
     @Transactional
-    public List<AprendizResponseDTO> importarPlanilha(MultipartFile file) throws Exception {
-        List<Aprendiz> aprendizesLidos = excelImportService.importarPlanilha(file);
+    public List<AprendizResponseDTO> importarPlanilhaPorTurma(Long turmaId) throws Exception {
+        Turma turma = turmaRepository.findById(turmaId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com o id: " + turmaId));
+
+        if (turma.getUrlPlanilha() == null || turma.getUrlPlanilha().isBlank()) {
+            throw new IllegalArgumentException("A turma " + turma.getCodigo() + " não possui URL de planilha cadastrada.");
+        }
+
+        URL url = URI.create(turma.getUrlPlanilha()).toURL();
+
+        List<Aprendiz> aprendizesLidos;
+        try (InputStream inputStream = url.openStream()) {
+            aprendizesLidos = excelImportService.importarPlanilha(inputStream);
+        }
+
         List<Aprendiz> aprendizesSalvos = new ArrayList<>();
 
         for (Aprendiz lido : aprendizesLidos) {
             Optional<Aprendiz> existente = aprendizRepository.findByMatricula(lido.getMatricula());
+            Aprendiz aprendizParaSalvar;
+
             if (existente.isPresent()) {
-                Aprendiz emp = existente.get();
-                emp.getNotas().clear();
-                emp.getNotas().addAll(lido.getNotas());
-                aprendizesSalvos.add(aprendizRepository.save(emp));
+                aprendizParaSalvar = existente.get();
+                aprendizParaSalvar.setTurma(turma);
+                aprendizParaSalvar.getNotas().clear();
+                aprendizParaSalvar.getNotas().addAll(lido.getNotas());
             } else {
-                aprendizesSalvos.add(aprendizRepository.save(lido));
+                aprendizParaSalvar = lido;
+                aprendizParaSalvar.setTurma(turma);
             }
+
+            // Calcula a Média Global automaticamente com base nas notas importadas da planilha
+            BigDecimal mediaCalculada = calcularMediaGlobal(aprendizParaSalvar.getNotas());
+            aprendizParaSalvar.setMediaGlobal(mediaCalculada);
+
+            aprendizesSalvos.add(aprendizRepository.save(aprendizParaSalvar));
         }
 
         return aprendizesSalvos.stream()
+                .map(aprendizMapper::toResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
+        return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
+                .map(aprendiz -> aprendizMapper.toResponseComScore(aprendiz, aprendiz.getMediaGlobal()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizResponseDTO> buscarElegiveisParaIndicacao(Long coordenadorId) {
+        LocalDate dataLimite = LocalDate.now().plusDays(120);
+        List<Aprendiz> elegiveis = aprendizRepository.findElegiveisParaIndicacao(coordenadorId, dataLimite);
+        return elegiveis.stream()
                 .map(aprendizMapper::toResponse)
                 .toList();
     }
@@ -144,8 +185,27 @@ public class AprendizService {
                     BigDecimal score = calcularScoreMatch(aprendiz, pesosVaga);
                     return aprendizMapper.toResponseComScore(aprendiz, score);
                 })
-                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch).reversed())
+                .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
+    }
+
+    private BigDecimal calcularMediaGlobal(List<NotaMateria> notas) {
+        if (notas == null || notas.isEmpty()) {
+            return null;
+        }
+        BigDecimal soma = BigDecimal.ZERO;
+        int quantidade = 0;
+
+        for (NotaMateria nm : notas) {
+            if (nm.getNota() != null) {
+                soma = soma.add(nm.getNota());
+                quantidade++;
+            }
+        }
+
+        if (quantidade == 0) return null;
+
+        return soma.divide(BigDecimal.valueOf(quantidade), 2, RoundingMode.HALF_UP);
     }
 
     private BigDecimal calcularScoreMatch(Aprendiz aprendiz, Map<Materia, BigDecimal> pesosVaga) {
