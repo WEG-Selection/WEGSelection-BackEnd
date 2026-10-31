@@ -1,6 +1,6 @@
 package com.example.WEG_Selection.aprendiz.model;
 
-import com.example.WEG_Selection.aprendiz.model.enums.Materia;
+import com.example.WEG_Selection.turma.model.enums.Materia;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
