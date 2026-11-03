@@ -12,6 +12,7 @@ import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +45,7 @@ class IndicacaoServiceTest {
     private UsuarioRepository usuarioRepository;
     private AprendizRepository aprendizRepository;
     private IndicacaoService indicacaoService;
+    private OportunidadeRepository oportunidadeRepository;
 
     @BeforeEach
     void setUp() {
@@ -51,12 +53,15 @@ class IndicacaoServiceTest {
         alocacaoRepository = mock(AlocacaoRepository.class);
         usuarioRepository = mock(UsuarioRepository.class);
         aprendizRepository = mock(AprendizRepository.class);
+        oportunidadeRepository = mock(OportunidadeRepository.class);
+
 
         indicacaoService = new IndicacaoService(
                 indicacaoRepository,
                 alocacaoRepository,
                 usuarioRepository,
                 aprendizRepository,
+                oportunidadeRepository,
                 new AlocacaoMapper()
         );
     }
