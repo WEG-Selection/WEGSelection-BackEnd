@@ -20,11 +20,11 @@ services:
 
   backend:
     build:
-      context: ../WEG_Selection-BackEnd # Ajuste o caminho até a pasta do Java
+      context: ..
       dockerfile: Dockerfile
     container_name: spring_backend
     ports:
-      - "8080:8080"
+      - "8081:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/weg_selection
       SPRING_DATASOURCE_USERNAME: postgres
@@ -33,18 +33,6 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    networks:
-      - weg_network
-
-  frontend:
-    build:
-      context: ./weg-selection-frontend # Diretório mostrado na sua imagem
-      dockerfile: Dockerfile
-    container_name: nginx_frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - backend
     networks:
       - weg_network
 
