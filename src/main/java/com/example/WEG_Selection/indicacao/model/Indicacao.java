@@ -5,9 +5,12 @@ import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.Map;
 
 @Entity
 @Table(name = "indicacao")
@@ -39,8 +42,9 @@ public class Indicacao {
     @Column(name = "perfil_pesos", nullable = false, length = 30)
     private String perfilPesos;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "composicao_score", columnDefinition = "jsonb", nullable = false)
-    private String composicaoScore;
+    private Map<String, Object> composicaoScore;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
@@ -62,7 +66,7 @@ public class Indicacao {
             this.perfilPesos = "PADRAO";
         }
         if (this.composicaoScore == null) {
-            this.composicaoScore = "{}";
+            this.composicaoScore = new java.util.HashMap<>();
         }
     }
 
