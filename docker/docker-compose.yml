@@ -1,23 +1,4 @@
-version: '3.8'
-
 services:
-  database:
-    image: postgres:15-alpine
-    container_name: postgres_db
-    environment:
-      POSTGRES_DB: weg_selection
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: secretpassword
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d weg_selection"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - weg_network
-
   backend:
     build:
       context: ..
@@ -26,13 +7,10 @@ services:
     ports:
       - "8081:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/weg_selection
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: secretpassword
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-    depends_on:
-      database:
-        condition: service_healthy
+      JWT_SECRET: ${JWT_SECRET}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
     networks:
       - weg_network
 
