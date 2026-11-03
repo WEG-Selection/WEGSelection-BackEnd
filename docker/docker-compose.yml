@@ -10,9 +10,6 @@ services:
       POSTGRES_PASSWORD: secretpassword
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d weg_selection"]
       interval: 5s
@@ -22,7 +19,9 @@ services:
       - weg_network
 
   backend:
-    build: .
+    build:
+      context: ../WEG_Selection-BackEnd # Ajuste o caminho até a pasta do Java
+      dockerfile: Dockerfile
     container_name: spring_backend
     ports:
       - "8080:8080"
@@ -37,8 +36,17 @@ services:
     networks:
       - weg_network
 
-volumes:
-  postgres_data:
+  frontend:
+    build:
+      context: ./weg-selection-frontend # Diretório mostrado na sua imagem
+      dockerfile: Dockerfile
+    container_name: nginx_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - weg_network
 
 networks:
   weg_network:
