@@ -1,12 +1,11 @@
+
 package com.example.WEG_Selection.entrevista.model;
 
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.cglib.core.Local;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -42,14 +41,38 @@ public class Entrevista {
     @Column(length = 30)
     private String status;
 
-    @Column(name = "criado_em", updatable = false)
-    private OffsetDateTime criadoEm;
-
-    @Column(name = "atualizado_em")
-    private OffsetDateTime atualizadoEm;
-    
+    @Column(name = "gestor")
     private String gestor;
 
-    @OneToOne(mappedBy = "entrevista", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Column(name = "criado_em", updatable = false, nullable = false)
+    private OffsetDateTime criadoEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private OffsetDateTime atualizadoEm;
+
+    @OneToOne(
+            mappedBy = "entrevista",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
     private ResultadoEntrevista resultado;
+
+    @PrePersist
+    protected void aoCriar() {
+        OffsetDateTime agora = OffsetDateTime.now();
+
+        if (this.criadoEm == null) {
+            this.criadoEm = agora;
+        }
+
+        if (this.atualizadoEm == null) {
+            this.atualizadoEm = agora;
+        }
+    }
+
+    @PreUpdate
+    protected void aoAtualizar() {
+        this.atualizadoEm = OffsetDateTime.now();
+    }
 }

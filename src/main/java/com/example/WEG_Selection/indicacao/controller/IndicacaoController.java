@@ -33,7 +33,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/indicacoes")
 @RequiredArgsConstructor
-@Tag(name = "Indicações, entrevistas e alocação")
+@Tag(name = "Indicações e alocação")
 public class IndicacaoController {
 
     private final IndicacaoService indicacaoService;
