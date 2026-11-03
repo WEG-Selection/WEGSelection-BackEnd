@@ -137,12 +137,20 @@ public class IndicacaoService {
 
     private Usuario obterUsuarioAutenticado() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+
         if (auth == null || !auth.isAuthenticated()) {
             throw new RegraDeNegocioException("Usuário não autenticado.");
         }
-        String email = auth.getName();
-        return usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Coordenador não encontrado com o e-mail: " + email));
+
+        Object principal = auth.getPrincipal();
+
+        if (principal instanceof Usuario usuario) {
+            return usuarioRepository.findById(usuario.getId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException(
+                            "Coordenador não encontrado com id: " + usuario.getId()));
+        }
+
+        throw new RegraDeNegocioException("Principal de autenticação inválido.");
     }
 
     private Usuario resolverResponsavel(Long responsavelId) {
