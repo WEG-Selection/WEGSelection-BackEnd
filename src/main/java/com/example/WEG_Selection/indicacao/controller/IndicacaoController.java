@@ -1,10 +1,7 @@
 package com.example.WEG_Selection.indicacao.controller;
 
 import com.example.WEG_Selection.alocacao.dto.AlocacaoResponseDTO;
-import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoBatchRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoResponseDTO;
+import com.example.WEG_Selection.indicacao.dto.*;
 import com.example.WEG_Selection.indicacao.service.IndicacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -26,9 +23,9 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * Endpoint de indicações e alocação. Delega ao {@link IndicacaoService}.
+ * Endpoint de indicações, alocação e indicadores do dashboard. Delega ao {@link IndicacaoService}.
  *
- * <p>Atende RF14 e RF17-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ * <p>Atende RF14, RF17-A1 (specs/005-indicacoes-entrevistas-alocacao) e specs/006-indicadores.</p>
  */
 @RestController
 @RequestMapping("/api/v1/indicacoes")
@@ -38,12 +35,6 @@ public class IndicacaoController {
 
     private final IndicacaoService indicacaoService;
 
-    /**
-     * Cria uma indicação individual de aprendiz para uma oportunidade.
-     *
-     * @param request dados da indicação (oportunidadeId e aprendizId)
-     * @return {@code 201} com a indicação criada
-     */
     @PostMapping
     @PreAuthorize("hasAuthority('INDICACAO_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
@@ -95,12 +86,6 @@ public class IndicacaoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(indicacaoService.criarIndicacao(request));
     }
 
-    /**
-     * Cria indicações em lote para múltiplos aprendizes em uma oportunidade.
-     *
-     * @param request oportunidadeId e lista de aprendizesIds
-     * @return {@code 201} com a lista de indicações criadas
-     */
     @PostMapping("/lote")
     @PreAuthorize("hasAuthority('INDICACAO_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
@@ -140,12 +125,6 @@ public class IndicacaoController {
         return ResponseEntity.status(HttpStatus.CREATED).body(indicacaoService.criarIndicacoesEmLote(request));
     }
 
-    /**
-     * Lista todas as indicações associadas a uma oportunidade.
-     *
-     * @param oportunidadeId id da oportunidade
-     * @return {@code 200} com a lista de indicações
-     */
     @GetMapping("/oportunidade/{oportunidadeId}")
     @PreAuthorize("hasAuthority('INDICACAO_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
@@ -180,21 +159,13 @@ public class IndicacaoController {
         return ResponseEntity.ok(indicacaoService.buscarPorOportunidade(oportunidadeId));
     }
 
-    /**
-     * Aloca o aprendiz de uma indicação aprovada.
-     *
-     * @param id id da indicação
-     * @param request área de destino, data e responsável (opcional)
-     * @return {@code 201} com a alocação criada
-     */
     @PostMapping("/{id}/alocacao")
     @PreAuthorize("hasAuthority('ALOCACAO_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Aloca o aprendiz aprovado",
             operationId = "post_indicacoes_id_alocacao",
-            description = "Permissão exigida: ALOCACAO_CRIAR. Só para indicação APROVADA; uma "
-                    + "alocação por indicação; o aprendiz passa (situação derivada) a ALOCADO."
+            description = "Permissão exigida: ALOCACAO_CRIAR. Só para indicação APROVADA; uma alocação por indicação; o aprendiz passa a ALOCADO."
     )
     @ApiResponses({
             @ApiResponse(
@@ -239,5 +210,41 @@ public class IndicacaoController {
             @PathVariable Long id,
             @Valid @RequestBody CriarAlocacaoRequestDTO request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(indicacaoService.alocar(id, request));
+    }
+
+    @GetMapping("/dashboard")
+    @PreAuthorize("hasAuthority('INDICACAO_VISUALIZAR')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Obtém os dados consolidados do Dashboard",
+            operationId = "get_indicacoes_dashboard",
+            description = "Permissão exigida: INDICACAO_VISUALIZAR. Retorna métricas gerais, situação dos aprendizes, comparativo por turma e resumo de oportunidades."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = DashboardResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<DashboardResponseDTO> obterDashboard(
+            @Parameter(description = "ID da turma para filtragem (opcional)", example = "1")
+            @RequestParam(required = false) Long turmaId,
+            @Parameter(description = "Unidade CTW (opcional)", example = "CTW")
+            @RequestParam(required = false) String unidade) {
+        return ResponseEntity.ok(indicacaoService.obterDadosDashboard(turmaId, unidade));
     }
 }

@@ -9,13 +9,11 @@ import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
-import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoBatchRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.dto.IndicacaoResponseDTO;
+import com.example.WEG_Selection.indicacao.dto.*;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +34,7 @@ public class IndicacaoService {
     private final AlocacaoRepository alocacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final AprendizRepository aprendizRepository;
+    private final OportunidadeRepository oportunidadeRepository;
     private final AlocacaoMapper alocacaoMapper;
 
     @Transactional
@@ -121,6 +120,50 @@ public class IndicacaoService {
 
         alocacao = alocacaoRepository.save(alocacao);
         return alocacaoMapper.toResponse(alocacao);
+    }
+
+    @Transactional(readOnly = true)
+    public DashboardResponseDTO obterDadosDashboard(Long turmaId, String unidade) {
+        long totalAprendizes = aprendizRepository.countByFiltros(turmaId, unidade);
+        long alocados = aprendizRepository.countByStatusEFiltros("ALOCADO", turmaId, unidade);
+        long emProcesso = aprendizRepository.countByStatusEFiltros("EM_PROCESSO", turmaId, unidade);
+        long semOportunidade = aprendizRepository.countByStatusEFiltros("SEM_OPORTUNIDADE", turmaId, unidade);
+
+        double taxaAlocacao = totalAprendizes > 0 ? ((double) alocados / totalAprendizes) * 100.0 : 0.0;
+        taxaAlocacao = Math.round(taxaAlocacao * 10.0) / 10.0;
+
+        MetricasGeraisDTO metricasGerais = new MetricasGeraisDTO(
+                totalAprendizes,
+                taxaAlocacao,
+                alocados,
+                emProcesso,
+                semOportunidade
+        );
+
+        List<SituacaoAprendizDTO> situacaoAprendizes = List.of(
+                new SituacaoAprendizDTO("Alocados", alocados, calcularPercentual(alocados, totalAprendizes)),
+                new SituacaoAprendizDTO("Em Processo", emProcesso, calcularPercentual(emProcesso, totalAprendizes)),
+                new SituacaoAprendizDTO("Sem Oportunidade", semOportunidade, calcularPercentual(semOportunidade, totalAprendizes))
+        );
+
+        List<ComparativoTurmaDTO> comparativoTurmas = aprendizRepository.findComparativoPorTurma(unidade);
+
+        long vagasAbertas = oportunidadeRepository.countVagasAbertas();
+        long vagasTotais = oportunidadeRepository.countVagasTotais();
+        double pctPreenchido = vagasTotais > 0 ? ((double) vagasAbertas / vagasTotais) * 100.0 : 0.0;
+
+        OportunidadesResumoDTO oportunidades = new OportunidadesResumoDTO(
+                vagasAbertas,
+                vagasTotais,
+                Math.round(pctPreenchido * 10.0) / 10.0
+        );
+
+        return new DashboardResponseDTO(metricasGerais, situacaoAprendizes, comparativoTurmas, oportunidades);
+    }
+
+    private double calcularPercentual(long parte, long total) {
+        if (total == 0) return 0.0;
+        return Math.round(((double) parte / total) * 100.0 * 10.0) / 10.0;
     }
 
     private void validarElegibilidadeAprendiz(Aprendiz aprendiz, Long coordenadorId) {
