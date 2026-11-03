@@ -13,6 +13,13 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d weg_selection"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - weg_network
 
   backend:
     build: .
@@ -25,7 +32,14 @@ services:
       SPRING_DATASOURCE_PASSWORD: secretpassword
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
     depends_on:
-      - database
+      database:
+        condition: service_healthy
+    networks:
+      - weg_network
 
 volumes:
   postgres_data:
+
+networks:
+  weg_network:
+    driver: bridge
