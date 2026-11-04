@@ -18,7 +18,6 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
     Page<Aprendiz> findByNomeCompletoContainingIgnoreCase(String nome, Pageable pageable);
     List<Aprendiz> findByTurmaId(Long turmaId);
-    List<Aprendiz> findByStatus(String status);
 
     @Query("SELECT a FROM Aprendiz a JOIN FETCH a.turma t LEFT JOIN FETCH t.coordenador WHERE a.id = :id")
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
@@ -38,7 +37,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("coordenadorId") Long coordenadorId,
             @Param("dataLimite") LocalDate dataLimite
     );
-    
+
     @Query("""
         SELECT COUNT(a) FROM Aprendiz a 
         LEFT JOIN a.turma t
@@ -50,7 +49,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     @Query("""
         SELECT COUNT(a) FROM Aprendiz a 
         LEFT JOIN a.turma t
-        WHERE CAST(a.status AS string) = :status
+        WHERE UPPER(CAST(a.status AS string)) = UPPER(:status)
           AND (:turmaId IS NULL OR t.id = :turmaId)
           AND (:unidade IS NULL OR UPPER(t.unidade) = UPPER(:unidade))
     """)
@@ -63,9 +62,9 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     @Query("""
         SELECT new com.example.WEG_Selection.indicacao.dto.ComparativoTurmaDTO(
             t.codigo,
-            SUM(CASE WHEN CAST(a.status AS string) = 'ALOCADO' THEN 1 ELSE 0 END),
-            SUM(CASE WHEN CAST(a.status AS string) = 'EM_PROCESSO' THEN 1 ELSE 0 END),
-            SUM(CASE WHEN CAST(a.status AS string) = 'SEM_OPORTUNIDADE' THEN 1 ELSE 0 END),
+            COALESCE(SUM(CASE WHEN UPPER(CAST(a.status AS string)) = 'ALOCADO' THEN 1L ELSE 0L END), 0L),
+            COALESCE(SUM(CASE WHEN UPPER(CAST(a.status AS string)) = 'EM_PROCESSO' THEN 1L ELSE 0L END), 0L),
+            COALESCE(SUM(CASE WHEN UPPER(CAST(a.status AS string)) = 'SEM_OPORTUNIDADE' THEN 1L ELSE 0L END), 0L),
             COUNT(a)
         )
         FROM Aprendiz a 
