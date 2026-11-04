@@ -125,9 +125,9 @@ public class IndicacaoService {
     @Transactional(readOnly = true)
     public DashboardResponseDTO obterDadosDashboard(Long turmaId, String unidade) {
         long totalAprendizes = aprendizRepository.countByFiltros(turmaId, unidade);
-        long alocados = aprendizRepository.countByStatusEFiltros("ALOCADO", turmaId, unidade);
-        long emProcesso = aprendizRepository.countByStatusEFiltros("EM_PROCESSO", turmaId, unidade);
-        long semOportunidade = aprendizRepository.countByStatusEFiltros("SEM_OPORTUNIDADE", turmaId, unidade);
+        long alocados = aprendizRepository.countAlocadosByFiltros(turmaId, unidade);
+        long emProcesso = aprendizRepository.countEmProcessoByFiltros(turmaId, unidade);
+        long semOportunidade = aprendizRepository.countSemOportunidadeByFiltros(turmaId, unidade);
 
         double taxaAlocacao = totalAprendizes > 0 ? ((double) alocados / totalAprendizes) * 100.0 : 0.0;
         taxaAlocacao = Math.round(taxaAlocacao * 10.0) / 10.0;
