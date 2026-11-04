@@ -15,20 +15,11 @@ import java.util.Optional;
 
 @Repository
 public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
+
     Page<Aprendiz> findByNomeCompletoContainingIgnoreCase(String nome, Pageable pageable);
     List<Aprendiz> findByTurmaId(Long turmaId);
     List<Aprendiz> findByStatus(String status);
 
-    /**
-     * Busca o aprendiz com a turma e o coordenador da turma carregados.
-     *
-     * <p>Usado pela regra de escopo: o acesso ao aprendiz depende de quem
-     * coordena a turma dele (constituição, regra 2). O carregamento é feito na
-     * própria consulta para não disparar requisições extras por aprendiz.</p>
-     *
-     * @param id id do aprendiz
-     * @return o aprendiz com turma e coordenador, ou {@code Optional.empty()} se não existir
-     */
     @Query("SELECT a FROM Aprendiz a JOIN FETCH a.turma t LEFT JOIN FETCH t.coordenador WHERE a.id = :id")
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
 
@@ -47,19 +38,21 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("coordenadorId") Long coordenadorId,
             @Param("dataLimite") LocalDate dataLimite
     );
-
+    
     @Query("""
         SELECT COUNT(a) FROM Aprendiz a 
-        WHERE (:turmaId IS NULL OR a.turma.id = :turmaId)
-          AND (:unidade IS NULL OR a.turma.unidade = :unidade)
+        LEFT JOIN a.turma t
+        WHERE (:turmaId IS NULL OR t.id = :turmaId)
+          AND (:unidade IS NULL OR UPPER(t.unidade) = UPPER(:unidade))
     """)
     long countByFiltros(@Param("turmaId") Long turmaId, @Param("unidade") String unidade);
 
     @Query("""
         SELECT COUNT(a) FROM Aprendiz a 
-        WHERE a.status = :status
-          AND (:turmaId IS NULL OR a.turma.id = :turmaId)
-          AND (:unidade IS NULL OR a.turma.unidade = :unidade)
+        LEFT JOIN a.turma t
+        WHERE CAST(a.status AS string) = :status
+          AND (:turmaId IS NULL OR t.id = :turmaId)
+          AND (:unidade IS NULL OR UPPER(t.unidade) = UPPER(:unidade))
     """)
     long countByStatusEFiltros(
             @Param("status") String status,
@@ -68,17 +61,17 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     );
 
     @Query("""
-    SELECT new com.example.WEG_Selection.indicacao.dto.ComparativoTurmaDTO(
-        t.codigo,
-        SUM(CASE WHEN a.status = 'ALOCADO' THEN 1 ELSE 0 END),
-        SUM(CASE WHEN a.status = 'EM_PROCESSO' THEN 1 ELSE 0 END),
-        SUM(CASE WHEN a.status = 'SEM_OPORTUNIDADE' THEN 1 ELSE 0 END),
-        COUNT(a)
-    )
-    FROM Aprendiz a JOIN a.turma t
-    WHERE (:unidade IS NULL OR t.unidade = :unidade)
-    GROUP BY t.id, t.codigo
+        SELECT new com.example.WEG_Selection.indicacao.dto.ComparativoTurmaDTO(
+            t.codigo,
+            SUM(CASE WHEN CAST(a.status AS string) = 'ALOCADO' THEN 1 ELSE 0 END),
+            SUM(CASE WHEN CAST(a.status AS string) = 'EM_PROCESSO' THEN 1 ELSE 0 END),
+            SUM(CASE WHEN CAST(a.status AS string) = 'SEM_OPORTUNIDADE' THEN 1 ELSE 0 END),
+            COUNT(a)
+        )
+        FROM Aprendiz a 
+        JOIN a.turma t
+        WHERE (:unidade IS NULL OR UPPER(t.unidade) = UPPER(:unidade))
+        GROUP BY t.id, t.codigo
     """)
     List<ComparativoTurmaDTO> findComparativoPorTurma(@Param("unidade") String unidade);
-
 }
