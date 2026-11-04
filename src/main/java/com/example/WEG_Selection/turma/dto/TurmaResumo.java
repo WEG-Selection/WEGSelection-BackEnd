@@ -15,6 +15,18 @@ import java.time.LocalDate;
  *
  * <p>Atende RF04-A5, RF04-A6, RF04-A10, RF04-A12 e RF04-A13
  * (specs/001-aprendizes-e-turmas).</p>
+ *
+ * @param id          identificador da turma
+ * @param codigo      código da turma
+ * @param ano         ano da turma
+ * @param curso       curso como id e nome
+ * @param unidade     unidade como id e nome
+ * @param coordenador coordenador responsável como id e nome
+ * @param gestor      gestor responsável como id e nome
+ * @param dataInicio  data de início
+ * @param dataFim     data de fim
+ * @param status      status da turma
+ * @param turno       turno da turma
  */
 @Builder
 @Schema(name = "TurmaResumo", description = "Resumo de turma com curso, unidade, coordenador e gestor como id e nome.")

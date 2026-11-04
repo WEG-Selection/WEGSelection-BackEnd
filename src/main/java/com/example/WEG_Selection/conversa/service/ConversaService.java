@@ -243,6 +243,21 @@ public class ConversaService {
         return size;
     }
 
+    /**
+     * Busca uma conversa específica de um aprendiz, validando o escopo do usuário.
+     *
+     * <p>A conversa precisa pertencer ao aprendiz informado e a turma do aprendiz
+     * precisa estar no escopo do usuário; caso contrário, não é revelada
+     * (constituição, regra 2). O texto só é devolvido a quem pode consultar
+     * conversas (constituição, regra 4).</p>
+     *
+     * @param usuario    usuário logado que faz a consulta
+     * @param aprendizId id do aprendiz
+     * @param conversaId id da conversa
+     * @return a conversa encontrada
+     * @throws RecursoNaoEncontradoException se a conversa não existir ou não pertencer ao aprendiz
+     * @throws com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException se a turma estiver fora do escopo
+     */
     @Transactional(readOnly = true)
     public ConversaResponseDTO findById(Usuario usuario, Long aprendizId, Long conversaId) {
         Conversa conversa = conversaRepository.findById(conversaId)

@@ -33,12 +33,25 @@ public class UsuarioService {
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Lista colaboradores de forma paginada.
+     *
+     * @param pageable paginação e ordenação
+     * @return página de colaboradores convertidos para DTO
+     */
     @Transactional(readOnly = true)
     public Page<UsuarioResponseDTO> findAll(Pageable pageable) {
         return usuarioRepository.findAll(pageable)
                 .map(usuarioMapper::toResponse);
     }
 
+    /**
+     * Busca um colaborador pelo identificador.
+     *
+     * @param id identificador do usuário
+     * @return o colaborador convertido para DTO
+     * @throws RecursoNaoEncontradoException se o usuário não existir
+     */
     @Transactional(readOnly = true)
     public UsuarioResponseDTO findById(Long id) {
         return usuarioRepository.findById(id)
@@ -71,6 +84,13 @@ public class UsuarioService {
         return usuarioMapper.toResponse(usuario);
     }
 
+    /**
+     * Devolve o perfil e o escopo do usuário para a tela de permissões (somente leitura).
+     *
+     * @param id identificador do usuário
+     * @return o DTO com perfil, unidade e ids das turmas
+     * @throws RecursoNaoEncontradoException se o usuário não existir
+     */
     @Transactional(readOnly = true)
     public UsuarioPermissoesResponseDTO findPermissoesByUsuarioId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
@@ -79,6 +99,14 @@ public class UsuarioService {
         return usuarioMapper.toResponsePermission(usuario);
     }
 
+    /**
+     * Atualiza apenas os campos informados, ignorando os nulos (edição parcial).
+     *
+     * @param id identificador do usuário
+     * @param request campos a atualizar
+     * @return o usuário atualizado
+     * @throws RecursoNaoEncontradoException se o usuário ou a unidade informada não existirem
+     */
     @Transactional
     public UsuarioResponseDTO partialUpdate(Long id, UsuarioUpdateRequestDTO request) {
         Usuario usuario = usuarioRepository.findById(id)
@@ -100,6 +128,14 @@ public class UsuarioService {
         return usuarioMapper.toResponse(usuario);
     }
 
+    /**
+     * Substitui todos os dados editáveis do usuário.
+     *
+     * @param id identificador do usuário
+     * @param request dados completos do usuário
+     * @return o usuário atualizado
+     * @throws RecursoNaoEncontradoException se o usuário ou a unidade informada não existirem
+     */
     @Transactional
     public UsuarioResponseDTO fullUpdate(Long id, UsuarioUpdateRequestDTO request) {
         Usuario usuario = usuarioRepository.findById(id)

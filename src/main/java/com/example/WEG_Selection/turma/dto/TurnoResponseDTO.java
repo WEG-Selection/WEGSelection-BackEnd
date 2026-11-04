@@ -8,6 +8,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * e o rótulo de exibição.
  *
  * <p>Atende RF04-A13 (specs/001-aprendizes-e-turmas).</p>
+ *
+ * @param valor  valor do turno (nome do enum)
+ * @param rotulo rótulo de exibição do turno
  */
 public record TurnoResponseDTO(
     @Schema(description = "Valor do turno", example = "MANHA_TARDE")

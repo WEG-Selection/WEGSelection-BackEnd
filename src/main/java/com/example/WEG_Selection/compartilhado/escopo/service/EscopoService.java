@@ -29,7 +29,8 @@ import java.util.List;
  * endpoint continua exigindo o <em>código</em> da permissão: esta é uma regra
  * de escopo, não de permissão (constituição, regra 3).</p>
  *
- * <p>Atende RF05-A4 e RF06-A3 (specs/002-conversas-e-interesses) e é reutilizado
+ * <p>Atende RF04-A3, RF05-A4, RF06-A3 e RF21-A4 (specs/001-aprendizes-e-turmas,
+ * specs/002-conversas-e-interesses e specs/007-historico-e-carga-de-dados) e é reutilizado
  * por {@code GET /auth/me} para montar o escopo devolvido ao front
  * (specs/000-login-perfis-e-permissoes, RF01-A3).</p>
  */

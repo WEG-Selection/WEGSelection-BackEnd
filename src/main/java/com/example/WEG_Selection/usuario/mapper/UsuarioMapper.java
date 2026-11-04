@@ -51,6 +51,12 @@ public class UsuarioMapper {
         return usuario;
     }
 
+    /**
+     * Converte a entidade para o DTO de saída, sem expor senha nem hash.
+     *
+     * @param entity usuário a converter (pode ser {@code null})
+     * @return o DTO correspondente, ou {@code null} quando a entidade for nula
+     */
     public UsuarioResponseDTO toResponse(Usuario entity) {
         if (entity == null) {
             return null;
@@ -73,6 +79,12 @@ public class UsuarioMapper {
                 .build();
     }
 
+    /**
+     * Monta o DTO da tela de permissões com perfil, unidade e ids das turmas do usuário.
+     *
+     * @param usuario usuário a converter (pode ser {@code null})
+     * @return o DTO com perfil e escopo, ou {@code null} quando o usuário for nulo
+     */
     public UsuarioPermissoesResponseDTO toResponsePermission(Usuario usuario) {
         if (usuario == null) return null;
 

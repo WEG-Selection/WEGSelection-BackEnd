@@ -184,9 +184,62 @@ public class ConversaController {
                 .body(conversaService.registrar(id, request, autor));
     }
 
+    /**
+     * Busca uma conversa específica do aprendiz.
+     *
+     * <p>A conversa precisa pertencer ao aprendiz informado; a turma do aprendiz
+     * precisa estar no escopo do usuário, senão a conversa não é revelada. O texto
+     * é dado sensível e deve ser lido apenas por quem tem conversa visível
+     * (constituição, regras 2 e 4).</p>
+     *
+     * <p>Esta rota não consta em {@code specs/openapi.yaml} (divergência
+     * registrada): por causa do mapeamento da classe, o caminho efetivo é
+     * {@code /api/v1/aprendizes/{id}/conversas/{aprendizId}/conversas/{conversaId}}.
+     * Foi documentada como está, sem alteração de rota. O método não declara
+     * permissão específica, apenas a autenticação global.</p>
+     *
+     * @param aprendizId id do aprendiz
+     * @param conversaId id da conversa
+     * @param usuario    usuário logado que faz a consulta
+     * @return {@code 200} com a conversa encontrada
+     */
     @GetMapping("/{aprendizId}/conversas/{conversaId}")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Detalha uma conversa do aprendiz", operationId = "get_aprendizes_id_conversas_id")
+    @Operation(
+            summary = "Detalha uma conversa do aprendiz",
+            operationId = "get_aprendizes_id_conversas_id",
+            description = "Permissão exigida: autenticado (o código não declara permissão específica; "
+                    + "a rota não consta em specs/openapi.yaml, divergência registrada). Devolve uma "
+                    + "conversa do aprendiz; a turma precisa estar no escopo do usuário, senão a conversa "
+                    + "não é revelada. O texto é dado sensível: deve ser lido apenas por quem tem "
+                    + "CONVERSA_VISUALIZAR (constituição, regra 4)."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ConversaResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Conversa não encontrada para o aprendiz",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
     public ResponseEntity<ConversaResponseDTO> findConversaById(
             @Parameter(description = "Id do aprendiz", example = "1")
             @PathVariable Long aprendizId,

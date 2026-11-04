@@ -2,6 +2,13 @@ package com.example.WEG_Selection.aprendiz.model.enums;
 
 import lombok.Getter;
 
+/**
+ * Disciplinas/matérias do programa de aprendizagem, agrupadas por área técnica.
+ * Cada valor carrega o nome de exibição e um peso padrão usado nos cálculos de média.
+ *
+ * <p>Atende RF07-A6 e RF07-A7 (specs/001-aprendizes-e-turmas) e serve de insumo à
+ * média relevante do matching (specs/004-matching).</p>
+ */
 @Getter
 public enum Materia {
 
@@ -168,6 +175,14 @@ public enum Materia {
         this.pesoPadrao = pesoPadrao;
     }
 
+    /**
+     * Identifica a matéria correspondente ao cabeçalho de uma planilha de importação.
+     * A comparação ignora quebras de linha e espaços extras, é case-insensitive e
+     * aceita correspondência parcial nos dois sentidos.
+     *
+     * @param headerText texto do cabeçalho da coluna da planilha
+     * @return matéria correspondente ou {@code null} quando o cabeçalho é vazio ou não casa
+     */
     public static Materia deCabecalho(String headerText) {
         if (headerText == null || headerText.isBlank() || headerText.trim().equals("#")) {
             return null;

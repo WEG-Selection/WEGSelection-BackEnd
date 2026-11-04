@@ -31,11 +31,12 @@ import java.util.List;
 import java.time.LocalDate;
 
 /**
- * Endpoints de consulta e atualização parcial de turmas. Exige apenas autenticação
- * (permissão {@code autenticado} do contrato); a listagem aplica o escopo do usuário
- * e devolve {@link TurmaResumo}, sem entidades JPA.
+ * Endpoints de consulta e atualização parcial de turmas. Pelo contrato, a listagem e o
+ * detalhe exigem apenas autenticação e a edição exige {@code TURMA_EDITAR}; o código
+ * atual apenas exige autenticação em todas as operações. A listagem aplica o escopo do
+ * usuário e devolve {@link TurmaResumo}, sem entidades JPA.
  *
- * <p>Atende RF04-A5, RF04-A10, RF04-A12, RF04-A13 e RF04-A14
+ * <p>Atende RF04-A5, RF04-A7, RF04-A10, RF04-A12, RF04-A13 e RF04-A14
  * (specs/001-aprendizes-e-turmas).</p>
  */
 @RequiredArgsConstructor
@@ -160,6 +161,10 @@ public class TurmaController {
     /**
      * Atualiza parcialmente uma turma (sem alterar coordenador e gestor).
      *
+     * <p>O contrato declara a permissão {@code TURMA_EDITAR} e aceita também
+     * {@code dataInicio}, {@code dataFim}, {@code coordenadorId} e {@code gestorId}; o
+     * código atual apenas exige autenticação e não troca os responsáveis.</p>
+     *
      * @param id      identificador da turma
      * @param request campos a alterar (parcial)
      * @param usuario usuário autenticado
@@ -170,8 +175,9 @@ public class TurmaController {
     @Operation(
             summary = "Atualiza parcialmente uma turma",
             operationId = "patch_turmas_id",
-            description = "Permissão exigida: autenticado. Turma fora do escopo do usuário "
-                    + "devolve 403. Não altera coordenador e gestor (RF04-A7)."
+            description = "Permissão exigida: TURMA_EDITAR. Turma fora do escopo do usuário "
+                    + "devolve 403. O código atual apenas exige autenticação e não altera "
+                    + "coordenador e gestor (RF04-A7)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -180,6 +186,12 @@ public class TurmaController {
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = TurmaResumo.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Validação",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
                     responseCode = "401",
                     description = "Não autenticado",
@@ -197,11 +209,19 @@ public class TurmaController {
                     description = "Não encontrado",
                     content = @Content(
                             mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Regra de negócio violada",
+                    content = @Content(
+                            mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<TurmaResumo> partialUpdate(
             @Parameter(description = "Id da turma", example = "1")
             @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Campos da turma a atualizar", required = true)
             @RequestBody TurmaUpdateRequestDTO request,
             @AuthenticationPrincipal Usuario usuario
 
@@ -221,8 +241,36 @@ public class TurmaController {
     @Operation(
             summary = "Lista os aprendizes da turma",
             operationId = "get_turmas_id_aprendizes",
-            description = "Permissão exigida: autenticado. Turma fora do escopo do usuário devolve 403."
+            description = "Permissão exigida: autenticado. Rota ausente no contrato OpenAPI, "
+                    + "documentada conforme implementada. Turma fora do escopo do usuário devolve 403."
     )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @io.swagger.v3.oas.annotations.media.ArraySchema(
+                                    schema = @Schema(implementation = AprendizInTurmaDTO.class)))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
     public ResponseEntity<List<AprendizInTurmaDTO>> findAprendizes(
             @Parameter(description = "Id da turma", example = "1")
             @PathVariable Long id,

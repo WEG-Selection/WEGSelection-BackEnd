@@ -31,6 +31,15 @@ public class AutenticacaoEntryPoint implements AuthenticationEntryPoint {
         this.problemaJson = problemaJson;
     }
 
+    /**
+     * Responde {@code 401 application/problem+json} quando a autenticação é necessária e
+     * está ausente, inválida ou expirada.
+     *
+     * @param request requisição que exigiu autenticação
+     * @param response resposta HTTP a ser preenchida
+     * @param authException exceção de autenticação do Spring Security
+     * @throws IOException em caso de falha ao escrever o corpo da resposta
+     */
     @Override
     public void commence(
             HttpServletRequest request,

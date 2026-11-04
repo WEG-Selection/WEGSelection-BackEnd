@@ -9,6 +9,11 @@ import lombok.*;
 
 import java.math.BigDecimal;
 
+/**
+ * Nota de um aprendiz em uma matéria, embutida na entidade {@link Aprendiz}.
+ *
+ * <p>Atende RF07-A6 (specs/001-aprendizes-e-turmas).</p>
+ */
 @Embeddable
 @Getter
 @Setter
