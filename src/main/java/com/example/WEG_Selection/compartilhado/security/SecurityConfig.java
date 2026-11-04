@@ -41,6 +41,20 @@ public class SecurityConfig {
             "/swagger-ui.html"
     };
 
+    /**
+     * Define a cadeia de segurança stateless, as rotas públicas e os tratamentos de
+     * {@code 401}/{@code 403} no formato {@code application/problem+json}, registrando o
+     * filtro JWT antes da autenticação por usuário e senha.
+     *
+     * @param http configuração do Spring Security
+     * @param jwtService serviço de leitura do token JWT
+     * @param usuarioRepository repositório usado para recarregar o usuário a cada requisição
+     * @param matrizPermissoes matriz que traduz o perfil nas permissões do usuário
+     * @param entryPoint tratamento de autenticação ausente ou inválida
+     * @param acessoNegadoHandler tratamento de permissão insuficiente
+     * @return a cadeia de filtros configurada
+     * @throws Exception em caso de falha na configuração do Spring Security
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,

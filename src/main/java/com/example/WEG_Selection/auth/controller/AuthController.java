@@ -104,6 +104,12 @@ public class AuthController {
                     description = "Não autenticado",
                     content = @Content(
                             mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<UsuarioLogadoResponse> me(@AuthenticationPrincipal Usuario usuario) {

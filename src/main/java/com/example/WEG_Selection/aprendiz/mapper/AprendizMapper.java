@@ -14,13 +14,33 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Converte a entidade {@link Aprendiz} no DTO de resposta, achatando turma, áreas
+ * de interesse e notas. O CPF é copiado como está armazenado; o mascaramento exigido
+ * em RF04-A2 deve ser garantido na camada de resposta.
+ *
+ * <p>Atende RF04-A1, RF04-A2 e RF07-A6 (specs/001-aprendizes-e-turmas).</p>
+ */
 @Component
 public class AprendizMapper {
 
+    /**
+     * Converte um aprendiz no DTO de resposta sem score de matching.
+     *
+     * @param aprendiz entidade a converter; pode ser {@code null}
+     * @return DTO do aprendiz ou {@code null} se a entidade for {@code null}
+     */
     public AprendizResponseDTO toResponse(Aprendiz aprendiz) {
         return toResponseComScore(aprendiz, null);
     }
 
+    /**
+     * Converte um aprendiz no DTO de resposta incluindo o score de matching.
+     *
+     * @param aprendiz   entidade a converter; pode ser {@code null}
+     * @param scoreMatch score calculado no ranking, ou {@code null} quando não aplicável
+     * @return DTO do aprendiz ou {@code null} se a entidade for {@code null}
+     */
     public AprendizResponseDTO toResponseComScore(Aprendiz aprendiz, BigDecimal scoreMatch) {
         if (aprendiz == null) {
             return null;

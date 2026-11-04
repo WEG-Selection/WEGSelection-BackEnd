@@ -14,15 +14,47 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Acesso a dados de aprendizes, incluindo buscas por turma e matrícula, elegibilidade
+ * para indicação, contagens por situação e comparativo por turma.
+ *
+ * <p>Atende RF03, RF04, RF12 e RF18 (specs/001-aprendizes-e-turmas,
+ * specs/004-matching e specs/006-indicadores).</p>
+ */
 @Repository
 public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
+    /**
+     * Busca aprendizes cujo nome contém o trecho informado, ignorando maiúsculas/minúsculas.
+     *
+     * @param nome     trecho do nome
+     * @param pageable paginação e ordenação
+     * @return página de aprendizes que atendem ao trecho
+     */
     Page<Aprendiz> findByNomeCompletoContainingIgnoreCase(String nome, Pageable pageable);
 
+    /**
+     * Lista os aprendizes de uma turma.
+     *
+     * @param turmaId identificador da turma
+     * @return aprendizes da turma
+     */
     List<Aprendiz> findByTurmaId(Long turmaId);
 
+    /**
+     * Lista os aprendizes com o status informado.
+     *
+     * @param status status do aprendiz (ex.: {@code ATIVO})
+     * @return aprendizes com o status
+     */
     List<Aprendiz> findByStatus(String status);
 
+    /**
+     * Busca um aprendiz carregando a turma e o coordenador dela.
+     *
+     * @param id identificador do aprendiz
+     * @return aprendiz com turma e coordenador carregados, se existir
+     */
     @Query("""
         SELECT a FROM Aprendiz a
         JOIN FETCH a.turma t
@@ -31,10 +63,29 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     """)
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
 
+    /**
+     * Busca um aprendiz pela matrícula única.
+     *
+     * @param matricula matrícula do aprendiz
+     * @return aprendiz com a matrícula, se existir
+     */
     Optional<Aprendiz> findByMatricula(String matricula);
 
+    /**
+     * Lista todos os aprendizes pela média global decrescente (ranking técnico).
+     *
+     * @return aprendizes ordenados pela média global
+     */
     List<Aprendiz> findAllByOrderByMediaGlobalDesc();
 
+    /**
+     * Lista aprendizes de turmas coordenadas pelo usuário cuja data de fim de curso
+     * não ultrapassa o limite informado.
+     *
+     * @param coordenadorId identificador do coordenador
+     * @param dataLimite    data limite de conclusão
+     * @return aprendizes elegíveis para indicação
+     */
     @Query("""
         SELECT a FROM Aprendiz a
         JOIN a.turma t
@@ -47,7 +98,13 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("dataLimite") LocalDate dataLimite
     );
 
-    // Total de aprendizes cadastrados
+    /**
+     * Conta aprendizes aplicando filtros opcionais de turma e unidade.
+     *
+     * @param turmaId identificador da turma, ou {@code null}
+     * @param unidade sigla da unidade, ou {@code null}
+     * @return total de aprendizes que atendem aos filtros
+     */
     @Query("""
         SELECT COUNT(a)
         FROM Aprendiz a
@@ -59,7 +116,13 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("unidade") String unidade
     );
 
-    // Aprendizes com pelo menos uma alocação ativa
+    /**
+     * Conta aprendizes com pelo menos uma alocação ativa.
+     *
+     * @param turmaId identificador da turma, ou {@code null}
+     * @param unidade sigla da unidade, ou {@code null}
+     * @return total de aprendizes alocados
+     */
     @Query("""
         SELECT COUNT(DISTINCT a.id)
         FROM Aprendiz a
@@ -77,7 +140,13 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("unidade") String unidade
     );
 
-    // Aprendizes com indicação em andamento
+    /**
+     * Conta aprendizes com indicação em andamento e sem alocação ativa.
+     *
+     * @param turmaId identificador da turma, ou {@code null}
+     * @param unidade sigla da unidade, ou {@code null}
+     * @return total de aprendizes em processo
+     */
     @Query("""
         SELECT COUNT(DISTINCT a.id)
         FROM Aprendiz a
@@ -104,7 +173,13 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("unidade") String unidade
     );
 
-    // Aprendizes sem indicação ativa, aprovada ou alocação ativa
+    /**
+     * Conta aprendizes sem indicação ativa/aprovada nem alocação ativa.
+     *
+     * @param turmaId identificador da turma, ou {@code null}
+     * @param unidade sigla da unidade, ou {@code null}
+     * @return total de aprendizes sem oportunidade
+     */
     @Query("""
         SELECT COUNT(a)
         FROM Aprendiz a
@@ -132,7 +207,13 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
             @Param("unidade") String unidade
     );
 
-    // Comparativo por turma
+    /**
+     * Monta o comparativo por turma com a quantidade de aprendizes alocados, em
+     * processo, sem oportunidade e o total.
+     *
+     * @param unidade sigla da unidade, ou {@code null} para todas
+     * @return linhas do comparativo por turma
+     */
     @Query("""
         SELECT new com.example.WEG_Selection.indicacao.dto.ComparativoTurmaDTO(
             t.codigo,

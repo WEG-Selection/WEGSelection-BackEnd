@@ -7,6 +7,17 @@ import lombok.Builder;
 import java.time.Instant;
 import java.util.List;
 
+/**
+ * Resposta do login: token de acesso com expiração, tipo e os dados mínimos do usuário
+ * autenticado (perfil e permissões do perfil).
+ *
+ * <p>Atende RF01-A1 (specs/000-login-perfis-e-permissoes).</p>
+ *
+ * @param token     token JWT de acesso
+ * @param tipo      tipo do token (padrão {@code Bearer})
+ * @param expiraEm  instante de expiração do token (UTC)
+ * @param usuario   dados mínimos do usuário autenticado
+ */
 @Builder
 @Schema(name = "LoginResponse", description = "Resultado da autenticação, contendo o token de acesso e os dados mínimos do usuário")
 public record LoginResponse(
@@ -33,12 +44,23 @@ public record LoginResponse(
         UsuarioAutenticado usuario
 ) {
 
+    /**
+     * Garante o tipo {@code Bearer} quando não informado.
+     */
     public LoginResponse {
         if (tipo == null || tipo.isBlank()) {
             tipo = "Bearer";
         }
     }
 
+    /**
+     * Dados mínimos do usuário autenticado devolvidos no login.
+     *
+     * @param id         identificador do usuário
+     * @param nome       nome do usuário
+     * @param perfil     perfil de acesso do usuário
+     * @param permissoes permissões concedidas ao perfil
+     */
     @Builder
     @Schema(name = "UsuarioAutenticado", description = "Dados mínimos do usuário autenticado")
     public record UsuarioAutenticado(

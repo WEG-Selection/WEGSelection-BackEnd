@@ -12,6 +12,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Aprendiz do programa: reúne dados cadastrais, vínculo com a turma, informações
+ * acadêmicas, áreas de interesse e notas por matéria.
+ *
+ * <p>Atende RF03, RF04 e RF07 (specs/001-aprendizes-e-turmas).</p>
+ */
 @Entity
 @Table(name = "aprendiz")
 @Getter
@@ -91,12 +97,18 @@ public class Aprendiz {
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
 
+    /**
+     * Preenche as datas de criação e de atualização antes da primeira gravação.
+     */
     @PrePersist
     protected void onCreate() {
         this.criadoEm = OffsetDateTime.now();
         this.atualizadoEm = OffsetDateTime.now();
     }
 
+    /**
+     * Atualiza a data de modificação antes de cada gravação.
+     */
     @PreUpdate
     protected void onUpdate() {
         this.atualizadoEm = OffsetDateTime.now();

@@ -2,6 +2,12 @@ package com.example.WEG_Selection.interesse.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * Área de interesse ({@code area_interesse}) que pode ser associada a aprendizes.
+ *
+ * <p>A exclusão é lógica: {@code ativo=false} mantém o histórico e impede novas
+ * associações. Atende RF05-A7 (specs/002-conversas-e-interesses).</p>
+ */
 @Entity
 @Table(name = "area_interesse")
 @Getter

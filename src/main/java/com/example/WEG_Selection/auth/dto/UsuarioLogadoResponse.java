@@ -11,6 +11,12 @@ import java.util.List;
  * efetivas do perfil e o escopo (unidade e turmas). Nunca carrega senha, hash nem token.
  *
  * <p>Atende RF01-A3 (specs/000-login-perfis-e-permissoes).</p>
+ *
+ * @param id         identificador do usuário
+ * @param nome       nome do usuário
+ * @param perfil     perfil de acesso do usuário
+ * @param permissoes permissões efetivas do perfil
+ * @param escopo     escopo do usuário (unidade e turmas)
  */
 @Builder
 @Schema(name = "UsuarioLogado", description = "Usuário logado, com perfil, permissões efetivas e escopo. Nunca inclui senha, hash nem token.")

@@ -7,7 +7,8 @@ package com.example.WEG_Selection.compartilhado.exception;
  * chamador não recebe detalhe sobre a existência ou o conteúdo do recurso
  * (constituição, regra 2 e regra 4).</p>
  *
- * <p>Atende RF05-A4 e RF06-A3 (specs/002-conversas-e-interesses).</p>
+ * <p>Atende RF04-A3, RF05-A4, RF06-A3 e RF21-A4 (specs/001-aprendizes-e-turmas,
+ * specs/002-conversas-e-interesses e specs/007-historico-e-carga-de-dados).</p>
  */
 public class ForaDoEscopoException extends RuntimeException {
 

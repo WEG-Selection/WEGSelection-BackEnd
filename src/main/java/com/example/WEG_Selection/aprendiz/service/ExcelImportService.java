@@ -11,9 +11,25 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.*;
 
+/**
+ * Lê planilhas Excel de aprendizes, identificando as colunas de matérias pelo
+ * cabeçalho e montando as entidades {@link Aprendiz} com suas notas.
+ *
+ * <p>Atende RF21 (specs/007-historico-e-carga-de-dados) e apoia RF07-A6
+ * (specs/001-aprendizes-e-turmas).</p>
+ */
 @Service
 public class ExcelImportService {
 
+    /**
+     * Lê a primeira aba da planilha e monta a lista de aprendizes. As colunas 0 e 1
+     * são matrícula e nome; a partir da coluna 3, os cabeçalhos são associados às
+     * matérias conhecidas.
+     *
+     * @param inputStream conteúdo da planilha
+     * @return aprendizes lidos, com status {@code ATIVO} e notas preenchidas
+     * @throws Exception se não for possível abrir a planilha
+     */
     public List<Aprendiz> importarPlanilha(InputStream inputStream) throws Exception {
         List<Aprendiz> aprendizes = new ArrayList<>();
         DataFormatter formatter = new DataFormatter();
@@ -65,6 +81,14 @@ public class ExcelImportService {
         return aprendizes;
     }
 
+    /**
+     * Lê a planilha recebida como upload e delega a leitura para o fluxo baseado em
+     * {@link InputStream}.
+     *
+     * @param file arquivo da planilha
+     * @return aprendizes lidos, com status {@code ATIVO} e notas preenchidas
+     * @throws Exception se não for possível abrir a planilha
+     */
     public List<Aprendiz> importarPlanilha(MultipartFile file) throws Exception {
         try (InputStream is = file.getInputStream()) {
             return importarPlanilha(is);

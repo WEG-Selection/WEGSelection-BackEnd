@@ -27,6 +27,15 @@ public class AcessoNegadoHandler implements AccessDeniedHandler {
         this.problemaJson = problemaJson;
     }
 
+    /**
+     * Responde {@code 403 application/problem+json} quando o usuário autenticado não possui
+     * a permissão exigida pelo endpoint.
+     *
+     * @param request requisição que gerou o acesso negado
+     * @param response resposta HTTP a ser preenchida
+     * @param accessDeniedException exceção de autorização do Spring Security
+     * @throws IOException em caso de falha ao escrever o corpo da resposta
+     */
     @Override
     public void handle(
             HttpServletRequest request,

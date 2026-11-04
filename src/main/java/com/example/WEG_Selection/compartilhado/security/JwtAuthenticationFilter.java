@@ -54,6 +54,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.entryPoint = entryPoint;
     }
 
+    /**
+     * Autentica a requisição a partir do token Bearer, recarregando do banco o usuário e as
+     * permissões do perfil atual, e segue a cadeia de filtros. Sem token, a requisição segue
+     * anônima; token inválido, usuário inexistente ou inativo resultam em {@code 401}.
+     *
+     * @param request requisição HTTP corrente
+     * @param response resposta HTTP corrente
+     * @param filterChain cadeia de filtros a prosseguir
+     * @throws ServletException em caso de falha no processamento do filtro
+     * @throws IOException em caso de falha de I/O
+     */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,

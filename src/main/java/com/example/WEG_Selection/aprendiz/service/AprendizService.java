@@ -26,6 +26,14 @@ import java.net.URL;
 import java.time.LocalDate;
 import java.util.*;
 
+/**
+ * Regras de cadastro, consulta, atualização, importação e ranking de aprendizes.
+ * Mantém o vínculo com a turma, as áreas de interesse e as notas, calculando a média
+ * global a partir das notas importadas.
+ *
+ * <p>Atende RF03, RF04, RF07 e RF19 (specs/001-aprendizes-e-turmas) e, nos rankings,
+ * RF12/RF13 (specs/004-matching).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class AprendizService {
@@ -36,12 +44,25 @@ public class AprendizService {
     private final AprendizMapper aprendizMapper;
     private final ExcelImportService excelImportService;
 
+    /**
+     * Lista aprendizes de forma paginada.
+     *
+     * @param pageable paginação e ordenação
+     * @return página de aprendizes convertidos para DTO
+     */
     @Transactional(readOnly = true)
     public Page<AprendizResponseDTO> findAll(Pageable pageable) {
         return aprendizRepository.findAll(pageable)
                 .map(aprendizMapper::toResponse);
     }
 
+    /**
+     * Busca um aprendiz pelo identificador.
+     *
+     * @param id identificador do aprendiz
+     * @return aprendiz convertido para DTO
+     * @throws RecursoNaoEncontradoException se o aprendiz não existir
+     */
     @Transactional(readOnly = true)
     public AprendizResponseDTO findById(Long id) {
         return aprendizRepository.findById(id)
@@ -49,6 +70,14 @@ public class AprendizService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aprendiz não encontrado com o id: " + id));
     }
 
+    /**
+     * Cadastra um aprendiz, resolvendo a turma e as áreas de interesse informadas.
+     * Quando o status não é enviado, assume {@code ATIVO}.
+     *
+     * @param request dados do aprendiz
+     * @return aprendiz criado convertido para DTO
+     * @throws RecursoNaoEncontradoException se a turma informada não existir
+     */
     @Transactional
     public AprendizResponseDTO create(AprendizRequestDTO request) {
         Turma turma = null;
@@ -81,6 +110,14 @@ public class AprendizService {
         return aprendizMapper.toResponse(aprendiz);
     }
 
+    /**
+     * Atualiza os dados de um aprendiz. O status só é alterado quando enviado.
+     *
+     * @param id      identificador do aprendiz
+     * @param request dados do aprendiz
+     * @return aprendiz atualizado convertido para DTO
+     * @throws RecursoNaoEncontradoException se o aprendiz ou a turma informada não existirem
+     */
     @Transactional
     public AprendizResponseDTO update(Long id, AprendizRequestDTO request) {
         Aprendiz aprendiz = aprendizRepository.findById(id)
@@ -116,6 +153,16 @@ public class AprendizService {
         return aprendizMapper.toResponse(aprendiz);
     }
 
+    /**
+     * Importa os aprendizes de uma turma a partir da planilha indicada por
+     * {@code turma.urlPlanilha}. Aprendizes já existentes (mesma matrícula) têm a turma
+     * e as notas atualizadas; a média global é recalculada a partir das notas lidas.
+     *
+     * @param turmaId identificador da turma
+     * @return aprendizes importados convertidos para DTO
+     * @throws Exception se não for possível abrir ou ler a planilha
+     * @throws RecursoNaoEncontradoException se a turma não existir
+     */
     @Transactional
     public List<AprendizResponseDTO> importarPlanilhaPorTurma(Long turmaId) throws Exception {
         Turma turma = turmaRepository.findById(turmaId)
@@ -160,6 +207,11 @@ public class AprendizService {
                 .toList();
     }
 
+    /**
+     * Monta o ranking de aprendizes pela média global decrescente.
+     *
+     * @return aprendizes ordenados pela média global, com o score igual à média
+     */
     @Transactional(readOnly = true)
     public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
         return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
@@ -167,6 +219,13 @@ public class AprendizService {
                 .toList();
     }
 
+    /**
+     * Lista aprendizes elegíveis para indicação por um coordenador, considerando a
+     * janela de 120 dias a partir de hoje.
+     *
+     * @param coordenadorId identificador do coordenador
+     * @return aprendizes elegíveis convertidos para DTO
+     */
     @Transactional(readOnly = true)
     public List<AprendizResponseDTO> buscarElegiveisParaIndicacao(Long coordenadorId) {
         LocalDate dataLimite = LocalDate.now().plusDays(120);
@@ -176,6 +235,13 @@ public class AprendizService {
                 .toList();
     }
 
+    /**
+     * Calcula o ranking de aprendizes por pesos de matérias. O score é a média
+     * ponderada das notas pelas matérias informadas, ordenada de forma decrescente.
+     *
+     * @param pesosVaga pesos por matéria usados no cálculo
+     * @return aprendizes ordenados pelo score decrescente
+     */
     @Transactional(readOnly = true)
     public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
         List<Aprendiz> todos = aprendizRepository.findAll();
