@@ -77,4 +77,21 @@ public class Oportunidade {
     @Builder.Default
     private List<OportunidadeRequisito> requisitos = new ArrayList<>();
 
+    @PrePersist
+    protected void aoCriar() {
+        OffsetDateTime agora = OffsetDateTime.now();
+
+        if (this.criadoEm == null) {
+            this.criadoEm = agora;
+        }
+
+        if (this.atualizadoEm == null) {
+            this.atualizadoEm = agora;
+        }
+    }
+
+    @PreUpdate
+    protected void aoAtualizar() {
+        this.atualizadoEm = OffsetDateTime.now();
+    }
 }
