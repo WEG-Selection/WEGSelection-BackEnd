@@ -5,6 +5,7 @@ import com.example.WEG_Selection.alocacao.mapper.AlocacaoMapper;
 import com.example.WEG_Selection.alocacao.model.Alocacao;
 import com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao;
 import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
+import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
@@ -48,7 +49,7 @@ class IndicacaoServiceTest {
     private AprendizRepository aprendizRepository;
     private IndicacaoService indicacaoService;
     private OportunidadeRepository oportunidadeRepository;
-    private IndicacaoMapper indicacaoMapper;
+    private AprendizMapper aprendizMapper;
 
     @BeforeEach
     void setUp() {
@@ -57,7 +58,7 @@ class IndicacaoServiceTest {
         usuarioRepository = mock(UsuarioRepository.class);
         aprendizRepository = mock(AprendizRepository.class);
         oportunidadeRepository = mock(OportunidadeRepository.class);
-        indicacaoMapper = mock(IndicacaoMapper.class);
+        aprendizMapper = mock(AprendizMapper.class);
 
 
         indicacaoService = new IndicacaoService(
@@ -66,7 +67,8 @@ class IndicacaoServiceTest {
                 usuarioRepository,
                 aprendizRepository,
                 oportunidadeRepository,
-                new AlocacaoMapper()
+                new AlocacaoMapper(),
+                aprendizMapper
         );
     }
 
