@@ -8,6 +8,12 @@ import lombok.*;
 
 import java.time.OffsetDateTime;
 
+/**
+ * Destinatário de uma notificação (usuário, aprendiz ou contato externo), com o status do
+ * envio e eventual erro.
+ *
+ * <p>Apoia RF16-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Entity
 @Table(name = "notificacao_destinatario", schema = "weg_selection")
 @Getter

@@ -28,6 +28,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Regras de indicação de aprendizes, alocação e consolidação dos indicadores do dashboard.
+ * A indicação exige elegibilidade do aprendiz (turma do coordenador e conclusão do curso
+ * entre hoje e os próximos 120 dias).
+ *
+ * <p>Atende RF14, RF15, RF17-A1 (specs/005-indicacoes-entrevistas-alocacao) e RF18/RF20
+ * (specs/006-indicadores).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class IndicacaoService {
@@ -40,6 +48,14 @@ public class IndicacaoService {
     private final AlocacaoMapper alocacaoMapper;
     private final AprendizMapper aprendizMapper;
 
+    /**
+     * Cria uma indicação individual, validando a elegibilidade e a duplicidade.
+     *
+     * @param request oportunidade e aprendiz
+     * @return indicação criada
+     * @throws RecursoNaoEncontradoException se o aprendiz não existir
+     * @throws RegraDeNegocioException       se o aprendiz não for elegível ou já estiver indicado
+     */
     @Transactional
     public IndicacaoResponseDTO criarIndicacao(IndicacaoRequestDTO request) {
         Usuario coordenador = obterUsuarioAutenticado();
@@ -65,6 +81,14 @@ public class IndicacaoService {
         return toResponseDTO(indicacao);
     }
 
+    /**
+     * Cria indicações em lote para a mesma oportunidade, ignorando aprendizes já indicados.
+     *
+     * @param request oportunidade e lista de aprendizes
+     * @return indicações criadas
+     * @throws RecursoNaoEncontradoException se algum aprendiz não existir
+     * @throws RegraDeNegocioException       se algum aprendiz não for elegível
+     */
     @Transactional
     public List<IndicacaoResponseDTO> criarIndicacoesEmLote(IndicacaoBatchRequestDTO request) {
         Usuario coordenador = obterUsuarioAutenticado();
@@ -93,6 +117,12 @@ public class IndicacaoService {
         return respostas;
     }
 
+    /**
+     * Lista as indicações de uma oportunidade.
+     *
+     * @param oportunidadeId identificador da oportunidade
+     * @return indicações da oportunidade
+     */
     @Transactional(readOnly = true)
     public List<IndicacaoResponseDTO> buscarPorOportunidade(Long oportunidadeId) {
         return indicacaoRepository.findByOportunidadeId(oportunidadeId).stream()
@@ -100,6 +130,15 @@ public class IndicacaoService {
                 .toList();
     }
 
+    /**
+     * Aloca o aprendiz de uma indicação aprovada, criando uma única alocação ativa.
+     *
+     * @param indicacaoId identificador da indicação
+     * @param request     dados da alocação
+     * @return alocação criada
+     * @throws RecursoNaoEncontradoException se a indicação ou o responsável não existirem
+     * @throws RegraDeNegocioException       se a indicação não estiver aprovada ou já tiver alocação
+     */
     @Transactional
     public AlocacaoResponseDTO alocar(Long indicacaoId, CriarAlocacaoRequestDTO request) {
         Indicacao indicacao = indicacaoRepository.findById(indicacaoId)
@@ -125,6 +164,14 @@ public class IndicacaoService {
         return alocacaoMapper.toResponse(alocacao);
     }
 
+    /**
+     * Consolida os dados do dashboard: métricas gerais, distribuição por situação,
+     * comparativo por turma e resumo de vagas.
+     *
+     * @param turmaId filtro por turma (opcional)
+     * @param unidade filtro por unidade (opcional)
+     * @return dados consolidados do dashboard
+     */
     @Transactional(readOnly = true)
     public DashboardResponseDTO obterDadosDashboard(Long turmaId, String unidade) {
         long totalAprendizes = aprendizRepository.countByFiltros(turmaId, unidade);
@@ -164,11 +211,26 @@ public class IndicacaoService {
         return new DashboardResponseDTO(metricasGerais, situacaoAprendizes, comparativoTurmas, oportunidades);
     }
 
+    /**
+     * Calcula o percentual de uma parte sobre o total, arredondado a uma casa decimal.
+     *
+     * @param parte quantidade parcial
+     * @param total quantidade total
+     * @return percentual, ou {@code 0.0} quando o total é zero
+     */
     private double calcularPercentual(long parte, long total) {
         if (total == 0) return 0.0;
         return Math.round(((double) parte / total) * 100.0 * 10.0) / 10.0;
     }
 
+    /**
+     * Valida se o aprendiz pertence a uma turma coordenada pelo usuário e se a conclusão do
+     * curso ocorre entre hoje e os próximos 120 dias.
+     *
+     * @param aprendiz      aprendiz a validar
+     * @param coordenadorId identificador do coordenador autenticado
+     * @throws RegraDeNegocioException se o aprendiz não for elegível
+     */
     private void validarElegibilidadeAprendiz(Aprendiz aprendiz, Long coordenadorId) {
 
         if (aprendiz.getTurma() == null
@@ -196,6 +258,13 @@ public class IndicacaoService {
         }
     }
 
+    /**
+     * Obtém o usuário autenticado a partir do contexto de segurança.
+     *
+     * @return usuário autenticado
+     * @throws RegraDeNegocioException       se não houver autenticação válida
+     * @throws RecursoNaoEncontradoException se o usuário não existir mais no banco
+     */
     private Usuario obterUsuarioAutenticado() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
@@ -214,6 +283,13 @@ public class IndicacaoService {
         throw new RegraDeNegocioException("Principal de autenticação inválido.");
     }
 
+    /**
+     * Resolve o responsável pela alocação quando informado.
+     *
+     * @param responsavelId identificador do responsável (opcional)
+     * @return usuário responsável ou {@code null}
+     * @throws RecursoNaoEncontradoException se o responsável não existir
+     */
     private Usuario resolverResponsavel(Long responsavelId) {
         if (responsavelId == null) {
             return null;
@@ -222,6 +298,12 @@ public class IndicacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Responsável não encontrado com id: " + responsavelId));
     }
 
+    /**
+     * Converte a entidade de indicação no DTO de saída.
+     *
+     * @param indicacao indicação a converter
+     * @return DTO com os dados da indicação e do aprendiz
+     */
     private IndicacaoResponseDTO toResponseDTO(Indicacao indicacao) {
         return new IndicacaoResponseDTO(
                 indicacao.getId(),
@@ -233,6 +315,11 @@ public class IndicacaoService {
         );
     }
 
+    /**
+     * Lista os aprendizes elegíveis para indicação pelo coordenador autenticado.
+     *
+     * @return aprendizes das turmas do coordenador com conclusão entre hoje e 120 dias
+     */
     @Transactional(readOnly = true)
     public List<AprendizElegivelIndicacaoDTO> listarAprendizesElegiveisParaIndicacao() {
         Usuario coordenador = obterUsuarioAutenticado();

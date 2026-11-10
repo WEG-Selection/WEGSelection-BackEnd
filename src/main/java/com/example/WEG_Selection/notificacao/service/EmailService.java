@@ -14,6 +14,13 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Envia e-mails HTML usando os templates renderizados pelo {@link EmailTemplateService} e
+ * incorpora as imagens referenciadas por {@code cid:} como recursos inline.
+ *
+ * <p>Apoia as notificações de aprovação e de entrevista agendada
+ * (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class EmailService {
@@ -47,6 +54,16 @@ public class EmailService {
             Map.entry("icon_user_blue", "emails/images/icons-blue/user-round_blue.svg")
     );
 
+    /**
+     * Renderiza o template e envia o e-mail HTML para os destinatários, com cópias opcionais.
+     *
+     * @param destinatarios e-mails dos destinatários principais
+     * @param copias        e-mails em cópia (pode ser {@code null} ou vazio)
+     * @param assunto       assunto da mensagem
+     * @param template      nome do arquivo de template em {@code emails/}
+     * @param variaveis     valores usados na substituição dos marcadores
+     * @throws MessagingException se a montagem ou o envio da mensagem falhar
+     */
     public void enviarEmailHtml(
             List<String> destinatarios,
             List<String> copias,
@@ -77,6 +94,12 @@ public class EmailService {
         mailSender.send(mensagem);
     }
 
+    /**
+     * Adiciona ao e-mail apenas as imagens referenciadas por {@code cid:} no HTML.
+     *
+     * @param helper auxiliar de montagem da mensagem
+     * @param html   conteúdo renderizado
+     */
     private void adicionarImagensInlineUtilizadas(MimeMessageHelper helper, String html) {
         if (html == null) {
             return;
@@ -94,6 +117,13 @@ public class EmailService {
         }
     }
 
+    /**
+     * Incorpora uma imagem inline quando o recurso existir no classpath.
+     *
+     * @param helper    auxiliar de montagem da mensagem
+     * @param contentId identificador {@code cid} usado no HTML
+     * @param path      caminho da imagem no classpath
+     */
     private void adicionarImagemInlineSeExistir(MimeMessageHelper helper, String contentId, String path) {
         try {
             ClassPathResource imagem = new ClassPathResource(path);
@@ -110,6 +140,12 @@ public class EmailService {
         }
     }
 
+    /**
+     * Infere o content type da imagem pela extensão do arquivo.
+     *
+     * @param path caminho da imagem
+     * @return content type correspondente ou {@code null} quando desconhecido
+     */
     private String obterContentType(String path) {
         if (path == null) {
             return null;

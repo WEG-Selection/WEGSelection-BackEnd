@@ -12,6 +12,12 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
+/**
+ * Indicação de um aprendiz para uma oportunidade, com o registro do momento (perfil de
+ * pesos, score e composição) e o status no fluxo.
+ *
+ * <p>Atende RF14 e RF15 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Entity
 @Table(name = "indicacao")
 @Getter

@@ -9,9 +9,21 @@ import org.springframework.stereotype.Component;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Converte cursos entre entidade, DTO de entrada e DTO de saída, expondo as disciplinas
+ * sem o curso para evitar ciclo de serialização.
+ *
+ * <p>Atende RF08-A1 e RF08-A2 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Component
 public class CursoMapper {
 
+    /**
+     * Cria a entidade a partir do DTO de entrada.
+     *
+     * @param request dados do curso
+     * @return entidade preenchida ou {@code null} se o DTO for {@code null}
+     */
     public Curso toEntity(CursoRequestDTO request) {
         if (request == null) return null;
 
@@ -23,6 +35,12 @@ public class CursoMapper {
         return curso;
     }
 
+    /**
+     * Converte um curso para o DTO de saída, incluindo suas disciplinas.
+     *
+     * @param entity curso a converter
+     * @return DTO do curso ou {@code null} se a entidade for {@code null}
+     */
     public CursoResponseDTO toResponse(Curso entity) {
         if (entity == null) return null;
 

@@ -17,6 +17,12 @@ import java.util.List;
 import java.util.Map;
 
 
+/**
+ * Monta e envia a notificação de entrevista agendada para o aprendiz, com cópia para os
+ * contatos da recepção configurados.
+ *
+ * <p>Apoia RF16-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -36,6 +42,13 @@ public class NotificacaoEntrevistaService {
     private String emailContato;
 
 
+    /**
+     * Notifica por e-mail o aprendiz sobre a entrevista agendada. A ausência de e-mail do
+     * aprendiz apenas registra um aviso no log.
+     *
+     * @param entrevistaId identificador da entrevista
+     * @throws RecursoNaoEncontradoException se a entrevista não existir
+     */
     @Transactional(readOnly = true)
     public void notificarEntrevistaAgendada(Long entrevistaId) {
         Entrevista entrevista = entrevistaRepository.findById(entrevistaId)
@@ -110,6 +123,13 @@ public class NotificacaoEntrevistaService {
     }
 
 
+    /**
+     * Devolve o valor informado ou o padrão quando o valor estiver vazio.
+     *
+     * @param valor  valor de entrada
+     * @param padrao valor padrão
+     * @return valor preenchido ou padrão
+     */
     private String valorOuPadrao(String valor, String padrao) {
         return valor == null || valor.isBlank() ? padrao : valor;
     }

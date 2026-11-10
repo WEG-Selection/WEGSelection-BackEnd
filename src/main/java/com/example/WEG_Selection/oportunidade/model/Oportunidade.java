@@ -11,6 +11,11 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Oportunidade (vaga) com dados de cadastro, perfil de pesos, coordenadores e requisitos.
+ *
+ * <p>Atende RF08, RF09, RF10 e RF11 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Entity
 @Table(name = "oportunidade")
 @Getter

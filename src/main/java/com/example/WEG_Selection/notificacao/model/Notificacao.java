@@ -10,6 +10,12 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Notificação gerada para uma indicação ou entrevista, com assunto, conteúdo, status e
+ * destinatários.
+ *
+ * <p>Apoia RF16-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Entity
 @Table(name = "notificacao", schema = "weg_selection")
 @Getter

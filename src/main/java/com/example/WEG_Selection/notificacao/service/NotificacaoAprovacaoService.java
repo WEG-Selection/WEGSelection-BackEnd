@@ -15,6 +15,12 @@ import java.util.List;
 import java.util.Map;
 
 
+/**
+ * Monta e envia a notificação de aprendiz aprovado, usando os dados do aprendiz, da turma,
+ * do coordenador, do gestor e da unidade.
+ *
+ * <p>Apoia RF15-A4 e o fluxo de aprovação de RF16 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -33,6 +39,13 @@ public class NotificacaoAprovacaoService {
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
+    /**
+     * Notifica por e-mail o aprendiz de uma indicação aprovada, com cópia para o coordenador.
+     * A ausência de e-mail do aprendiz apenas registra um aviso no log.
+     *
+     * @param indicacaoId identificador da indicação aprovada
+     * @throws RecursoNaoEncontradoException se a indicação não existir
+     */
     @Transactional(readOnly = true)
     public void notificarAprendizAprovado(Long indicacaoId) {
         var indicacao = indicacaoRepository.findById(indicacaoId)
@@ -122,6 +135,13 @@ public class NotificacaoAprovacaoService {
     }
 
 
+    /**
+     * Devolve o valor informado ou o padrão quando o valor estiver vazio.
+     *
+     * @param valor  valor de entrada
+     * @param padrao valor padrão
+     * @return valor preenchido ou padrão
+     */
     private String valorOuPadrao(String valor, String padrao) {
         return valor == null || valor.isBlank() ? padrao : valor;
     }

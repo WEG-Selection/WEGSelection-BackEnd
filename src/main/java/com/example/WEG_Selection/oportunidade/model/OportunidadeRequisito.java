@@ -8,6 +8,12 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Requisito de uma oportunidade, técnico (disciplinas e nota mínima) ou comportamental, e
+ * sua obrigatoriedade.
+ *
+ * <p>Atende RF08-A2 e RF08-A3 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Entity
 @Table(name = "oportunidade_requisito")
 @Getter

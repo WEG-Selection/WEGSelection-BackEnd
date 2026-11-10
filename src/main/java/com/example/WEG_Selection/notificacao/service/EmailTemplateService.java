@@ -23,6 +23,17 @@ public class EmailTemplateService {
     private static final Pattern NOME_TEMPLATE = Pattern.compile("[a-zA-Z0-9_-]+\\.html");
 
 
+    /**
+     * Carrega o template HTML do classpath e substitui os marcadores {@code {{nome}}} pelos
+     * valores informados, escapando o HTML de cada valor.
+     *
+     * @param nomeTemplate nome do arquivo de template em {@code emails/}
+     * @param variaveis    valores por marcador
+     * @return HTML renderizado
+     * @throws IllegalArgumentException se o nome do template for inválido, o arquivo não
+     *                                  existir ou faltar uma variável obrigatória
+     * @throws IllegalStateException    se ocorrer falha de leitura do arquivo
+     */
     public String renderizar(String nomeTemplate, Map<String, ?> variaveis) {
         if (nomeTemplate == null || !NOME_TEMPLATE.matcher(nomeTemplate).matches()) {
             throw new IllegalArgumentException(
@@ -77,6 +88,12 @@ public class EmailTemplateService {
     }
 
 
+    /**
+     * Escapa os caracteres especiais de HTML de um valor.
+     *
+     * @param valor texto original
+     * @return texto seguro para inserção no HTML
+     */
     private String escaparHtml(String valor) {
         return valor
                 .replace("&", "&amp;")

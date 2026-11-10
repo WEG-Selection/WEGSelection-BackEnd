@@ -5,6 +5,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 
+/**
+ * Representação de saída de um aprendiz elegível para indicação: pertence a uma turma do
+ * coordenador e conclui o curso entre hoje e os próximos 120 dias.
+ *
+ * <p>Atende RF14-A4 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Schema(
         name = "AprendizElegivelIndicacao",
         description = "Dados de um aprendiz elegível para indicação."

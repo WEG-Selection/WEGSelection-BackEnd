@@ -1,4 +1,3 @@
-
 package com.example.WEG_Selection.oportunidade.repository;
 
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
@@ -9,11 +8,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Monta a especificação de filtros da listagem de oportunidades.
+ *
+ * <p>Atende RF10-A1 (specs/003-oportunidades-e-requisitos).</p>
+ */
 public final class OportunidadeSpecification {
 
     private OportunidadeSpecification() {
     }
 
+    /**
+     * Cria a especificação com os filtros informados, combinados por {@code AND}. Filtros
+     * nulos ou em branco são ignorados.
+     *
+     * @param termo         trecho do título ou da descrição
+     * @param localTrabalho trecho do local de trabalho
+     * @param status        status exato
+     * @param area          trecho da área
+     * @return especificação pronta para consulta
+     */
     public static Specification<Oportunidade> comFiltros(
             String termo,
             String localTrabalho,

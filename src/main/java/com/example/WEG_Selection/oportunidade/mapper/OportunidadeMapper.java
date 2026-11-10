@@ -15,12 +15,24 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Converte oportunidades e requisitos entre entidade e DTO de saída, reaproveitando o
+ * {@link UsuarioMapper} para criador e coordenadores.
+ *
+ * <p>Atende RF10-A2 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Component
 @RequiredArgsConstructor
 public class OportunidadeMapper {
 
     private final UsuarioMapper usuarioMapper;
 
+    /**
+     * Converte uma oportunidade para o DTO de saída, incluindo requisitos e coordenadores.
+     *
+     * @param entity oportunidade a converter
+     * @return DTO da oportunidade ou {@code null} se a entidade for {@code null}
+     */
     public OportunidadeResponseDTO toResponse(Oportunidade entity) {
         if (entity == null) return null;
 
@@ -60,6 +72,12 @@ public class OportunidadeMapper {
                 .build();
     }
 
+    /**
+     * Converte um requisito para o DTO de saída, expondo apenas os ids das disciplinas.
+     *
+     * @param entity requisito a converter
+     * @return DTO do requisito ou {@code null} se a entidade for {@code null}
+     */
     public OportunidadeRequisitoDTO toRequisitoDTO(OportunidadeRequisito entity) {
         if (entity == null) return null;
 

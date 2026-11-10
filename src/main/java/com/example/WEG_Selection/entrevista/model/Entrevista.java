@@ -8,6 +8,11 @@ import lombok.*;
 
 import java.time.OffsetDateTime;
 
+/**
+ * Entrevista vinculada a uma indicação, com agendamento, status e resultado.
+ *
+ * <p>Atende RF16-A1 e RF16-A2 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Entity
 @Table(name = "entrevista")
 @Getter
