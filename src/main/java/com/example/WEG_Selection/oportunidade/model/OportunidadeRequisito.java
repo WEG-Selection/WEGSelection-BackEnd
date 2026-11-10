@@ -8,6 +8,12 @@ import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Requisito estruturado de uma oportunidade: técnico (vinculado a disciplinas e com nota
+ * mínima) ou comportamental, podendo ser obrigatório ou desejável.
+ *
+ * <p>Atende RF08-A2 e RF08-A3 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Entity
 @Table(name = "oportunidade_requisito")
 @Getter

@@ -8,6 +8,13 @@ import lombok.*;
 
 import java.time.OffsetDateTime;
 
+/**
+ * Entrevista vinculada a uma indicação, com data/hora, local, status, responsável pelo
+ * agendamento e resultado (relação um-para-um). As datas de criação e atualização são
+ * preenchidas automaticamente pelos callbacks JPA.
+ *
+ * <p>Atende RF16-A1, RF16-A2 e RF16-A3 (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Entity
 @Table(name = "entrevista")
 @Getter
@@ -58,6 +65,9 @@ public class Entrevista {
     )
     private ResultadoEntrevista resultado;
 
+    /**
+     * Preenche as datas de criação e atualização antes da persistência, quando ausentes.
+     */
     @PrePersist
     protected void aoCriar() {
         OffsetDateTime agora = OffsetDateTime.now();
@@ -71,6 +81,9 @@ public class Entrevista {
         }
     }
 
+    /**
+     * Atualiza a data de atualização antes de cada alteração persistida.
+     */
     @PreUpdate
     protected void aoAtualizar() {
         this.atualizadoEm = OffsetDateTime.now();

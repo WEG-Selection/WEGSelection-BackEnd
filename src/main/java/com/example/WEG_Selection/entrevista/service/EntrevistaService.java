@@ -20,9 +20,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
+/**
+ * Serviço de consulta, agendamento, atualização e registro de resultado das entrevistas.
+ * O agendamento notifica os envolvidos; o resultado marca a entrevista como concluída.
+ *
+ * <p>Atende RF16-A1, RF16-A2 e RF16-A3
+ * (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class EntrevistaService {
@@ -34,12 +40,25 @@ public class EntrevistaService {
     private final EntrevistaMapper entrevistaMapper;
     private final NotificacaoService notificacaoService;
 
+    /**
+     * Lista entrevistas de forma paginada, convertendo cada entidade no DTO de saída.
+     *
+     * @param pageable paginação e ordenação
+     * @return página de entrevistas
+     */
     @Transactional(readOnly = true)
     public Page<EntrevistaResponseDTO> findAll(Pageable pageable) {
         return entrevistaRepository.findAll(pageable)
                 .map(entrevistaMapper::toResponse);
     }
 
+    /**
+     * Detalha uma entrevista pelo identificador.
+     *
+     * @param id identificador da entrevista
+     * @return entrevista convertida em DTO
+     * @throws RecursoNaoEncontradoException se a entrevista não existir
+     */
     @Transactional(readOnly = true)
     public EntrevistaResponseDTO findById(Long id) {
         return entrevistaRepository.findById(id)
@@ -47,6 +66,14 @@ public class EntrevistaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrevista não encontrada com id: " + id));
     }
 
+    /**
+     * Agenda uma entrevista para a indicação informada e, quando o status é
+     * {@code AGENDADA}, dispara a notificação de entrevista agendada.
+     *
+     * @param request dados da entrevista, incluindo o id da indicação
+     * @return entrevista criada convertida em DTO
+     * @throws RecursoNaoEncontradoException se a indicação ou o usuário agendador não existir
+     */
     @Transactional
     public EntrevistaResponseDTO create(EntrevistaRequestDTO request) {
         Indicacao indicacao = indicacaoRepository.findById(request.indicacaoId())
@@ -76,6 +103,15 @@ public class EntrevistaService {
         return entrevistaMapper.toResponse(entrevista);
     }
 
+    /**
+     * Atualiza uma entrevista existente, permitindo reagendar, cancelar ou marcar não
+     * comparecimento.
+     *
+     * @param id      identificador da entrevista
+     * @param request dados da entrevista
+     * @return entrevista atualizada convertida em DTO
+     * @throws RecursoNaoEncontradoException se a entrevista, a indicação ou o usuário não existir
+     */
     @Transactional
     public EntrevistaResponseDTO update(Long id, EntrevistaRequestDTO request) {
         Entrevista entrevista = entrevistaRepository.findById(id)
@@ -103,6 +139,15 @@ public class EntrevistaService {
         return entrevistaMapper.toResponse(entrevista);
     }
 
+    /**
+     * Registra o resultado da entrevista, preenchendo a data de registro e mudando o
+     * status da entrevista para {@code CONCLUIDA}.
+     *
+     * @param entrevistaId identificador da entrevista
+     * @param request      resultado e observação
+     * @return entrevista atualizada convertida em DTO
+     * @throws RecursoNaoEncontradoException se a entrevista ou o usuário registrador não existir
+     */
     @Transactional
     public EntrevistaResponseDTO registrarResultado(Long entrevistaId, ResultadoEntrevistaRequestDTO request) {
         Entrevista entrevista = entrevistaRepository.findById(entrevistaId)

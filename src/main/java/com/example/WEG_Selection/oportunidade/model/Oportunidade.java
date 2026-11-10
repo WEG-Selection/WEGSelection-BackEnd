@@ -11,6 +11,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Oportunidade de aprendizagem/estágio, com os dados da vaga, o perfil de pesos, os
+ * requisitos estruturados, o criador e os coordenadores autorizados a indicar. As datas
+ * de criação e atualização são preenchidas automaticamente nos ciclos de persistência.
+ *
+ * <p>Atende RF08, RF09, RF10 e RF11 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Entity
 @Table(name = "oportunidade")
 @Getter
@@ -77,6 +84,10 @@ public class Oportunidade {
     @Builder.Default
     private List<OportunidadeRequisito> requisitos = new ArrayList<>();
 
+    /**
+     * Preenche as datas de criação e atualização antes da primeira persistência, quando
+     * ainda não informadas.
+     */
     @PrePersist
     protected void aoCriar() {
         OffsetDateTime agora = OffsetDateTime.now();
@@ -90,6 +101,9 @@ public class Oportunidade {
         }
     }
 
+    /**
+     * Atualiza a data de atualização antes de cada alteração persistida.
+     */
     @PreUpdate
     protected void aoAtualizar() {
         this.atualizadoEm = OffsetDateTime.now();
