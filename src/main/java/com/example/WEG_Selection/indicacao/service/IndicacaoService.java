@@ -5,6 +5,8 @@ import com.example.WEG_Selection.alocacao.mapper.AlocacaoMapper;
 import com.example.WEG_Selection.alocacao.model.Alocacao;
 import com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao;
 import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
+import com.example.WEG_Selection.aprendiz.dto.AprendizElegivelIndicacaoDTO;
+import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -36,6 +38,7 @@ public class IndicacaoService {
     private final AprendizRepository aprendizRepository;
     private final OportunidadeRepository oportunidadeRepository;
     private final AlocacaoMapper alocacaoMapper;
+    private final AprendizMapper aprendizMapper;
 
     @Transactional
     public IndicacaoResponseDTO criarIndicacao(IndicacaoRequestDTO request) {
@@ -167,14 +170,29 @@ public class IndicacaoService {
     }
 
     private void validarElegibilidadeAprendiz(Aprendiz aprendiz, Long coordenadorId) {
-        if (aprendiz.getTurma() == null || aprendiz.getTurma().getCoordenador() == null
+
+        if (aprendiz.getTurma() == null
+                || aprendiz.getTurma().getCoordenador() == null
                 || !aprendiz.getTurma().getCoordenador().getId().equals(coordenadorId)) {
-            throw new RegraDeNegocioException("O aprendiz " + aprendiz.getNomeCompleto() + " não pertence a uma turma coordenada por você.");
+
+            throw new RegraDeNegocioException(
+                    "O aprendiz " + aprendiz.getNomeCompleto()
+                            + " não pertence a uma turma coordenada por você."
+            );
         }
 
-        LocalDate dataLimite = LocalDate.now().plusDays(120);
-        if (aprendiz.getDataFimCurso() == null || aprendiz.getDataFimCurso().isAfter(dataLimite)) {
-            throw new RegraDeNegocioException("O aprendiz " + aprendiz.getNomeCompleto() + " só pode ser indicado quando faltarem 120 dias ou menos para a conclusão do curso.");
+        LocalDate hoje = LocalDate.now();
+        LocalDate dataLimite = hoje.plusDays(120);
+
+        if (aprendiz.getDataFimCurso() == null
+                || aprendiz.getDataFimCurso().isBefore(hoje)
+                || aprendiz.getDataFimCurso().isAfter(dataLimite)) {
+
+            throw new RegraDeNegocioException(
+                    "O aprendiz " + aprendiz.getNomeCompleto()
+                            + " não está dentro do período permitido para indicação. "
+                            + "A conclusão do curso deve ocorrer entre hoje e os próximos 120 dias."
+            );
         }
     }
 
@@ -213,5 +231,21 @@ public class IndicacaoService {
                 indicacao.getAprendiz().getMatricula(),
                 indicacao.getStatus()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<AprendizElegivelIndicacaoDTO> listarAprendizesElegiveisParaIndicacao() {
+        Usuario coordenador = obterUsuarioAutenticado();
+
+        LocalDate hoje = LocalDate.now();
+        LocalDate dataLimite = hoje.plusDays(120);
+
+        return aprendizRepository.findElegiveisParaIndicacao(
+                        coordenador.getId(),
+                        hoje,
+                        dataLimite
+                ).stream()
+                .map(aprendizMapper::toElegivelIndicacao)
+                .toList();
     }
 }

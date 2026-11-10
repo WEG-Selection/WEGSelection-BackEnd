@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.aprendiz.mapper;
 
+import com.example.WEG_Selection.aprendiz.dto.AprendizElegivelIndicacaoDTO;
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.dto.AreaInteresseDTO;
 import com.example.WEG_Selection.aprendiz.dto.NotaResponseDTO;
@@ -98,6 +99,17 @@ public class AprendizMapper {
                 nota.getMateria().name(),
                 nota.getMateria().getNomeExibicao(),
                 nota.getNota()
+        );
+    }
+
+    public AprendizElegivelIndicacaoDTO toElegivelIndicacao(Aprendiz aprendiz) {
+        return new AprendizElegivelIndicacaoDTO(
+                aprendiz.getId(),
+                aprendiz.getNomeCompleto(),
+                aprendiz.getMatricula(),
+                aprendiz.getTurma() != null ? aprendiz.getTurma().getId() : null,
+                aprendiz.getDataFimCurso(),
+                aprendiz.getStatus() != null ? aprendiz.getStatus() : null
         );
     }
 }
