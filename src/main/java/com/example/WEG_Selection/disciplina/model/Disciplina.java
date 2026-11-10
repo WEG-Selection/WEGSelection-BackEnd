@@ -4,6 +4,11 @@ import com.example.WEG_Selection.curso.model.Curso;
 import jakarta.persistence.*;
 import lombok.*;
 
+/**
+ * Disciplina pertencente a um curso, usada nos requisitos técnicos das oportunidades.
+ *
+ * <p>Atende RF08-A1 e RF08-A2 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Entity
 @Table(name = "disciplina")
 @Getter

@@ -14,6 +14,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Serviço de consulta e manutenção de disciplinas, resolvendo o curso vinculado a partir
+ * do repositório de cursos.
+ *
+ * <p>Atende RF08-A1 e RF08-A2 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class DisciplinaService {
@@ -22,12 +28,25 @@ public class DisciplinaService {
     private final CursoRepository cursoRepository;
     private final DisciplinaMapper disciplinaMapper;
 
+    /**
+     * Lista disciplinas de forma paginada, convertendo cada entidade no DTO de saída.
+     *
+     * @param pageable paginação e ordenação
+     * @return página de disciplinas
+     */
     @Transactional(readOnly = true)
     public Page<DisciplinaResponseDTO> findAll(Pageable pageable) {
         return disciplinaRepository.findAll(pageable)
                 .map(disciplinaMapper::toResponse);
     }
 
+    /**
+     * Detalha uma disciplina pelo identificador.
+     *
+     * @param id identificador da disciplina
+     * @return disciplina convertida em DTO
+     * @throws RecursoNaoEncontradoException se a disciplina não existir
+     */
     @Transactional(readOnly = true)
     public DisciplinaResponseDTO findById(Long id) {
         return disciplinaRepository.findById(id)
@@ -35,6 +54,14 @@ public class DisciplinaService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Disciplina não encontrada com id: " + id));
     }
 
+    /**
+     * Cria uma disciplina e, quando o id do curso é informado, vincula o curso
+     * correspondente.
+     *
+     * @param request dados da disciplina
+     * @return disciplina criada convertida em DTO
+     * @throws RecursoNaoEncontradoException se o curso informado não existir
+     */
     @Transactional
     public DisciplinaResponseDTO create(DisciplinaRequestDTO request) {
         Disciplina disciplina = disciplinaMapper.toEntity(request);
@@ -49,6 +76,15 @@ public class DisciplinaService {
         return disciplinaMapper.toResponse(disciplina);
     }
 
+    /**
+     * Atualiza o nome da disciplina e o curso vinculado; quando o curso não é informado,
+     * o vínculo é removido.
+     *
+     * @param id      identificador da disciplina
+     * @param request dados da disciplina
+     * @return disciplina atualizada convertida em DTO
+     * @throws RecursoNaoEncontradoException se a disciplina ou o curso não existir
+     */
     @Transactional
     public DisciplinaResponseDTO update(Long id, DisciplinaRequestDTO request) {
         Disciplina disciplina = disciplinaRepository.findById(id)

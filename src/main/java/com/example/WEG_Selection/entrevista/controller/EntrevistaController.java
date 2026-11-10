@@ -4,48 +4,298 @@ import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.service.EntrevistaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Endpoints de consulta, agendamento, atualização e registro de resultado de entrevistas.
+ * O código diverge do contrato: usa {@code POST /entrevistas} (o contrato usa
+ * {@code POST /indicacoes/{id}/entrevista}), {@code PUT /entrevistas/{id}} (contrato
+ * {@code PATCH}) e {@code POST /entrevistas/{id}/resultado} (contrato {@code PUT}); a
+ * consulta por id não existe no contrato.
+ *
+ * <p>Atende RF16-A1, RF16-A2 e RF16-A3
+ * (specs/005-indicacoes-entrevistas-alocacao).</p>
+ */
 @RestController
 @RequestMapping("/entrevistas")
 @RequiredArgsConstructor
+@Tag(name = "Indicações, entrevistas e alocação")
 public class EntrevistaController {
 
     private final EntrevistaService entrevistaService;
 
+    /**
+     * Lista entrevistas de forma paginada.
+     *
+     * <p>O contrato prevê os filtros {@code oportunidadeId} e {@code status}; o código
+     * atual aplica apenas a paginação.</p>
+     *
+     * @param pageable paginação ({@code page}/{@code size}) e ordenação
+     * @return {@code 200} com a página de entrevistas
+     */
     @GetMapping
-    public ResponseEntity<Page<EntrevistaResponseDTO>> findAll(Pageable pageable) {
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Lista entrevistas",
+            operationId = "get_entrevistas",
+            description = "Permissão exigida: ENTREVISTA_VISUALIZAR. O contrato prevê os filtros "
+                    + "oportunidadeId e status; o código atual aplica apenas a paginação."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Page.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<Page<EntrevistaResponseDTO>> findAll(
+            @ParameterObject Pageable pageable) {
         return ResponseEntity.ok(entrevistaService.findAll(pageable));
     }
 
+    /**
+     * Detalha uma entrevista pelo identificador.
+     *
+     * @param id identificador da entrevista
+     * @return {@code 200} com a entrevista
+     */
     @GetMapping("/{id}")
-    public ResponseEntity<EntrevistaResponseDTO> findById(@PathVariable Long id) {
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Detalha entrevista",
+            operationId = "get_entrevistas_id",
+            description = "Permissão exigida: ENTREVISTA_VISUALIZAR. Rota ausente no contrato "
+                    + "OpenAPI; documentada conforme implementada."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = EntrevistaResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<EntrevistaResponseDTO> findById(
+            @Parameter(description = "Id da entrevista", example = "1")
+            @PathVariable Long id) {
         return ResponseEntity.ok(entrevistaService.findById(id));
     }
 
+    /**
+     * Agenda uma entrevista para uma indicação. A indicação é informada no corpo da
+     * requisição, diferentemente do contrato.
+     *
+     * @param request dados da entrevista
+     * @return {@code 201} com a entrevista criada
+     */
     @PostMapping
-    public ResponseEntity<EntrevistaResponseDTO> create(@Valid @RequestBody EntrevistaRequestDTO request) {
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Agenda entrevista",
+            operationId = "post_entrevistas",
+            description = "Permissão exigida: ENTREVISTA_CRIAR. O contrato usa "
+                    + "POST /indicacoes/{id}/entrevista; o código usa POST /entrevistas com "
+                    + "indicacaoId no corpo. A indicação deve existir (RF16-A1)."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = EntrevistaResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Validação",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Indicação ou usuário não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<EntrevistaResponseDTO> create(
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Dados da entrevista a agendar", required = true)
+            @Valid @RequestBody EntrevistaRequestDTO request) {
         EntrevistaResponseDTO response = entrevistaService.create(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    /**
+     * Atualiza uma entrevista (reagendamento, cancelamento ou não comparecimento).
+     *
+     * @param id      identificador da entrevista
+     * @param request dados da entrevista
+     * @return {@code 200} com a entrevista atualizada
+     */
     @PutMapping("/{id}")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Atualiza entrevista",
+            operationId = "put_entrevistas_id",
+            description = "Permissão exigida: ENTREVISTA_EDITAR. O contrato usa "
+                    + "PATCH /entrevistas/{id} (operationId patch_entrevistas_id); o código "
+                    + "implementa PUT com o mesmo caminho (RF16-A2)."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = EntrevistaResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Validação",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Entrevista, indicação ou usuário não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
     public ResponseEntity<EntrevistaResponseDTO> update(
+            @Parameter(description = "Id da entrevista", example = "1")
             @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Dados da entrevista a atualizar", required = true)
             @Valid @RequestBody EntrevistaRequestDTO request
     ) {
         return ResponseEntity.ok(entrevistaService.update(id, request));
     }
 
+    /**
+     * Registra o resultado de uma entrevista e marca a entrevista como concluída.
+     *
+     * @param id      identificador da entrevista
+     * @param request resultado e observação
+     * @return {@code 200} com a entrevista atualizada
+     */
     @PostMapping("/{id}/resultado")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Registra o retorno da entrevista",
+            operationId = "post_entrevistas_id_resultado",
+            description = "Permissão exigida: RESULTADO_REGISTRAR. O contrato usa "
+                    + "PUT /entrevistas/{id}/resultado (operationId put_entrevistas_id_resultado); "
+                    + "o código implementa POST. O resultado é gravado e a entrevista passa a "
+                    + "CONCLUIDA; a indicação não é atualizada pelo código atual (RF16-A3)."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Sucesso",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = EntrevistaResponseDTO.class))),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Validação",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Entrevista ou usuário não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
     public ResponseEntity<EntrevistaResponseDTO> registrarResultado(
+            @Parameter(description = "Id da entrevista", example = "1")
             @PathVariable Long id,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Resultado da entrevista", required = true)
             @Valid @RequestBody ResultadoEntrevistaRequestDTO request
     ) {
         return ResponseEntity.ok(entrevistaService.registrarResultado(id, request));

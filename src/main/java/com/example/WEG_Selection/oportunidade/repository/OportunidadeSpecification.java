@@ -1,4 +1,3 @@
-
 package com.example.WEG_Selection.oportunidade.repository;
 
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
@@ -9,11 +8,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Monta a especificação JPA da listagem de oportunidades. Os filtros informados são
+ * combinados com E e comparados sem diferenciar maiúsculas de minúsculas; campos em
+ * branco são ignorados.
+ *
+ * <p>Atende RF10-A1 (specs/003-oportunidades-e-requisitos).</p>
+ */
 public final class OportunidadeSpecification {
 
     private OportunidadeSpecification() {
     }
 
+    /**
+     * Cria a especificação com os filtros opcionais de texto, local, status e área.
+     *
+     * @param termo         trecho do título ou da descrição, ou {@code null}/vazio para ignorar
+     * @param localTrabalho trecho do local de trabalho, ou {@code null}/vazio para ignorar
+     * @param status        status exato, ou {@code null}/vazio para ignorar
+     * @param area          trecho da área, ou {@code null}/vazio para ignorar
+     * @return especificação combinando os filtros informados com E
+     */
     public static Specification<Oportunidade> comFiltros(
             String termo,
             String localTrabalho,

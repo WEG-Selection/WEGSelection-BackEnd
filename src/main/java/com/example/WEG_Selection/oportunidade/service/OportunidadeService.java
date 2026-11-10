@@ -1,8 +1,6 @@
 package com.example.WEG_Selection.oportunidade.service;
 
-import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
-import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.disciplina.model.Disciplina;
@@ -19,15 +17,19 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 
+/**
+ * Serviço de cadastro, consulta e edição de oportunidades. A listagem é somente leitura e
+ * combina os filtros informados; a edição substitui os requisitos atuais pelos do corpo
+ * da requisição.
+ *
+ * <p>Atende RF08-A1, RF10-A1 e RF10-A2 (specs/003-oportunidades-e-requisitos).</p>
+ */
 @Service
 @RequiredArgsConstructor
 public class OportunidadeService {
@@ -39,6 +41,16 @@ public class OportunidadeService {
     private final OportunidadeMapper oportunidadeMapper;
     private final AprendizMapper aprendizMapper;
 
+    /**
+     * Lista oportunidades de forma paginada, aplicando os filtros informados.
+     *
+     * @param termo         trecho do título ou da descrição, ou vazio
+     * @param localTrabalho trecho do local de trabalho, ou vazio
+     * @param status        status exato, ou vazio
+     * @param area          trecho da área, ou vazio
+     * @param pageable      paginação e ordenação
+     * @return página de oportunidades convertidas em DTO
+     */
     @Transactional(readOnly = true)
     public Page<OportunidadeResponseDTO> buscar(
             String termo,
@@ -58,6 +70,13 @@ public class OportunidadeService {
         ).map(oportunidadeMapper::toResponse);
     }
 
+    /**
+     * Detalha uma oportunidade pelo identificador.
+     *
+     * @param id identificador da oportunidade
+     * @return oportunidade convertida em DTO
+     * @throws RecursoNaoEncontradoException se a oportunidade não existir
+     */
     @Transactional(readOnly = true)
     public OportunidadeResponseDTO findById(Long id) {
         return oportunidadeRepository.findById(id)
@@ -67,6 +86,13 @@ public class OportunidadeService {
 
 
 
+    /**
+     * Cadastra uma oportunidade com os dados, requisitos, criador e coordenadores
+     * informados.
+     *
+     * @param request dados da oportunidade
+     * @return oportunidade criada convertida em DTO
+     */
     @Transactional
     public OportunidadeResponseDTO create(OportunidadeRequestDTO request) {
         Oportunidade oportunidade = new Oportunidade();
@@ -76,6 +102,15 @@ public class OportunidadeService {
         return oportunidadeMapper.toResponse(oportunidade);
     }
 
+    /**
+     * Atualiza uma oportunidade existente. Os requisitos atuais são removidos e recriados
+     * a partir do corpo da requisição.
+     *
+     * @param id      identificador da oportunidade
+     * @param request dados da oportunidade
+     * @return oportunidade atualizada convertida em DTO
+     * @throws RecursoNaoEncontradoException se a oportunidade não existir
+     */
     @Transactional
     public OportunidadeResponseDTO update(Long id, OportunidadeRequestDTO request) {
         Oportunidade oportunidade = oportunidadeRepository.findById(id)
@@ -88,6 +123,14 @@ public class OportunidadeService {
         return oportunidadeMapper.toResponse(oportunidade);
     }
 
+    /**
+     * Copia os campos do DTO para a entidade, resolvendo criador, coordenadores,
+     * disciplinas e requisitos.
+     *
+     * @param oportunidade entidade a preencher
+     * @param request      dados de entrada
+     * @throws RecursoNaoEncontradoException se o criador informado não existir
+     */
     private void preencherDados(Oportunidade oportunidade, OportunidadeRequestDTO request) {
         oportunidade.setTitulo(request.titulo());
         oportunidade.setDescricao(request.descricao());
