@@ -4,7 +4,8 @@
 # O JPA apenas VALIDA o schema (ddl-auto=validate); nunca o altera em runtime.
 # Acesso por permissao do perfil; matching por criterios, sem IA.
 # ============================================================================
-
+server:
+  port: 8181
 spring:
   application:
     name: WEG-Selection
