@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.indicacao.controller;
 
 import com.example.WEG_Selection.alocacao.dto.AlocacaoResponseDTO;
+import com.example.WEG_Selection.aprendiz.dto.AprendizElegivelIndicacaoDTO;
 import com.example.WEG_Selection.indicacao.dto.*;
 import com.example.WEG_Selection.indicacao.service.IndicacaoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,48 @@ import java.util.List;
 public class IndicacaoController {
 
     private final IndicacaoService indicacaoService;
+
+    @GetMapping("/aprendizes-elegiveis")
+    @PreAuthorize("hasAuthority('INDICACAO_CRIAR')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Lista aprendizes elegíveis para indicação",
+            operationId = "get_indicacoes_aprendizes_elegiveis",
+            description = "Retorna somente aprendizes das turmas do coordenador autenticado cuja conclusão do curso esteja entre hoje e os próximos 120 dias."
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Lista de aprendizes elegíveis",
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(
+                                    schema = @Schema(implementation = AprendizElegivelIndicacaoDTO.class)
+                            )
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)
+                    )
+            )
+    })
+    public ResponseEntity<List<AprendizElegivelIndicacaoDTO>> listarAprendizesElegiveis() {
+        return ResponseEntity.ok(
+                indicacaoService.listarAprendizesElegiveisParaIndicacao()
+        );
+    }
 
     @PostMapping
     @PreAuthorize("hasAuthority('INDICACAO_CRIAR')")

@@ -86,15 +86,18 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
      * @param dataLimite    data limite de conclusão
      * @return aprendizes elegíveis para indicação
      */
+
     @Query("""
-        SELECT a FROM Aprendiz a
-        JOIN a.turma t
-        WHERE t.coordenador.id = :coordenadorId
-          AND a.dataFimCurso IS NOT NULL
-          AND a.dataFimCurso <= :dataLimite
-    """)
+    SELECT a FROM Aprendiz a
+    JOIN a.turma t
+    WHERE t.coordenador.id = :coordenadorId
+      AND a.dataFimCurso IS NOT NULL
+      AND a.dataFimCurso >= :dataInicial
+      AND a.dataFimCurso <= :dataLimite
+""")
     List<Aprendiz> findElegiveisParaIndicacao(
             @Param("coordenadorId") Long coordenadorId,
+            @Param("dataInicial") LocalDate dataInicial,
             @Param("dataLimite") LocalDate dataLimite
     );
 

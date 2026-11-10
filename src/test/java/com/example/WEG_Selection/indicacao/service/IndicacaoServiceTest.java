@@ -9,6 +9,7 @@ import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
+import com.example.WEG_Selection.indicacao.mapper.IndicacaoMapper;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
@@ -17,6 +18,7 @@ import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.LocalDate;
 import java.util.Optional;
@@ -46,6 +48,7 @@ class IndicacaoServiceTest {
     private AprendizRepository aprendizRepository;
     private IndicacaoService indicacaoService;
     private OportunidadeRepository oportunidadeRepository;
+    private IndicacaoMapper indicacaoMapper;
 
     @BeforeEach
     void setUp() {
@@ -54,6 +57,7 @@ class IndicacaoServiceTest {
         usuarioRepository = mock(UsuarioRepository.class);
         aprendizRepository = mock(AprendizRepository.class);
         oportunidadeRepository = mock(OportunidadeRepository.class);
+        indicacaoMapper = mock(IndicacaoMapper.class);
 
 
         indicacaoService = new IndicacaoService(
