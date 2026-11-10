@@ -219,21 +219,6 @@ public class AprendizService {
                 .toList();
     }
 
-    /**
-     * Lista aprendizes elegíveis para indicação por um coordenador, considerando a
-     * janela de 120 dias a partir de hoje.
-     *
-     * @param coordenadorId identificador do coordenador
-     * @return aprendizes elegíveis convertidos para DTO
-     */
-    @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarElegiveisParaIndicacao(Long coordenadorId) {
-        LocalDate dataLimite = LocalDate.now().plusDays(120);
-        List<Aprendiz> elegiveis = aprendizRepository.findElegiveisParaIndicacao(coordenadorId, dataLimite);
-        return elegiveis.stream()
-                .map(aprendizMapper::toResponse)
-                .toList();
-    }
 
     /**
      * Calcula o ranking de aprendizes por pesos de matérias. O score é a média

@@ -86,47 +86,6 @@ public class AprendizController {
         return ResponseEntity.ok(aprendizService.findAll(pageable));
     }
 
-    /**
-     * Lista os aprendizes elegíveis para indicação sob um coordenador.
-     *
-     * <p>Rota ausente do contrato OpenAPI; documentada conforme implementada.</p>
-     *
-     * @param coordenadorId identificador do coordenador
-     * @return {@code 200} com os aprendizes elegíveis
-     */
-    @GetMapping("/elegiveis/coordenador/{coordenadorId}")
-    @SecurityRequirement(name = "bearerAuth")
-    @Operation(
-            summary = "Lista aprendizes elegíveis para indicação de um coordenador",
-            description = "Permissão exigida: não declarada no contrato (operação ausente). "
-                    + "Retorna aprendizes das turmas do coordenador cujo curso termina na janela "
-                    + "padrão de elegibilidade."
-    )
-    @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Sucesso",
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(schema = @Schema(implementation = AprendizResponseDTO.class)))),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Não autenticado",
-                    content = @Content(
-                            mediaType = "application/problem+json",
-                            schema = @Schema(implementation = ProblemDetail.class))),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "Sem permissão ou fora do escopo",
-                    content = @Content(
-                            mediaType = "application/problem+json",
-                            schema = @Schema(implementation = ProblemDetail.class)))
-    })
-    public ResponseEntity<List<AprendizResponseDTO>> buscarElegiveisParaIndicacao(
-            @Parameter(description = "Id do coordenador", example = "1")
-            @PathVariable Long coordenadorId) {
-        return ResponseEntity.ok(aprendizService.buscarElegiveisParaIndicacao(coordenadorId));
-    }
 
     /**
      * Detalha um aprendiz pelo identificador.

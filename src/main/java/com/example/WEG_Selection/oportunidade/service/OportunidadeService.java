@@ -65,27 +65,7 @@ public class OportunidadeService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Oportunidade não encontrada com id: " + id));
     }
 
-    /**
-     * Retorna os aprendizes do coordenador logado que faltam 120 dias ou menos para concluir o curso.
-     */
-    @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarAprendizesElegiveisParaOportunidade(Long oportunidadeId) {
-        if (!oportunidadeRepository.existsById(oportunidadeId)) {
-            throw new RecursoNaoEncontradoException("Oportunidade não encontrada com id: " + oportunidadeId);
-        }
 
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String email = auth.getName();
-        Usuario coordenador = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Coordenador não encontrado com e-mail: " + email));
-
-        LocalDate dataLimite = LocalDate.now().plusDays(120);
-        List<Aprendiz> elegiveis = aprendizRepository.findElegiveisParaIndicacao(coordenador.getId(), dataLimite);
-
-        return elegiveis.stream()
-                .map(aprendizMapper::toResponse)
-                .toList();
-    }
 
     @Transactional
     public OportunidadeResponseDTO create(OportunidadeRequestDTO request) {
