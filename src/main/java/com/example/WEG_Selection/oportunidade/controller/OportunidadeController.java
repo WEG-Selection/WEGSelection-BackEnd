@@ -32,10 +32,6 @@ public class OportunidadeController {
         return ResponseEntity.ok(oportunidadeService.buscar(termo, local, status, area, pageable));
     }
 
-    @GetMapping("/{id}/aprendizes-elegiveis")
-    public ResponseEntity<List<AprendizResponseDTO>> buscarAprendizesElegiveis(@PathVariable Long id) {
-        return ResponseEntity.ok(oportunidadeService.buscarAprendizesElegiveisParaOportunidade(id));
-    }
 
     @GetMapping("/{id}")
     public ResponseEntity<OportunidadeResponseDTO> findById(@PathVariable Long id) {
