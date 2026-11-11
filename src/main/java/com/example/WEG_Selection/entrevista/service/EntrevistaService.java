@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.entrevista.service;
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
@@ -10,6 +11,7 @@ import com.example.WEG_Selection.entrevista.model.ResultadoEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
+import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -67,17 +69,28 @@ public class EntrevistaService {
     }
 
     /**
-     * Agenda uma entrevista para a indicação informada e, quando o status é
-     * {@code AGENDADA}, dispara a notificação de entrevista agendada.
+     * Agenda uma entrevista para a indicação informada, move a indicação de
+     * {@code INDICADA} para {@code EM_ENTREVISTA} e, quando o status é {@code AGENDADA},
+     * dispara a notificação de entrevista agendada.
      *
      * @param request dados da entrevista, incluindo o id da indicação
      * @return entrevista criada convertida em DTO
      * @throws RecursoNaoEncontradoException se a indicação ou o usuário agendador não existir
+     * @throws RegraDeNegocioException se a indicação não estiver {@code INDICADA} ou já possuir
+     *                                 entrevista (RF16-A1)
      */
     @Transactional
     public EntrevistaResponseDTO create(EntrevistaRequestDTO request) {
         Indicacao indicacao = indicacaoRepository.findById(request.indicacaoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Indicação não encontrada com id: " + request.indicacaoId()));
+
+        if (indicacao.getStatus() != StatusIndicacao.INDICADA) {
+            throw new RegraDeNegocioException("Só é possível agendar entrevista de indicação INDICADA.");
+        }
+
+        if (!entrevistaRepository.findByIndicacaoId(indicacao.getId()).isEmpty()) {
+            throw new RegraDeNegocioException("Esta indicação já possui uma entrevista.");
+        }
 
         Usuario agendadoPor = null;
         if (request.agendadoPorId() != null) {
@@ -93,6 +106,9 @@ public class EntrevistaService {
                 .observacao(request.observacao())
                 .status(request.status() != null ? request.status() : "AGENDADA")
                 .build();
+
+        indicacao.setStatus(StatusIndicacao.EM_ENTREVISTA);
+        indicacaoRepository.save(indicacao);
 
         entrevista = entrevistaRepository.save(entrevista);
 
@@ -140,18 +156,24 @@ public class EntrevistaService {
     }
 
     /**
-     * Registra o resultado da entrevista, preenchendo a data de registro e mudando o
-     * status da entrevista para {@code CONCLUIDA}.
+     * Registra o resultado da entrevista, preenchendo a data de registro, mudando o status
+     * da entrevista para {@code CONCLUIDA} e atualizando a indicação conforme RF16-A3:
+     * {@code APROVADO} → {@code APROVADA}, {@code REPROVADO} → {@code REPROVADA} e
+     * {@code PENDENTE} mantém a indicação como está.
      *
      * @param entrevistaId identificador da entrevista
      * @param request      resultado e observação
      * @return entrevista atualizada convertida em DTO
      * @throws RecursoNaoEncontradoException se a entrevista ou o usuário registrador não existir
+     * @throws RegraDeNegocioException se o resultado não for {@code APROVADO}, {@code REPROVADO}
+     *                                 ou {@code PENDENTE} (RF16-A3)
      */
     @Transactional
     public EntrevistaResponseDTO registrarResultado(Long entrevistaId, ResultadoEntrevistaRequestDTO request) {
         Entrevista entrevista = entrevistaRepository.findById(entrevistaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrevista não encontrada com id: " + entrevistaId));
+
+        String resultadoNormalizado = normalizarResultado(request.resultado());
 
         Usuario registradoPor = null;
         if (request.registradoPorId() != null) {
@@ -166,7 +188,7 @@ public class EntrevistaService {
                     .build();
         }
 
-        resultado.setResultado(request.resultado());
+        resultado.setResultado(resultadoNormalizado);
         resultado.setObservacao(request.observacao());
         resultado.setRegistradoPor(registradoPor);
         resultado.setRegistradoEm(OffsetDateTime.now());
@@ -174,7 +196,35 @@ public class EntrevistaService {
         entrevista.setResultado(resultado);
         entrevista.setStatus("CONCLUIDA");
 
+        atualizarStatusIndicacao(entrevista.getIndicacao(), resultadoNormalizado);
+
         entrevista = entrevistaRepository.save(entrevista);
         return entrevistaMapper.toResponse(entrevista);
+    }
+
+    private String normalizarResultado(String resultado) {
+        String normalizado = resultado == null ? "" : resultado.trim().toUpperCase();
+        if (!normalizado.equals("APROVADO")
+                && !normalizado.equals("REPROVADO")
+                && !normalizado.equals("PENDENTE")) {
+            throw new RegraDeNegocioException(
+                    "Resultado inválido: use APROVADO, REPROVADO ou PENDENTE.");
+        }
+        return normalizado;
+    }
+
+    private void atualizarStatusIndicacao(Indicacao indicacao, String resultado) {
+        if (indicacao == null) {
+            return;
+        }
+
+        switch (resultado) {
+            case "APROVADO" -> indicacao.setStatus(StatusIndicacao.APROVADA);
+            case "REPROVADO" -> indicacao.setStatus(StatusIndicacao.REPROVADA);
+            default -> {
+            }
+        }
+
+        indicacaoRepository.save(indicacao);
     }
 }

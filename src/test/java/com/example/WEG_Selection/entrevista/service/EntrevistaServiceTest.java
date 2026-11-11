@@ -1,0 +1,162 @@
+package com.example.WEG_Selection.entrevista.service;
+
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
+import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
+import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
+import com.example.WEG_Selection.entrevista.mapper.EntrevistaMapper;
+import com.example.WEG_Selection.entrevista.model.Entrevista;
+import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
+import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
+import com.example.WEG_Selection.indicacao.model.Indicacao;
+import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
+import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/**
+ * Testa as regras de entrevista da spec 005: o agendamento move a indicação de
+ * {@code INDICADA} para {@code EM_ENTREVISTA} (RF16-A1) e o resultado atualiza a
+ * indicação (RF16-A3), tornando a alocação alcançável.
+ *
+ * <p>Teste de regra puro, sem Spring nem banco: usa dublês para os repositórios e o
+ * mapper (constituição, regra 5).</p>
+ */
+class EntrevistaServiceTest {
+
+    private static final Long INDICACAO_ID = 15L;
+    private static final Long ENTREVISTA_ID = 7L;
+
+    private EntrevistaRepository entrevistaRepository;
+    private ResultadoEntrevistaRepository resultadoEntrevistaRepository;
+    private IndicacaoRepository indicacaoRepository;
+    private EntrevistaService entrevistaService;
+
+    @BeforeEach
+    void setUp() {
+        entrevistaRepository = mock(EntrevistaRepository.class);
+        resultadoEntrevistaRepository = mock(ResultadoEntrevistaRepository.class);
+        indicacaoRepository = mock(IndicacaoRepository.class);
+        UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
+        EntrevistaMapper entrevistaMapper = mock(EntrevistaMapper.class);
+        NotificacaoService notificacaoService = mock(NotificacaoService.class);
+
+        entrevistaService = new EntrevistaService(
+                entrevistaRepository,
+                resultadoEntrevistaRepository,
+                indicacaoRepository,
+                usuarioRepository,
+                entrevistaMapper,
+                notificacaoService
+        );
+    }
+
+    private Indicacao indicacao(StatusIndicacao status) {
+        return Indicacao.builder()
+                .id(INDICACAO_ID)
+                .status(status)
+                .build();
+    }
+
+    private Entrevista entrevista(Indicacao indicacao) {
+        return Entrevista.builder()
+                .id(ENTREVISTA_ID)
+                .indicacao(indicacao)
+                .status("AGENDADA")
+                .build();
+    }
+
+    private void prepararRegistroDeResultado(Indicacao indicacao) {
+        when(entrevistaRepository.findById(ENTREVISTA_ID)).thenReturn(Optional.of(entrevista(indicacao)));
+        when(entrevistaRepository.save(any(Entrevista.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+        when(indicacaoRepository.save(any(Indicacao.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+    }
+
+    @Test
+    void rf16_a3_aprovado_atualiza_indicacao_para_aprovada() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
+
+        assertEquals(StatusIndicacao.APROVADA, indicacao.getStatus());
+    }
+
+    @Test
+    void rf16_a3_reprovado_atualiza_indicacao_para_reprovada() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("REPROVADO", "Perfil incompatível.", null));
+
+        assertEquals(StatusIndicacao.REPROVADA, indicacao.getStatus());
+    }
+
+    @Test
+    void rf16_a3_pendente_mantem_indicacao_em_entrevista() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("PENDENTE", "Aguardando retorno.", null));
+
+        assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+    }
+
+    @Test
+    void rf16_a3_resultado_invalido_retorna_422() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.registrarResultado(
+                ENTREVISTA_ID, new ResultadoEntrevistaRequestDTO("TALVEZ", null, null)));
+    }
+
+    @Test
+    void rf16_a1_agendar_move_indicacao_para_em_entrevista() {
+        Indicacao indicacao = indicacao(StatusIndicacao.INDICADA);
+        when(indicacaoRepository.findById(INDICACAO_ID)).thenReturn(Optional.of(indicacao));
+        when(indicacaoRepository.save(any(Indicacao.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+        when(entrevistaRepository.findByIndicacaoId(INDICACAO_ID)).thenReturn(List.of());
+        when(entrevistaRepository.save(any(Entrevista.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+
+        entrevistaService.create(new EntrevistaRequestDTO(
+                INDICACAO_ID, null, OffsetDateTime.parse("2026-03-10T14:00:00-03:00"),
+                "Sala 2", null, null, null));
+
+        assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+    }
+
+    @Test
+    void rf16_a1_agendar_sem_indicada_retorna_422() {
+        Indicacao indicacao = indicacao(StatusIndicacao.APROVADA);
+        when(indicacaoRepository.findById(INDICACAO_ID)).thenReturn(Optional.of(indicacao));
+
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.create(
+                new EntrevistaRequestDTO(INDICACAO_ID, null, null, null, null, null, null)));
+    }
+
+    @Test
+    void rf16_a1_agendar_indicacao_ja_com_entrevista_retorna_422() {
+        Indicacao indicacao = indicacao(StatusIndicacao.INDICADA);
+        when(indicacaoRepository.findById(INDICACAO_ID)).thenReturn(Optional.of(indicacao));
+        when(entrevistaRepository.findByIndicacaoId(INDICACAO_ID))
+                .thenReturn(List.of(entrevista(indicacao)));
+
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.create(
+                new EntrevistaRequestDTO(INDICACAO_ID, null, null, null, null, null, null)));
+    }
+}

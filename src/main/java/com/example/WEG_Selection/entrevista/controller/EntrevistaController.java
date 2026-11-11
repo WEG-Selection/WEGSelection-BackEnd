@@ -142,7 +142,8 @@ public class EntrevistaController {
             operationId = "post_entrevistas",
             description = "Permissão exigida: ENTREVISTA_CRIAR. O contrato usa "
                     + "POST /indicacoes/{id}/entrevista; o código usa POST /entrevistas com "
-                    + "indicacaoId no corpo. A indicação deve existir (RF16-A1)."
+                    + "indicacaoId no corpo. A indicação deve estar INDICADA, ter no máximo uma "
+                    + "entrevista e passa a EM_ENTREVISTA (RF16-A1)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -172,6 +173,12 @@ public class EntrevistaController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Indicação ou usuário não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Indicação fora de INDICADA ou já possui entrevista",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
@@ -256,8 +263,9 @@ public class EntrevistaController {
             operationId = "post_entrevistas_id_resultado",
             description = "Permissão exigida: RESULTADO_REGISTRAR. O contrato usa "
                     + "PUT /entrevistas/{id}/resultado (operationId put_entrevistas_id_resultado); "
-                    + "o código implementa POST. O resultado é gravado e a entrevista passa a "
-                    + "CONCLUIDA; a indicação não é atualizada pelo código atual (RF16-A3)."
+                    + "o código implementa POST. O resultado é gravado, a entrevista passa a "
+                    + "CONCLUIDA e a indicação vira APROVADA (APROVADO), REPROVADA (REPROVADO) "
+                    + "ou permanece inalterada (PENDENTE) (RF16-A3)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -287,6 +295,12 @@ public class EntrevistaController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Entrevista ou usuário não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Resultado diferente de APROVADO, REPROVADO ou PENDENTE",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
