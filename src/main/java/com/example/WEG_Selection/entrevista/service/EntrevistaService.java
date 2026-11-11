@@ -4,17 +4,19 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
+import com.example.WEG_Selection.entrevista.event.EntrevistaAgendadaEvent;
 import com.example.WEG_Selection.entrevista.mapper.EntrevistaMapper;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
 import com.example.WEG_Selection.entrevista.model.ResultadoEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
+import com.example.WEG_Selection.indicacao.event.AprendizAprovadoEvent;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
-import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -33,12 +35,14 @@ import java.time.OffsetDateTime;
 @RequiredArgsConstructor
 public class EntrevistaService {
 
+    private static final String RESULTADO_APROVADO = "APROVADO";
+
     private final EntrevistaRepository entrevistaRepository;
     private final ResultadoEntrevistaRepository resultadoEntrevistaRepository;
     private final IndicacaoRepository indicacaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final EntrevistaMapper entrevistaMapper;
-    private final NotificacaoService notificacaoService;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Lista entrevistas de forma paginada, convertendo cada entidade no DTO de saída.
@@ -68,7 +72,9 @@ public class EntrevistaService {
 
     /**
      * Agenda uma entrevista para a indicação informada e, quando o status é
-     * {@code AGENDADA}, dispara a notificação de entrevista agendada.
+     * {@code AGENDADA}, publica um {@link EntrevistaAgendadaEvent}; o e-mail ao aprendiz é
+     * enviado depois do commit, fora desta transação, e uma falha no envio não desfaz o
+     * agendamento.
      *
      * @param request dados da entrevista, incluindo o id da indicação
      * @return entrevista criada convertida em DTO
@@ -91,13 +97,14 @@ public class EntrevistaService {
                 .dataHora(request.dataHora())
                 .localEntrevista(request.localEntrevista())
                 .observacao(request.observacao())
+                .gestor(request.gestor())
                 .status(request.status() != null ? request.status() : "AGENDADA")
                 .build();
 
         entrevista = entrevistaRepository.save(entrevista);
 
         if ("AGENDADA".equalsIgnoreCase(entrevista.getStatus())) {
-            notificacaoService.notificarEntrevistaAgendada(entrevista.getId());
+            eventPublisher.publishEvent(new EntrevistaAgendadaEvent(entrevista.getId()));
         }
 
         return entrevistaMapper.toResponse(entrevista);
@@ -131,6 +138,9 @@ public class EntrevistaService {
         entrevista.setDataHora(request.dataHora());
         entrevista.setLocalEntrevista(request.localEntrevista());
         entrevista.setObservacao(request.observacao());
+        if (request.gestor() != null) {
+            entrevista.setGestor(request.gestor());
+        }
         if (request.status() != null) {
             entrevista.setStatus(request.status());
         }
@@ -142,6 +152,10 @@ public class EntrevistaService {
     /**
      * Registra o resultado da entrevista, preenchendo a data de registro e mudando o
      * status da entrevista para {@code CONCLUIDA}.
+     *
+     * <p>Quando o resultado passa a {@code APROVADO}, publica um {@link AprendizAprovadoEvent};
+     * o e-mail de aprovação ao aprendiz sai depois do commit. Registrar {@code APROVADO}
+     * de novo numa entrevista já aprovada não dispara um segundo e-mail.</p>
      *
      * @param entrevistaId identificador da entrevista
      * @param request      resultado e observação
@@ -160,6 +174,8 @@ public class EntrevistaService {
         }
 
         ResultadoEntrevista resultado = entrevista.getResultado();
+        boolean jaAprovada = resultado != null
+                && RESULTADO_APROVADO.equalsIgnoreCase(resultado.getResultado());
         if (resultado == null) {
             resultado = ResultadoEntrevista.builder()
                     .entrevista(entrevista)
@@ -175,6 +191,11 @@ public class EntrevistaService {
         entrevista.setStatus("CONCLUIDA");
 
         entrevista = entrevistaRepository.save(entrevista);
+
+        if (RESULTADO_APROVADO.equalsIgnoreCase(request.resultado()) && !jaAprovada) {
+            eventPublisher.publishEvent(new AprendizAprovadoEvent(entrevista.getIndicacao().getId()));
+        }
+
         return entrevistaMapper.toResponse(entrevista);
     }
 }

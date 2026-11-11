@@ -7,6 +7,7 @@ import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
+import com.example.WEG_Selection.oportunidade.event.OportunidadeCadastradaEvent;
 import com.example.WEG_Selection.oportunidade.mapper.OportunidadeMapper;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
 import com.example.WEG_Selection.oportunidade.model.OportunidadeRequisito;
@@ -15,6 +16,7 @@ import com.example.WEG_Selection.oportunidade.repository.OportunidadeSpecificati
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,7 @@ public class OportunidadeService {
     private final AprendizRepository aprendizRepository;
     private final OportunidadeMapper oportunidadeMapper;
     private final AprendizMapper aprendizMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Lista oportunidades de forma paginada, aplicando os filtros informados.
@@ -90,6 +93,10 @@ public class OportunidadeService {
      * Cadastra uma oportunidade com os dados, requisitos, criador e coordenadores
      * informados.
      *
+     * <p>Após salvar, publica um {@link OportunidadeCadastradaEvent}; o e-mail aos coordenadores
+     * atribuídos é enviado depois do commit, fora desta transação, e uma falha no envio não
+     * desfaz o cadastro.</p>
+     *
      * @param request dados da oportunidade
      * @return oportunidade criada convertida em DTO
      */
@@ -99,6 +106,13 @@ public class OportunidadeService {
         preencherDados(oportunidade, request);
 
         oportunidade = oportunidadeRepository.save(oportunidade);
+        eventPublisher.publishEvent(new OportunidadeCadastradaEvent(
+                oportunidade.getId(),
+                oportunidade.getTitulo(),
+                oportunidade.getTurno(),
+                oportunidade.getLocalTrabalho(),
+                destinatariosDosCoordenadores(oportunidade)
+        ));
         return oportunidadeMapper.toResponse(oportunidade);
     }
 
@@ -121,6 +135,21 @@ public class OportunidadeService {
 
         oportunidade = oportunidadeRepository.save(oportunidade);
         return oportunidadeMapper.toResponse(oportunidade);
+    }
+
+    /**
+     * Extrai nome e e-mail dos coordenadores ativos atribuídos à oportunidade, ainda dentro
+     * da transação, para que o envio do e-mail não dependa de carregamento lazy.
+     *
+     * @param oportunidade oportunidade já com os coordenadores resolvidos
+     * @return destinatários do e-mail de nova oportunidade
+     */
+    private List<OportunidadeCadastradaEvent.Destinatario> destinatariosDosCoordenadores(Oportunidade oportunidade) {
+        return oportunidade.getCoordenadores().stream()
+                .filter(coordenador -> coordenador.getAtivo() == null || coordenador.getAtivo())
+                .map(coordenador -> new OportunidadeCadastradaEvent.Destinatario(
+                        coordenador.getNome(), coordenador.getEmail()))
+                .toList();
     }
 
     /**

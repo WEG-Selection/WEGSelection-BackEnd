@@ -2,15 +2,19 @@ package com.example.WEG_Selection.notificacao.service;
 
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.indicacao.event.AprendizAprovadoEvent;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -28,9 +32,6 @@ public class NotificacaoAprovacaoService {
     @Value("${weg-selection.notificacoes.email-contato:centroweg@weg.net}")
     private String emailContato;
 
-
-    private static final DateTimeFormatter FORMATO_DATA =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
     @Transactional(readOnly = true)
@@ -68,11 +69,9 @@ public class NotificacaoAprovacaoService {
         String gestorArea = gestor == null
                 ? "A confirmar"
                 : valorOuPadrao(gestor.getNome(), "A confirmar");
-        String dataInicio = aprendiz.getDataInicioCurso() != null
-                ? aprendiz.getDataInicioCurso().format(FORMATO_DATA)
-                : turma != null && turma.getDataInicio() != null
-                ? turma.getDataInicio().format(FORMATO_DATA)
-                : "A confirmar";
+        // A data do primeiro dia na vaga ainda não existe neste ponto (a alocação vem depois); a data
+        // de início do curso do aprendiz seria uma data passada e enganosa, então fica a confirmar.
+        String dataInicio = "A confirmar pela coordenação";
         String fabrica = unidade == null
                 ? "A confirmar"
                 : valorOuPadrao(unidade.getNome(), "A confirmar");
@@ -118,6 +117,24 @@ public class NotificacaoAprovacaoService {
                     indicacaoId,
                     exception
             );
+        }
+    }
+
+
+    /**
+     * Reage à aprovação de um aprendiz: depois do commit, e em outra thread, recarrega a
+     * indicação numa transação própria de leitura e envia o e-mail de aprovação.
+     *
+     * @param evento indicação recém-aprovada
+     */
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)
+    public void aoAprovarAprendiz(AprendizAprovadoEvent evento) {
+        try {
+            notificarAprendizAprovado(evento.indicacaoId());
+        } catch (Exception exception) {
+            log.error("Falha ao notificar a aprovação da indicação {}.", evento.indicacaoId(), exception);
         }
     }
 

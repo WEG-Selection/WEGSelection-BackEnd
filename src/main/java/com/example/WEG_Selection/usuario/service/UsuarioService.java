@@ -7,10 +7,12 @@ import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioUpdateRequestDTO;
+import com.example.WEG_Selection.usuario.event.UsuarioCadastradoEvent;
 import com.example.WEG_Selection.usuario.mapper.UsuarioMapper;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,6 +34,7 @@ public class UsuarioService {
     private final UnidadeRepository unidadeRepository;
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventPublisher;
 
     /**
      * Lista colaboradores de forma paginada.
@@ -65,6 +68,9 @@ public class UsuarioService {
      * <p>Cria o vínculo com a unidade quando informada. Cada perfil passa a poder fazer login
      * com as credenciais cadastradas, pois a senha é persistida de forma verificável.</p>
      *
+     * <p>Após salvar, publica um {@link UsuarioCadastradoEvent}; o e-mail de apresentação é
+     * enviado depois do commit, fora desta transação, e uma falha no envio não desfaz o cadastro.</p>
+     *
      * @param request dados do cadastro (nome, e-mail, senha, matrícula, perfil e unidade)
      * @return o colaborador criado
      * @throws RecursoNaoEncontradoException se a unidade informada não existir
@@ -81,6 +87,8 @@ public class UsuarioService {
         }
 
         usuario = usuarioRepository.save(usuario);
+        eventPublisher.publishEvent(
+                new UsuarioCadastradoEvent(usuario.getId(), usuario.getNome(), usuario.getEmail()));
         return usuarioMapper.toResponse(usuario);
     }
 
