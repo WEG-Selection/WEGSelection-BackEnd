@@ -67,8 +67,6 @@ public class OportunidadeMapper {
                 .status(entity.getStatus())
                 .criadoEm(entity.getCriadoEm())
                 .atualizadoEm(entity.getAtualizadoEm())
-                .coordenadores(coordenadoresDTO)
-                .requisitos(requisitosDTO)
                 .build();
     }
 
