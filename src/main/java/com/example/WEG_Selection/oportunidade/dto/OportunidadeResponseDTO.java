@@ -45,9 +45,6 @@ public record OportunidadeResponseDTO(
         @Schema(description = "Prazo para indicação (ISO-8601).", example = "2026-03-01")
         LocalDate prazoIndicacao,
 
-        @Schema(description = "Perfil de pesos aplicado ao matching.", example = "EQUILIBRADO")
-        String perfilPesos,
-
         @Schema(description = "Usuário criador da oportunidade.")
         UsuarioResponseDTO criadoPor,
 
@@ -58,11 +55,5 @@ public record OportunidadeResponseDTO(
         OffsetDateTime criadoEm,
 
         @Schema(description = "Data/hora da última atualização (ISO-8601 com offset).", example = "2026-02-02T09:00:00-03:00")
-        OffsetDateTime atualizadoEm,
-
-        @Schema(description = "Coordenadores autorizados a indicar.")
-        Set<UsuarioResponseDTO> coordenadores,
-
-        @Schema(description = "Requisitos estruturados da oportunidade.")
-        List<OportunidadeRequisitoDTO> requisitos
+        OffsetDateTime atualizadoEm
 ) {}
