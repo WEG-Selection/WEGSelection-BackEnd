@@ -140,37 +140,6 @@ public class OportunidadeService {
         oportunidade.setTurno(request.turno());
         oportunidade.setDataRecebimento(request.dataRecebimento());
         oportunidade.setPrazoIndicacao(request.prazoIndicacao());
-        oportunidade.setPerfilPesos(request.perfilPesos());
         oportunidade.setStatus(request.status());
-
-        if (request.criadoPorId() != null) {
-            Usuario criadoPor = usuarioRepository.findById(request.criadoPorId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + request.criadoPorId()));
-            oportunidade.setCriadoPor(criadoPor);
-        }
-
-        if (request.coordenadoresIds() != null && !request.coordenadoresIds().isEmpty()) {
-            List<Usuario> coordenadores = usuarioRepository.findAllById(request.coordenadoresIds());
-            oportunidade.setCoordenadores(new HashSet<>(coordenadores));
-        }
-
-        if (request.requisitos() != null) {
-            for (var reqDTO : request.requisitos()) {
-                OportunidadeRequisito req = OportunidadeRequisito.builder()
-                        .oportunidade(oportunidade)
-                        .descricao(reqDTO.descricao())
-                        .tipo(reqDTO.tipo())
-                        .obrigatorio(reqDTO.obrigatorio())
-                        .notaMinima(reqDTO.notaMinima())
-                        .build();
-
-                if (reqDTO.disciplinasIds() != null && !reqDTO.disciplinasIds().isEmpty()) {
-                    List<Disciplina> disciplinas = disciplinaRepository.findAllById(reqDTO.disciplinasIds());
-                    req.setDisciplinas(new HashSet<>(disciplinas));
-                }
-
-                oportunidade.getRequisitos().add(req);
-            }
-        }
     }
 }
