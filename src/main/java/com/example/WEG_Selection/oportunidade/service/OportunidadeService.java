@@ -146,7 +146,7 @@ public class OportunidadeService {
         oportunidade.setTurno(request.turno());
         oportunidade.setDataRecebimento(request.dataRecebimento());
         oportunidade.setPrazoIndicacao(request.prazoIndicacao());
-        oportunidade.setStatus(request.status());
+        oportunidade.setStatus("ABERTA");
     }
 
     private Usuario obterUsuarioAutenticado() {
