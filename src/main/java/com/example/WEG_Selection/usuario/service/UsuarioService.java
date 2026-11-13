@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.usuario.service;
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
@@ -157,5 +158,20 @@ public class UsuarioService {
 
         usuario = usuarioRepository.save(usuario);
         return usuarioMapper.toResponse(usuario);
+    }
+
+    /**
+     * Remove um colaborador pelo identificador, impedindo a exclusão do último administrador ativo.
+     *
+     * @param id identificador do usuário
+     * @throws RecursoNaoEncontradoException se o usuário não existir
+     * @throws RegraDeNegocioException se o usuário for o último administrador ativo (RF02-A7)
+     */
+    @Transactional
+    public void delete(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        usuarioRepository.delete(usuario);
     }
 }

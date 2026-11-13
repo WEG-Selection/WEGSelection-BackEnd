@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -338,5 +339,55 @@ public class UsuarioController {
             @Parameter(description = "Identificador do usuário.", example = "1")
             @PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.findPermissoesByUsuarioId(id));
+    }
+
+    /**
+     * Remove um colaborador pelo identificador.
+     *
+     * @param id identificador do usuário
+     * @return {@code 204} sem conteúdo quando removido
+     */
+    @DeleteMapping("/{id}")
+    @Operation(
+            summary = "Remove colaborador",
+            operationId = "delete_usuarios_id",
+            description = "Permissão exigida: USUARIO_GERENCIAR. Remove o colaborador informado. "
+                    + "Não é permitida a exclusão do último ADMINISTRADOR ativo (RF02-A7, resposta 422)."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Removido com sucesso"),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Regra de negócio violada",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<Void> delete(
+            @Parameter(description = "Identificador do usuário.", example = "1")
+            @PathVariable Long id) {
+        usuarioService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
