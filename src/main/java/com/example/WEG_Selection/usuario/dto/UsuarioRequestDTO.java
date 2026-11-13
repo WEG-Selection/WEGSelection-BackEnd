@@ -36,6 +36,9 @@ public record UsuarioRequestDTO(
 
         @Schema(description = "Matrícula única do usuário.", example = "W123456", requiredMode = Schema.RequiredMode.REQUIRED)
         @NotBlank String matricula,
+        
+        @Schema(description = "Telefone do usuário", example = "47 903902332", requiredMode = Schema.RequiredMode.REQUIRED)
+        @NotBlank String telefone,
 
         @Schema(description = "Indica se o usuário está ativo.", example = "true")
         Boolean ativo,

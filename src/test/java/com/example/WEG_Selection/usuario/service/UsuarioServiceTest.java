@@ -50,7 +50,7 @@ class UsuarioServiceTest {
     }
 
     private UsuarioRequestDTO request(Role role) {
-        return new UsuarioRequestDTO("Maria Souza", "maria.souza@weg.net", SENHA, "12345", true, role, null);
+        return new UsuarioRequestDTO("Maria Souza", "maria.souza@weg.net", SENHA, "12345","31231231212", true, role, null);
     }
 
     @Test

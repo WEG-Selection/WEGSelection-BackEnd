@@ -72,4 +72,7 @@ public class Usuario {
     @UpdateTimestamp
     @Column(name = "atualizado_em")
     private OffsetDateTime atualizadoEm;
+
+    @Column(name = "telefone", length = 20)
+    private String telefone;
 }
