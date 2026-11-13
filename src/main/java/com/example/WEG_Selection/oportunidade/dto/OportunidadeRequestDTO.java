@@ -44,18 +44,9 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Prazo para indicação (ISO-8601).", example = "2026-03-01")
         LocalDate prazoIndicacao,
 
-        @Schema(description = "Perfil de pesos: EQUILIBRADO (padrão) ou FOCO_DESEMPENHO.", example = "EQUILIBRADO")
-        String perfilPesos,
-
         @Schema(description = "Id do usuário criador da oportunidade.", example = "10")
         Long criadoPorId,
 
         @Schema(description = "Status inicial da oportunidade.", example = "PENDENTE_COMPLEMENTO")
-        String status,
-
-        @Schema(description = "Ids dos coordenadores autorizados a indicar.")
-        Set<Long> coordenadoresIds,
-
-        @Schema(description = "Requisitos estruturados da oportunidade.")
-        List<OportunidadeRequisitoDTO> requisitos
+        String status
 ) {}
