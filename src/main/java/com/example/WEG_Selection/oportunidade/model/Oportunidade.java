@@ -55,9 +55,6 @@ public class Oportunidade {
     @Column(name = "prazo_indicacao")
     private LocalDate prazoIndicacao;
 
-    @Column(name = "perfil_pesos", length = 30)
-    private String perfilPesos;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "criado_por")
     private Usuario criadoPor;

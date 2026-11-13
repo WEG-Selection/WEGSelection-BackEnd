@@ -17,6 +17,8 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,9 +98,13 @@ public class OportunidadeService {
     @Transactional
     public OportunidadeResponseDTO create(OportunidadeRequestDTO request) {
         Oportunidade oportunidade = new Oportunidade();
+
         preencherDados(oportunidade, request);
 
+        oportunidade.setCriadoPor(obterUsuarioAutenticado());
+
         oportunidade = oportunidadeRepository.save(oportunidade);
+
         return oportunidadeMapper.toResponse(oportunidade);
     }
 
@@ -141,5 +147,20 @@ public class OportunidadeService {
         oportunidade.setDataRecebimento(request.dataRecebimento());
         oportunidade.setPrazoIndicacao(request.prazoIndicacao());
         oportunidade.setStatus(request.status());
+    }
+
+    private Usuario obterUsuarioAutenticado() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof Usuario usuario)) {
+
+            throw new IllegalStateException(
+                    "Não foi possível identificar o usuário autenticado."
+            );
+        }
+        return usuario;
     }
 }

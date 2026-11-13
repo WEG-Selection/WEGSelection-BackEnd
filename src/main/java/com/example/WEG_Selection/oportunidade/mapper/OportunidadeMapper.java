@@ -63,7 +63,6 @@ public class OportunidadeMapper {
                 .turno(entity.getTurno())
                 .dataRecebimento(entity.getDataRecebimento())
                 .prazoIndicacao(entity.getPrazoIndicacao())
-                .perfilPesos(entity.getPerfilPesos())
                 .criadoPor(criadoPorDTO)
                 .status(entity.getStatus())
                 .criadoEm(entity.getCriadoEm())
