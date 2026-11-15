@@ -40,6 +40,8 @@ public record UsuarioResponseDTO(
         @Schema(description = "Matrícula do usuário.", example = "W123456")
         String matricula,
 
+        @Schema(description = "Caminho da foto de perfil, ou nulo se não houver.", example = "/uploads/usuarios/usuario-1-3f2a.png")
+        String fotoUrl,
         @Schema(description = "Indica se o usuário está ativo.", example = "true")
         Boolean ativo,
 

@@ -46,6 +46,11 @@ spring:
           starttls:
             enable: true
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 # Segredos de aplicacao vem de variavel de ambiente (JWT_SECRET,
 # DEV_ADMIN_PASSWORD), conforme specs/constitution.md (regra 4).
 app:

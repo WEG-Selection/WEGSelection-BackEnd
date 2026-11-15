@@ -44,6 +44,10 @@ public class Usuario {
     @Column(unique = true, length = 50)
     private String matricula;
 
+    /** Caminho da foto de perfil servida pelo back (ex.: /uploads/usuarios/usuario-1-abc.png). */
+    @Column(name = "foto_url", length = 255)
+    private String fotoUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private Role role;
