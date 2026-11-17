@@ -405,11 +405,10 @@ Cada critério de aceite das specs vira pelo menos um teste (JUnit 5).
 
 | Integrante | Responsabilidade | GitHub |
 |---|---|---|
-| _Matheus Felipe Alves Ribeiro_ | _Código em geral e banco de dados_ | [@matheus](https://github.com/matheus-ribeiro08) |
-| _Miguel Ricardo Sebastiana_ | _Código em geral e techlead_ | [@miguel](https://github.com/MiguelSebastiana) |
-| _Adriel Cavalheiro_ | _Focar no front-end e ajudar no back-end e fazer a parte de integração de testes_ | [@adriel](https://github.com/adriel0610) |
-| _Daniel Erthal Dapper_ | _Focar no front-end e ajudar no back-end_ | [@daniel](https://github.com/DanielEDapper) |
-| _Mariana Costa da Silva_ | _Focar no front-end e ajudar no back-end_ | [@marina](https://github.com/Mariana-Costa80) |
+| _Matheus Felipe Alves Ribeiro_ | _(A atualizar)_ | [@matheus](https://github.com/matheus-ribeiro08) |
+| _Miguel Ricardo Sebastiana_ | _(A atualizar)_ | [@miguel](https://github.com/MiguelSebastiana) |
+| _Adriel Cavalheiro_ | _(A atualizar)_ | [@adriel](https://github.com/adriel0610) |
+| _Daniel Erthal Dapper_ | _(A atualizar)_ | [@daniel](https://github.com/DanielEDapper) |
 
 ---
 
