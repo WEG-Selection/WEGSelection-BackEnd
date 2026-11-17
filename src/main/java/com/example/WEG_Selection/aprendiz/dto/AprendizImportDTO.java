@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.aprendiz.dto;
 
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -63,7 +64,7 @@ public record AprendizImportDTO(
         BigDecimal frequencia,
 
         @Schema(description = "Status do aprendiz.", example = "ATIVO")
-        String status,
+        StatusAprendiz status,
 
         @Schema(description = "Data de início do curso (ISO-8601).", example = "2025-02-01")
         LocalDate dataInicioCurso,
