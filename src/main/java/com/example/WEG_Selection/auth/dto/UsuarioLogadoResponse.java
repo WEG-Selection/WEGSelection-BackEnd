@@ -38,7 +38,10 @@ public record UsuarioLogadoResponse(
         List<String> permissoes,
 
         @Schema(description = "Escopo do usuário: unidade principal e turmas vinculadas")
-        Escopo escopo
+        Escopo escopo,
+
+        @Schema(description = "Caminho da foto de perfil, ou nulo se não houver", example = "/uploads/usuarios/usuario-1-3f2a.jpg", nullable = true)
+        String fotoUrl
 ) {
 
     /**
