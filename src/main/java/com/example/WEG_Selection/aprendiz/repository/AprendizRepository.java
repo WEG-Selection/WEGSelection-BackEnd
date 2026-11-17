@@ -92,7 +92,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     SELECT a FROM Aprendiz a
     JOIN a.turma t
     WHERE t.coordenador.id = :coordenadorId
-      AND a.status = com.example.WEG_Selection.aprendiz.model.StatusAprendiz.ATIVO
+      AND a.status = StatusAprendiz.ATIVO
       AND a.dataFimCurso IS NOT NULL
       AND a.dataFimCurso >= :dataInicial
       AND a.dataFimCurso <= :dataLimite
