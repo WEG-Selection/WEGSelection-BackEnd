@@ -41,6 +41,11 @@ spring:
       hibernate:
         default_schema: weg_selection
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   mail:
     host: smtp.gmail.com
     port: 587
