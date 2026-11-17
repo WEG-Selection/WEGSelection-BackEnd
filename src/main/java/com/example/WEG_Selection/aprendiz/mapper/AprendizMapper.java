@@ -109,7 +109,8 @@ public class AprendizMapper {
                 aprendiz.getMatricula(),
                 aprendiz.getTurma() != null ? aprendiz.getTurma().getId() : null,
                 aprendiz.getDataFimCurso(),
-                aprendiz.getStatus() != null ? aprendiz.getStatus() : null
+                aprendiz.getStatus(),
+                Boolean.TRUE.equals(aprendiz.getIndicado())
         );
     }
 }

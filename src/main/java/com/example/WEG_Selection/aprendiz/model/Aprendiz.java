@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.aprendiz.model;
 
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.turma.model.Turma;
 import jakarta.persistence.*;
 import lombok.*;
@@ -65,8 +66,10 @@ public class Aprendiz {
     @Column(name = "frequencia_percentual", precision = 5, scale = 2)
     private BigDecimal frequenciaPercentual;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 30)
-    private String status;
+    @Builder.Default
+    private StatusAprendiz status = StatusAprendiz.ATIVO;
 
     @Column(name = "data_inicio_curso")
     private LocalDate dataInicioCurso;
@@ -82,6 +85,10 @@ public class Aprendiz {
     )
     @Builder.Default
     private Set<AreaInteresse> areasInteresse = new HashSet<>();
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean indicado = false;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
@@ -104,6 +111,12 @@ public class Aprendiz {
     protected void onCreate() {
         this.criadoEm = OffsetDateTime.now();
         this.atualizadoEm = OffsetDateTime.now();
+        if (this.status == null) {
+            this.status = StatusAprendiz.ATIVO;
+        }
+        if (this.indicado == null) {
+            this.indicado = false;
+        }
     }
 
     /**

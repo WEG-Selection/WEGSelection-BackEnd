@@ -6,6 +6,7 @@ import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
 import com.example.WEG_Selection.aprendiz.model.NotaMateria;
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.aprendiz.repository.AreaInteresseRepository;
@@ -23,7 +24,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URI;
 import java.net.URL;
-import java.time.LocalDate;
 import java.util.*;
 
 /**
@@ -100,7 +100,8 @@ public class AprendizService {
                 .moduloAtual(request.moduloAtual())
                 .mediaGlobal(request.mediaGlobal())
                 .frequenciaPercentual(request.frequenciaPercentual())
-                .status(request.status() != null ? request.status() : "ATIVO")
+                .status(request.status() != null ? request.status() : StatusAprendiz.ATIVO)
+                .indicado(false)
                 .dataInicioCurso(request.dataInicioCurso())
                 .dataFimCurso(request.dataFimCurso())
                 .areasInteresse(areasInteresse)
@@ -193,6 +194,12 @@ public class AprendizService {
             } else {
                 aprendizParaSalvar = lido;
                 aprendizParaSalvar.setTurma(turma);
+                if (aprendizParaSalvar.getStatus() == null) {
+                    aprendizParaSalvar.setStatus(StatusAprendiz.ATIVO);
+                }
+                if (aprendizParaSalvar.getIndicado() == null) {
+                    aprendizParaSalvar.setIndicado(false);
+                }
             }
 
             // Calcula a Média Global automaticamente com base nas notas importadas da planilha
@@ -218,7 +225,6 @@ public class AprendizService {
                 .map(aprendiz -> aprendizMapper.toResponseComScore(aprendiz, aprendiz.getMediaGlobal()))
                 .toList();
     }
-
 
     /**
      * Calcula o ranking de aprendizes por pesos de matérias. O score é a média
