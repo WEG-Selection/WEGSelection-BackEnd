@@ -132,7 +132,7 @@ class TurmaEscopoIntegrationTest {
                 .dataInicio(java.time.LocalDate.parse("2026-02-01"))
                 .dataFim(java.time.LocalDate.parse("2026-12-15"))
                 .status(Status.ATIVA)
-                .turno(Turno.MANHA_TARDE)
+                .turno(Turno.PRIMEIRO_TURNO)
                 .aprendizes(new HashSet<>())
                 .build();
     }

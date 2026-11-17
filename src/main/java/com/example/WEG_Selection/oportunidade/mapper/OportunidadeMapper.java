@@ -64,7 +64,7 @@ public class OportunidadeMapper {
                 .dataRecebimento(entity.getDataRecebimento())
                 .prazoIndicacao(entity.getPrazoIndicacao())
                 .criadoPor(criadoPorDTO)
-                .status(entity.getStatus())
+                .statusOportunidade(entity.getStatusOportunidade())
                 .criadoEm(entity.getCriadoEm())
                 .atualizadoEm(entity.getAtualizadoEm())
                 .build();

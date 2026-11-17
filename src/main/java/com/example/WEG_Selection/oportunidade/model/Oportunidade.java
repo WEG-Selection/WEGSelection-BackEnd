@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.oportunidade.model;
 
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
@@ -46,8 +48,9 @@ public class Oportunidade {
     @Column(name = "local_trabalho", length = 200)
     private String localTrabalho;
 
-    @Column(length = 100)
-    private String turno;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TurnoOportunidade turno;
 
     @Column(name = "data_recebimento")
     private LocalDate dataRecebimento;
@@ -59,8 +62,9 @@ public class Oportunidade {
     @JoinColumn(name = "criado_por")
     private Usuario criadoPor;
 
-    @Column(length = 30)
-    private String status;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private StatusOportunidade statusOportunidade;
 
     @Column(name = "criado_em", updatable = false)
     private OffsetDateTime criadoEm;

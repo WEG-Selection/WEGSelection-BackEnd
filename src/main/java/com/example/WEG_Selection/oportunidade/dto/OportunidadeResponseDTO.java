@@ -1,13 +1,13 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Representação de saída de uma oportunidade, com o criador e os coordenadores já
@@ -36,8 +36,8 @@ public record OportunidadeResponseDTO(
         @Schema(description = "Local de trabalho.", example = "Jaraguá do Sul - SC")
         String localTrabalho,
 
-        @Schema(description = "Turno de trabalho.", example = "MANHA_TARDE")
-        String turno,
+        @Schema(description = "Turno de trabalho.", example = "PRIMEIROTURNO")
+        TurnoOportunidade turno,
 
         @Schema(description = "Data de recebimento da oportunidade (ISO-8601).", example = "2026-02-01")
         LocalDate dataRecebimento,
@@ -49,7 +49,7 @@ public record OportunidadeResponseDTO(
         UsuarioResponseDTO criadoPor,
 
         @Schema(description = "Status atual da oportunidade.", example = "ABERTA")
-        String status,
+        StatusOportunidade statusOportunidade,
 
         @Schema(description = "Data/hora de criação (ISO-8601 com offset).", example = "2026-02-01T10:15:30-03:00")
         OffsetDateTime criadoEm,

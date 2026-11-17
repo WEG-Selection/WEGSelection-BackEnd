@@ -15,6 +15,7 @@ import com.example.WEG_Selection.indicacao.dto.*;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -151,7 +152,7 @@ public class IndicacaoService {
 
         List<ComparativoTurmaDTO> comparativoTurmas = aprendizRepository.findComparativoPorTurma(unidade);
 
-        long vagasAbertas = oportunidadeRepository.countVagasAbertas();
+        long vagasAbertas = oportunidadeRepository.countVagasAbertas(StatusOportunidade.ABERTA);
         long vagasTotais = oportunidadeRepository.countVagasTotais();
         double pctPreenchido = vagasTotais > 0 ? ((double) vagasAbertas / vagasTotais) * 100.0 : 0.0;
 

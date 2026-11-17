@@ -3,13 +3,12 @@ package com.example.WEG_Selection.oportunidade.service;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
-import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
 import com.example.WEG_Selection.oportunidade.mapper.OportunidadeMapper;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
-import com.example.WEG_Selection.oportunidade.model.OportunidadeRequisito;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeSpecification;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -21,9 +20,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.HashSet;
-import java.util.List;
 
 /**
  * Serviço de cadastro, consulta e edição de oportunidades. A listagem é somente leitura e
@@ -102,7 +98,7 @@ public class OportunidadeService {
         preencherDados(oportunidade, request);
 
         oportunidade.setCriadoPor(obterUsuarioAutenticado());
-
+        oportunidade.setStatusOportunidade(StatusOportunidade.ABERTA);
         oportunidade = oportunidadeRepository.save(oportunidade);
 
         return oportunidadeMapper.toResponse(oportunidade);
@@ -146,7 +142,6 @@ public class OportunidadeService {
         oportunidade.setTurno(request.turno());
         oportunidade.setDataRecebimento(request.dataRecebimento());
         oportunidade.setPrazoIndicacao(request.prazoIndicacao());
-        oportunidade.setStatus("ABERTA");
     }
 
     private Usuario obterUsuarioAutenticado() {

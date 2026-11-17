@@ -73,7 +73,7 @@ class TurmaServiceTest {
 
     @Test
     void rf04_a10_filtros_de_turno_e_periodo_sao_encaminhados_ao_repositorio() {
-        Turno turno = Turno.MANHA_TARDE;
+        Turno turno = Turno.PRIMEIRO_TURNO;
         LocalDate dataDe = LocalDate.parse("2026-02-01");
         LocalDate dataAte = LocalDate.parse("2026-12-15");
         when(turmaRepository.buscarNoEscopo(isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class)))
@@ -113,7 +113,7 @@ class TurmaServiceTest {
                 .id(1L)
                 .codigo("T-2026-01")
                 .ano(2026)
-                .turno(Turno.TARDE_NOITE)
+                .turno(Turno.SEGUNDO_TURNO)
                 .build();
         when(turmaRepository.buscarNoEscopo(isNull(), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(turma)));
@@ -121,6 +121,6 @@ class TurmaServiceTest {
         var pagina = turmaService.findAll(null, null, null, null, Pageable.unpaged());
 
         assertEquals(1, pagina.getTotalElements());
-        assertEquals(Turno.TARDE_NOITE, pagina.getContent().get(0).turno());
+        assertEquals(Turno.SEGUNDO_TURNO, pagina.getContent().get(0).turno());
     }
 }
