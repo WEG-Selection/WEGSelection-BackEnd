@@ -1,12 +1,13 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
+import com.example.WEG_Selection.turma.model.enums.Turno;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Dados de entrada para cadastro e edição de uma oportunidade. Os requisitos são
@@ -35,8 +36,8 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Local de trabalho.", example = "Jaraguá do Sul - SC")
         String localTrabalho,
 
-        @Schema(description = "Turno de trabalho.", example = "MANHA_TARDE")
-        String turno,
+        @Schema(description = "Turno de trabalho.", example = "PRIMEIRO_TURNO")
+        TurnoOportunidade turno,
 
         @Schema(description = "Data de recebimento da oportunidade (ISO-8601).", example = "2026-02-01")
         LocalDate dataRecebimento,
@@ -47,6 +48,6 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Id do usuário criador da oportunidade.", example = "10")
         Long criadoPorId,
 
-        @Schema(description = "Status inicial da oportunidade.", example = "PENDENTE_COMPLEMENTO")
-        String status
+        @Schema(description = "Status inicial da oportunidade.", example = "ABERTA")
+        StatusOportunidade statusOportunidade
 ) {}
