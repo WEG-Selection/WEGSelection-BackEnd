@@ -71,6 +71,7 @@ public class UsuarioMapper {
                 .nome(entity.getNome())
                 .email(entity.getEmail())
                 .matricula(entity.getMatricula())
+                .fotoUrl(entity.getFotoUrl())
                 .ativo(entity.getAtivo())
                 .role(entity.getRole())
                 .unidade(unidadeDTO)

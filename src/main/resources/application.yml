@@ -18,7 +18,14 @@ spring:
     password: npg_Sr5uCFwWf6zA
     driver-class-name: org.postgresql.Driver
     hikari:
-      max-lifetime: 600000
+
+
+
+
+
+
+
+        
       idle-timeout: 300000
       keepalive-time: 30000
 
@@ -33,6 +40,11 @@ spring:
     properties:
       hibernate:
         default_schema: weg_selection
+
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
   mail:
     host: smtp.gmail.com

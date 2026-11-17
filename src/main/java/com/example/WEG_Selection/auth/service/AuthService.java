@@ -111,6 +111,7 @@ public class AuthService {
                 .perfil(usuario.getRole())
                 .permissoes(permissoes)
                 .escopo(new UsuarioLogadoResponse.Escopo(unidadeId, turmaIds))
+                .fotoUrl(usuario.getFotoUrl())
                 .build();
     }
 
