@@ -146,10 +146,10 @@ public class GlobalHandlerException {
     @ExceptionHandler(RegraDeNegocioException.class)
     public ResponseEntity<ProblemDetail> tratarRegraDeNegocio(RegraDeNegocioException excecao) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_ENTITY, excecao.getMessage());
+                HttpStatus.UNPROCESSABLE_CONTENT, excecao.getMessage());
         problema.setTitle(TITULO_REGRA_DE_NEGOCIO);
 
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problema);
     }

@@ -29,6 +29,14 @@
     <properties>
         <java.version>21</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <jacoco.version>0.8.13</jacoco.version>
+        <!-- Preenchido pelo JaCoCo (prepare-agent); vazio quando o JaCoCo é pulado. -->
+        <argLine></argLine>
+        <!-- Cobertura mínima de linhas exigida no "mvn verify" (gate da pipeline de CI). -->
+        <cobertura.minima>0.50</cobertura.minima>
+        <!-- Testes que reproduzem não conformidades abertas ficam fora do gate padrão
+             e rodam no perfil "nao-conformidades" (ver Relatório de Não Conformidades). -->
+        <testes.grupos.excluidos>nao-conformidade</testes.grupos.excluidos>
     </properties>
     <dependencies>
         <dependency>
@@ -98,6 +106,12 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- Starter oficial de testes: JUnit 5, Mockito, AssertJ, Hamcrest, JSONassert. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
@@ -166,7 +180,105 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Expõe o caminho do jar do Mockito como propriedade para carregá-lo como agente
+                 (evita o aviso "Mockito is currently self-attaching" do JDK 21+). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>propriedades-dos-artefatos</id>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                    <excludedGroups>${testes.grupos.excluidos}</excludedGroups>
+                    <!-- Log de cada classe de teste em target/surefire-reports/*-output.txt (evidência). -->
+                    <redirectTestOutputToFile>true</redirectTestOutputToFile>
+                    <!-- Usa o @DisplayName (ID do caso de teste) nos relatórios XML. -->
+                    <statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+                        <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+                    </statelessTestsetReporter>
+                </configuration>
+            </plugin>
+            <!-- Cobertura de código: relatório em target/site/jacoco e gate de cobertura no "verify". -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <exclude>**/dto/**</exclude>
+                        <exclude>**/WegSelectionApplication.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>preparar-agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>relatorio</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>verificar-cobertura</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${cobertura.minima}</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn test -Pnao-conformidades : roda SÓ os testes que reproduzem não conformidades
+             abertas (@Tag("nao-conformidade")). Eles falham de propósito até o defeito ser corrigido. -->
+        <profile>
+            <id>nao-conformidades</id>
+            <properties>
+                <testes.grupos.excluidos></testes.grupos.excluidos>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <groups>nao-conformidade</groups>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
 </project>

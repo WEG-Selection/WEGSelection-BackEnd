@@ -1,0 +1,17 @@
+Ordem,Módulo,Casos (IDs),Execuções,Aprovado,Reprovado
+1,Infraestrutura,1,1,1,0
+2,Autenticação e autorização,11,72,59,13
+3,Usuários,16,21,15,6
+4,Oportunidades,15,18,15,3
+5,Indicações e dashboard,18,22,22,0
+6,Entrevistas,15,15,13,2
+7,Alocações,6,6,6,0
+8,Conversas,1,1,0,1
+9,Cursos,13,15,13,2
+10,Disciplinas,10,12,12,0
+11,Áreas de interesse,9,9,7,2
+12,Tratamento global de erros,12,12,9,3
+13,Configuração e segredos,3,5,2,3
+14,Persistência (@DataJpaTest),9,9,7,2
+15,Transações e concorrência,8,8,4,4
+16,Contrato OpenAPI (/api/v1),2,11,1,10

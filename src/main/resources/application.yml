@@ -36,7 +36,6 @@ spring:
     # validate: o schema e responsabilidade do Flyway; o Hibernate so confere.
     hibernate:
       ddl-auto: validate
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
         default_schema: weg_selection

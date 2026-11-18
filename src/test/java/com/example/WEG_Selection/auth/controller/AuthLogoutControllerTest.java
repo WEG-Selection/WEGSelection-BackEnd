@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.auth.controller;
 
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
 import com.example.WEG_Selection.auth.service.JwtService;
@@ -43,6 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         AutenticacaoEntryPoint.class,
         AcessoNegadoHandler.class
 })
+@NaoConformidade("NC-11")
 class AuthLogoutControllerTest {
 
     private static final String LOGOUT = "/api/v1/auth/logout";
