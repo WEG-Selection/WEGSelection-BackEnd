@@ -1,0 +1,1063 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24540 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< com.example:WEG-Selection >----------------------
+[INFO] Building WEG-Selection 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- dependency:3.10.0:properties (propriedades-dos-artefatos) @ WEG-Selection ---
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (preparar-agente) @ WEG-Selection ---
+[INFO] argLine set to -javaagent:C:\\Users\\daniel_e_dapper\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=C:\\Users\\daniel_e_dapper\\IdeaProjects\\WEGSelection-BackEnd\\target\\jacoco.exec,excludes=**/dto/**:**/WegSelectionApplication.class
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ WEG-Selection ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 22 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ WEG-Selection ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ WEG-Selection ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ WEG-Selection ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ WEG-Selection ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running AlocacaoRepository · @DataJpaTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 7.836 s <<< FAILURE! -- in AlocacaoRepository · @DataJpaTest
+[ERROR] com.example.WEG_Selection.alocacao.repository.AlocacaoRepositoryTest.deveRejeitarSegundaAlocacaoDaMesmaIndicacao -- Time elapsed: 0.416 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.example.WEG_Selection.alocacao.repository.AlocacaoRepositoryTest.deveRejeitarSegundaAlocacaoDaMesmaIndicacao(AlocacaoRepositoryTest.java:95)
+
+[INFO] Running com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest
+[ERROR] Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 2.442 s <<< FAILURE! -- in com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest
+[ERROR] com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest.rf01_a4_logout_nao_altera_o_usuario_no_banco -- Time elapsed: 0.077 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<204> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest.rf01_a4_logout_nao_altera_o_usuario_no_banco(AuthLogoutControllerTest.java:93)
+
+[ERROR] com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest.rf01_a4_logout_autenticado_retorna_204_sem_corpo -- Time elapsed: 0.013 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<204> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.auth.controller.AuthLogoutControllerTest.rf01_a4_logout_autenticado_retorna_204_sem_corpo(AuthLogoutControllerTest.java:83)
+
+[INFO] Running Contrato HTTP · cabeçalho Location em 201
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.992 s <<< FAILURE! -- in Contrato HTTP · cabeçalho Location em 201
+[ERROR] com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarOportunidade -- Time elapsed: 0.237 s <<< FAILURE!
+java.lang.AssertionError: Response should contain header 'Location'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+	at org.springframework.test.web.servlet.result.HeaderResultMatchers.lambda$exists$0(HeaderResultMatchers.java:98)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarOportunidade(CabecalhoLocationContratoTest.java:66)
+
+[ERROR] com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarUsuario -- Time elapsed: 0.039 s <<< FAILURE!
+java.lang.AssertionError: Response should contain header 'Location'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+	at org.springframework.test.web.servlet.result.HeaderResultMatchers.lambda$exists$0(HeaderResultMatchers.java:98)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarUsuario(CabecalhoLocationContratoTest.java:84)
+
+[ERROR] com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarEntrevista -- Time elapsed: 0.022 s <<< FAILURE!
+java.lang.AssertionError: Response should contain header 'Location'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+	at org.springframework.test.web.servlet.result.HeaderResultMatchers.lambda$exists$0(HeaderResultMatchers.java:98)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarEntrevista(CabecalhoLocationContratoTest.java:100)
+
+[INFO] Running Configuração · segredos e dados pessoais fora do Git
+[ERROR] Tests run: 4, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.111 s <<< FAILURE! -- in Configuração · segredos e dados pessoais fora do Git
+[ERROR] com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente(String)[1] -- Time elapsed: 0.035 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+['spring.datasource.username' deve ser ${VARIAVEL}; valor omitido do log por segurança] 
+Expecting value to be true but was false
+	at com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente(ConfiguracaoSemSegredosTest.java:43)
+
+[ERROR] com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente(String)[2] -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+['spring.datasource.password' deve ser ${VARIAVEL}; valor omitido do log por segurança] 
+Expecting value to be true but was false
+	at com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente(ConfiguracaoSemSegredosTest.java:43)
+
+[ERROR] com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.naoDeveVersionarEmailsPessoais -- Time elapsed: 0.012 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+[e-mails pessoais fixos no application.yml (valores omitidos do log)] 
+expected: 0L
+ but was: 2L
+	at com.example.WEG_Selection.compartilhado.config.ConfiguracaoSemSegredosTest.naoDeveVersionarEmailsPessoais(ConfiguracaoSemSegredosTest.java:59)
+
+[INFO] Running Tratamento global de exceções · @RestControllerAdvice
+[ERROR] Tests run: 3, Failures: 1, Errors: 2, Skipped: 0, Time elapsed: 0.501 s <<< FAILURE! -- in Tratamento global de exceções · @RestControllerAdvice
+[ERROR] com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponder409QuandoHouverConflitoDeConcorrencia -- Time elapsed: 0.011 s <<< ERROR!
+jakarta.servlet.ServletException: Request processing failed: org.springframework.orm.ObjectOptimisticLockingFailureException: Object of class [Indicacao] with identifier [1]: optimistic locking failed
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1008)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)
+	at org.springframework.test.web.servlet.TestDispatcherServlet.service(TestDispatcherServlet.java:72)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.springframework.mock.web.MockFilterChain$ServletFilterProxy.doFilter(MockFilterChain.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:376)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:156)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.test.web.servlet.MockMvc.perform(MockMvc.java:199)
+	at com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponder409QuandoHouverConflitoDeConcorrencia(GlobalHandlerExceptionTest.java:216)
+Caused by: org.springframework.orm.ObjectOptimisticLockingFailureException: Object of class [Indicacao] with identifier [1]: optimistic locking failed
+	at com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest$ControladorDeErros.concorrencia(GlobalHandlerExceptionTest.java:110)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)
+	... 71 more
+
+[ERROR] com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponder500GenericoQuandoOcorrerExcecaoInesperada -- Time elapsed: 0.009 s <<< ERROR!
+jakarta.servlet.ServletException: Request processing failed: java.lang.IllegalStateException: Falha interna: conexão jdbc:postgresql://host-interno:5432 recusada
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1008)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)
+	at org.springframework.test.web.servlet.TestDispatcherServlet.service(TestDispatcherServlet.java:72)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.springframework.mock.web.MockFilterChain$ServletFilterProxy.doFilter(MockFilterChain.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:376)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:156)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:385)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.test.web.servlet.MockMvc.perform(MockMvc.java:199)
+	at com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponder500GenericoQuandoOcorrerExcecaoInesperada(GlobalHandlerExceptionTest.java:207)
+Caused by: java.lang.IllegalStateException: Falha interna: conexão jdbc:postgresql://host-interno:5432 recusada
+	at com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest$ControladorDeErros.inesperado(GlobalHandlerExceptionTest.java:105)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)
+	... 71 more
+
+[ERROR] com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponderProblemJsonQuandoJsonForMalformado -- Time elapsed: 0.073 s <<< FAILURE!
+java.lang.AssertionError: Content type not set
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+	at org.springframework.test.util.AssertionErrors.assertNotNull(AssertionErrors.java:113)
+	at org.springframework.test.web.servlet.result.ContentResultMatchers.lambda$contentTypeCompatibleWith$0(ContentResultMatchers.java:105)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.exception.GlobalHandlerExceptionTest.deveResponderProblemJsonQuandoJsonForMalformado(GlobalHandlerExceptionTest.java:200)
+
+[INFO] Running Controle de acesso · autenticação, autorização e CORS
+[ERROR] Tests run: 13, Failures: 12, Errors: 1, Skipped: 0, Time elapsed: 4.230 s <<< FAILURE! -- in Controle de acesso · autenticação, autorização e CORS
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.naoDeveLiberarCorsParaOrigemDesconhecida -- Time elapsed: 0.166 s <<< FAILURE!
+java.lang.AssertionError: Response should not contain header 'Access-Control-Allow-Origin'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertFalse(AssertionErrors.java:88)
+	at org.springframework.test.web.servlet.result.HeaderResultMatchers.lambda$doesNotExist$0(HeaderResultMatchers.java:107)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.naoDeveLiberarCorsParaOrigemDesconhecida(ControleDeAcessoIntegrationTest.java:293)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveLiberarPatchNoPreflightDoFrontEnd -- Time elapsed: 0.109 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<403>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveLiberarPatchNoPreflightDoFrontEnd(ControleDeAcessoIntegrationTest.java:303)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[1] -- Time elapsed: 0.246 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[2] -- Time elapsed: 0.173 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[3] -- Time elapsed: 0.130 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[4] -- Time elapsed: 0.119 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[5] -- Time elapsed: 0.120 s <<< ERROR!
+jakarta.servlet.ServletException: Request processing failed: java.lang.IllegalStateException: Não foi possível identificar o usuário autenticado.
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1008)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:903)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)
+	at org.springframework.test.web.servlet.TestDispatcherServlet.service(TestDispatcherServlet.java:72)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.springframework.mock.web.MockFilterChain$ServletFilterProxy.doFilter(MockFilterChain.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:491)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:353)
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:84)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:131)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:78)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:336)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.test.web.servlet.setup.MockMvcFilterDecorator.doFilter(MockMvcFilterDecorator.java:160)
+	at org.springframework.mock.web.MockFilterChain.doFilter(MockFilterChain.java:127)
+	at org.springframework.test.web.servlet.MockMvc.perform(MockMvc.java:199)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:188)
+Caused by: java.lang.IllegalStateException: Não foi possível identificar o usuário autenticado.
+	at com.example.WEG_Selection.oportunidade.service.OportunidadeService.obterUsuarioAutenticado(OportunidadeService.java:155)
+	at com.example.WEG_Selection.oportunidade.service.OportunidadeService.create(OportunidadeService.java:100)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:719)
+	at com.example.WEG_Selection.oportunidade.service.OportunidadeService$$SpringCGLIB$$0.create(<generated>)
+	at com.example.WEG_Selection.oportunidade.controller.OportunidadeController.create(OportunidadeController.java:190)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)
+	... 105 more
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[6] -- Time elapsed: 0.118 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[7] -- Time elapsed: 0.120 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[8] -- Time elapsed: 0.117 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[9] -- Time elapsed: 0.117 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[10] -- Time elapsed: 0.142 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[ERROR] com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod, String, String, String)[11] -- Time elapsed: 0.119 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<403> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.compartilhado.security.ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(ControleDeAcessoIntegrationTest.java:189)
+
+[INFO] Running Contrato OpenAPI · rotas em /api/v1
+[ERROR] Tests run: 10, Failures: 10, Errors: 0, Skipped: 0, Time elapsed: 0.093 s <<< FAILURE! -- in Contrato OpenAPI · rotas em /api/v1
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[1] -- Time elapsed: 0.009 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/usuarios] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[2] -- Time elapsed: 0.009 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/unidades] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[3] -- Time elapsed: 0.009 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/cursos] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[4] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/disciplinas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[5] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/turnos] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[6] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/turmas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[7] -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/oportunidades] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[8] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/entrevistas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[9] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: 
+[GET /api/v1/areas-interesse] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[ERROR] com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(HttpMethod, String)[10] -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: 
+[POST /api/v1/auth/logout] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+	at com.example.WEG_Selection.ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato(ContratoDeRotasIntegrationTest.java:70)
+
+[INFO] Running Conversas · detalhe /api/v1/aprendizes/{id}/conversas/{conversaId}
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.407 s <<< FAILURE! -- in Conversas · detalhe /api/v1/aprendizes/{id}/conversas/{conversaId}
+[ERROR] com.example.WEG_Selection.conversa.controller.ConversaDetalheControllerTest.deveRetornar200QuandoDetalharConversaNaRotaDoContrato -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.conversa.controller.ConversaDetalheControllerTest.deveRetornar200QuandoDetalharConversaNaRotaDoContrato(ConversaDetalheControllerTest.java:55)
+
+[INFO] Running com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest
+[ERROR] Tests run: 3, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 0.003 s <<< FAILURE! -- in com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest
+[ERROR] com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf05_a9_catalogo_de_competencias_e_carregado_por_migracao -- Time elapsed: 0.001 s <<< ERROR!
+java.io.FileNotFoundException: class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+	at org.springframework.core.io.ClassPathResource.getInputStream(ClassPathResource.java:212)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.migracao(MigracaoCatalogoCompetenciasTest.java:31)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf05_a9_catalogo_de_competencias_e_carregado_por_migracao(MigracaoCatalogoCompetenciasTest.java:38)
+
+[ERROR] com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf06_a1_indices_de_apoio_a_listagem_sao_criados -- Time elapsed: 0 s <<< ERROR!
+java.io.FileNotFoundException: class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+	at org.springframework.core.io.ClassPathResource.getInputStream(ClassPathResource.java:212)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.migracao(MigracaoCatalogoCompetenciasTest.java:31)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf06_a1_indices_de_apoio_a_listagem_sao_criados(MigracaoCatalogoCompetenciasTest.java:48)
+
+[ERROR] com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf05_a9_migracao_nao_recria_tabelas_da_v1 -- Time elapsed: 0 s <<< ERROR!
+java.io.FileNotFoundException: class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+	at org.springframework.core.io.ClassPathResource.getInputStream(ClassPathResource.java:212)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.migracao(MigracaoCatalogoCompetenciasTest.java:31)
+	at com.example.WEG_Selection.conversa.migration.MigracaoCatalogoCompetenciasTest.rf05_a9_migracao_nao_recria_tabelas_da_v1(MigracaoCatalogoCompetenciasTest.java:60)
+
+[INFO] Running Cursos · /cursos
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.413 s <<< FAILURE! -- in Cursos · /cursos
+[ERROR] com.example.WEG_Selection.curso.controller.CursoControllerTest.deveRetornar400QuandoCargaHorariaForNegativa -- Time elapsed: 0.019 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.curso.controller.CursoControllerTest.deveRetornar400QuandoCargaHorariaForNegativa(CursoControllerTest.java:196)
+
+[ERROR] com.example.WEG_Selection.curso.controller.CursoControllerTest.deveInformarLocationQuandoCriarCurso -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: Response should contain header 'Location'
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:40)
+	at org.springframework.test.util.AssertionErrors.assertTrue(AssertionErrors.java:74)
+	at org.springframework.test.web.servlet.result.HeaderResultMatchers.lambda$exists$0(HeaderResultMatchers.java:98)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.curso.controller.CursoControllerTest.deveInformarLocationQuandoCriarCurso(CursoControllerTest.java:207)
+
+[INFO] Running Entrevistas · /entrevistas
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.321 s <<< FAILURE! -- in Entrevistas · /entrevistas
+[ERROR] com.example.WEG_Selection.entrevista.controller.EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderAgendarEntrevista -- Time elapsed: 0.029 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.entrevista.controller.EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderAgendarEntrevista(EntrevistaControllerTest.java:210)
+
+[ERROR] com.example.WEG_Selection.entrevista.controller.EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderRegistrarResultado -- Time elapsed: 0.012 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.entrevista.controller.EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderRegistrarResultado(EntrevistaControllerTest.java:222)
+
+[INFO] Running IndicacaoRepository · @DataJpaTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.063 s <<< FAILURE! -- in IndicacaoRepository · @DataJpaTest
+[ERROR] com.example.WEG_Selection.indicacao.repository.IndicacaoRepositoryTest.deveRejeitarIndicacaoDuplicadaNoBanco -- Time elapsed: 0.016 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.example.WEG_Selection.indicacao.repository.IndicacaoRepositoryTest.deveRejeitarIndicacaoDuplicadaNoBanco(IndicacaoRepositoryTest.java:108)
+
+[INFO] Running IndicacaoService · integração, @Transactional e concorrência
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 1.170 s <<< FAILURE! -- in IndicacaoService · integração, @Transactional e concorrência
+[ERROR] com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveRejeitarIndicacaoParaOportunidadeInexistente -- Time elapsed: 0.110 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting code to raise a throwable.
+	at com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveRejeitarIndicacaoParaOportunidadeInexistente(IndicacaoServiceIntegrationTest.java:290)
+
+[ERROR] com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveGravarApenasUmaIndicacaoQuandoRequisicoesForemSimultaneas -- Time elapsed: 0.076 s <<< FAILURE!
+java.lang.AssertionError: 
+[indicações gravadas para o mesmo aprendiz na mesma oportunidade] 
+Expected size: 1 but was: 2 in:
+[2L, 3L]
+	at com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveGravarApenasUmaIndicacaoQuandoRequisicoesForemSimultaneas(IndicacaoServiceIntegrationTest.java:252)
+
+[ERROR] com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveGravarApenasUmaAlocacaoQuandoRequisicoesForemSimultaneas -- Time elapsed: 0.035 s <<< FAILURE!
+java.lang.AssertionError: 
+[alocações gravadas para a mesma indicação] 
+Expected size: 1 but was: 2 in:
+[com.example.WEG_Selection.alocacao.model.Alocacao@5799d19a,
+    com.example.WEG_Selection.alocacao.model.Alocacao@6856be10]
+	at com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveGravarApenasUmaAlocacaoQuandoRequisicoesForemSimultaneas(IndicacaoServiceIntegrationTest.java:269)
+
+[ERROR] com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveSinalizarConflitoQuandoIndicacaoForRepetida -- Time elapsed: 0.033 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  com.example.WEG_Selection.compartilhado.exception.ConflitoException
+but was:
+  com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException: O aprendiz Aprendiz Fictício FIC-TRX-01 já foi indicado para esta oportunidade.
+	at com.example.WEG_Selection.indicacao.service.IndicacaoService.criarIndicacao(IndicacaoService.java:54)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	...(96 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.example.WEG_Selection.indicacao.service.IndicacaoServiceIntegrationTest.deveSinalizarConflitoQuandoIndicacaoForRepetida(IndicacaoServiceIntegrationTest.java:281)
+
+[INFO] Running Áreas de interesse · /interesse
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.370 s <<< FAILURE! -- in Áreas de interesse · /interesse
+[ERROR] com.example.WEG_Selection.interesse.controller.InteresseControllerTest.deveRetornar400QuandoNomeForNulo -- Time elapsed: 0.012 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.interesse.controller.InteresseControllerTest.deveRetornar400QuandoNomeForNulo(InteresseControllerTest.java:121)
+
+[ERROR] com.example.WEG_Selection.interesse.controller.InteresseControllerTest.deveRetornar400QuandoNomeUltrapassar120Caracteres -- Time elapsed: 0.008 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.interesse.controller.InteresseControllerTest.deveRetornar400QuandoNomeUltrapassar120Caracteres(InteresseControllerTest.java:133)
+
+[INFO] Running Oportunidades · /oportunidades
+[ERROR] Tests run: 3, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.302 s <<< FAILURE! -- in Oportunidades · /oportunidades
+[ERROR] com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar403QuandoUsuarioNaoTiverPermissaoDeCriarOportunidade -- Time elapsed: 0.021 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar403QuandoUsuarioNaoTiverPermissaoDeCriarOportunidade(OportunidadeControllerTest.java:233)
+
+[ERROR] com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(String)[1] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(OportunidadeControllerTest.java:202)
+
+[ERROR] com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(String)[2] -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.oportunidade.controller.OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(OportunidadeControllerTest.java:202)
+
+[INFO] Running com.example.WEG_Selection.turma.controller.TurmaControllerTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.391 s <<< FAILURE! -- in com.example.WEG_Selection.turma.controller.TurmaControllerTest
+[ERROR] com.example.WEG_Selection.turma.controller.TurmaControllerTest.rf04_a10_filtros_validos_retornam_200 -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<400>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$0(StatusResultMatchers.java:600)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.turma.controller.TurmaControllerTest.rf04_a10_filtros_validos_retornam_200(TurmaControllerTest.java:93)
+
+[ERROR] com.example.WEG_Selection.turma.controller.TurmaControllerTest.rf04_a13_turno_invalido_retorna_400_problem_json -- Time elapsed: 0.011 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$.detail" expected:<Parâmetro inválido: turno. Valores aceitos: MANHA_TARDE, TARDE_NOITE> but was:<Parâmetro inválido: turno. Valores aceitos: PRIMEIRO_TURNO, SEGUNDO_TURNO>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:172)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.turma.controller.TurmaControllerTest.rf04_a13_turno_invalido_retorna_400_problem_json(TurmaControllerTest.java:61)
+
+[INFO] Running com.example.WEG_Selection.turma.controller.TurnoControllerTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.221 s <<< FAILURE! -- in com.example.WEG_Selection.turma.controller.TurnoControllerTest
+[ERROR] com.example.WEG_Selection.turma.controller.TurnoControllerTest.rf04_a13_get_turnos_retorna_200_com_valores_e_rotulos -- Time elapsed: 0.012 s <<< FAILURE!
+java.lang.AssertionError: JSON path "$[0].valor" expected:<MANHA_TARDE> but was:<PRIMEIRO_TURNO>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.util.JsonPathExpectationsHelper.assertValue(JsonPathExpectationsHelper.java:172)
+	at org.springframework.test.web.servlet.result.JsonPathResultMatchers.lambda$value$2(JsonPathResultMatchers.java:111)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.turma.controller.TurnoControllerTest.rf04_a13_get_turnos_retorna_200_com_valores_e_rotulos(TurnoControllerTest.java:54)
+
+[INFO] Running com.example.WEG_Selection.turma.service.TurmaServiceTest
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 0.006 s <<< FAILURE! -- in com.example.WEG_Selection.turma.service.TurmaServiceTest
+[ERROR] com.example.WEG_Selection.turma.service.TurmaServiceTest.rf04_a13_turnos_devolvidos_com_valor_e_rotulo -- Time elapsed: 0.005 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <TurnoResponseDTO[valor=MANHA_TARDE, rotulo=Manhã/Tarde]> but was: <TurnoResponseDTO[valor=PRIMEIRO_TURNO, rotulo=1° TURNO]>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:158)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:139)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:201)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:184)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:179)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1188)
+	at com.example.WEG_Selection.turma.service.TurmaServiceTest.rf04_a13_turnos_devolvidos_com_valor_e_rotulo(TurmaServiceTest.java:109)
+
+[INFO] Running Usuários · /usuarios
+[ERROR] Tests run: 4, Failures: 4, Errors: 0, Skipped: 0, Time elapsed: 0.298 s <<< FAILURE! -- in Usuários · /usuarios
+[ERROR] com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar400QuandoAtualizarComEmailInvalido -- Time elapsed: 0.015 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<400> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar400QuandoAtualizarComEmailInvalido(UsuarioControllerTest.java:248)
+
+[ERROR] com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoCriarAdministrador -- Time elapsed: 0.010 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<201>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoCriarAdministrador(UsuarioControllerTest.java:215)
+
+[ERROR] com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoExcluir -- Time elapsed: 0.006 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<204>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoExcluir(UsuarioControllerTest.java:236)
+
+[ERROR] com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoAlterarPerfil -- Time elapsed: 0.007 s <<< FAILURE!
+java.lang.AssertionError: Response status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:129)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase.lambda$problemaJson$0(ApiWebMvcTestBase.java:138)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:212)
+	at com.example.WEG_Selection.usuario.controller.UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoAlterarPerfil(UsuarioControllerTest.java:227)
+
+[INFO] Running com.example.WEG_Selection.usuario.service.UsuarioServiceTest
+[ERROR] Tests run: 2, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.076 s <<< FAILURE! -- in com.example.WEG_Selection.usuario.service.UsuarioServiceTest
+[ERROR] com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a3_exclusao_desativa_em_vez_de_apagar -- Time elapsed: 0.073 s <<< FAILURE!
+org.mockito.exceptions.verification.NeverWantedButInvoked: 
+
+usuarioRepository.delete(
+    <any com.example.WEG_Selection.usuario.model.Usuario>
+);
+Never wanted here:
+-> at com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a3_exclusao_desativa_em_vez_de_apagar(UsuarioServiceTest.java:133)
+But invoked here:
+-> at com.example.WEG_Selection.usuario.service.UsuarioService.delete(UsuarioService.java:175) with arguments: [com.example.WEG_Selection.usuario.model.Usuario@22bc5714]
+
+	at com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a3_exclusao_desativa_em_vez_de_apagar(UsuarioServiceTest.java:133)
+
+[ERROR] com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a7_nao_exclui_o_ultimo_administrador_ativo -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: Expected com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException to be thrown, but nothing was thrown.
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:159)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:74)
+	at org.junit.jupiter.api.AssertThrows.assertThrows(AssertThrows.java:35)
+	at org.junit.jupiter.api.Assertions.assertThrows(Assertions.java:3223)
+	at com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a7_nao_exclui_o_ultimo_administrador_ativo(UsuarioServiceTest.java:120)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarEntrevista:100 Response should contain header 'Location'
+[ERROR]   CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarOportunidade:66 Response should contain header 'Location'
+[ERROR]   CabecalhoLocationContratoTest.deveInformarLocationQuandoCriarUsuario:84 Response should contain header 'Location'
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [POST /api/v1/auth/logout] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/usuarios] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/unidades] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/cursos] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/disciplinas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/turnos] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/turmas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/oportunidades] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/entrevistas] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   ContratoDeRotasIntegrationTest.deveExporRotaNoCaminhoDoContrato:70 [GET /api/v1/areas-interesse] 
+Expecting actual:
+  404
+not to be equal to:
+  404
+
+[ERROR]   AlocacaoRepositoryTest.deveRejeitarSegundaAlocacaoDaMesmaIndicacao:95 
+Expecting code to raise a throwable.
+[ERROR]   AuthLogoutControllerTest.rf01_a4_logout_autenticado_retorna_204_sem_corpo:83 Status expected:<204> but was:<404>
+[ERROR]   AuthLogoutControllerTest.rf01_a4_logout_nao_altera_o_usuario_no_banco:93 Status expected:<204> but was:<404>
+[ERROR]   ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente:43 ['spring.datasource.username' deve ser ${VARIAVEL}; valor omitido do log por segurança] 
+Expecting value to be true but was false
+[ERROR]   ConfiguracaoSemSegredosTest.deveLerCredenciaisDeVariaveisDeAmbiente:43 ['spring.datasource.password' deve ser ${VARIAVEL}; valor omitido do log por segurança] 
+Expecting value to be true but was false
+[ERROR]   ConfiguracaoSemSegredosTest.naoDeveVersionarEmailsPessoais:59 [e-mails pessoais fixos no application.yml (valores omitidos do log)] 
+expected: 0L
+ but was: 2L
+[ERROR]   GlobalHandlerExceptionTest.deveResponderProblemJsonQuandoJsonForMalformado:200->ApiWebMvcTestBase.lambda$problemaJson$0:138 Content type not set
+[ERROR]   ControleDeAcessoIntegrationTest.deveLiberarPatchNoPreflightDoFrontEnd:303 Status expected:<200> but was:<403>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<200>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<201>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:189 Status expected:<403> but was:<404>
+[ERROR]   ControleDeAcessoIntegrationTest.naoDeveLiberarCorsParaOrigemDesconhecida:293 Response should not contain header 'Access-Control-Allow-Origin'
+[ERROR]   ConversaDetalheControllerTest.deveRetornar200QuandoDetalharConversaNaRotaDoContrato:55 Status expected:<200> but was:<404>
+[ERROR]   CursoControllerTest.deveInformarLocationQuandoCriarCurso:207 Response should contain header 'Location'
+[ERROR]   CursoControllerTest.deveRetornar400QuandoCargaHorariaForNegativa:196->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<201>
+[ERROR]   EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderAgendarEntrevista:210->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<201>
+[ERROR]   EntrevistaControllerTest.deveRetornar403QuandoUsuarioNaoPuderRegistrarResultado:222->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<200>
+[ERROR]   IndicacaoRepositoryTest.deveRejeitarIndicacaoDuplicadaNoBanco:108 
+Expecting code to raise a throwable.
+[ERROR]   IndicacaoServiceIntegrationTest.deveGravarApenasUmaAlocacaoQuandoRequisicoesForemSimultaneas:269 [alocações gravadas para a mesma indicação] 
+Expected size: 1 but was: 2 in:
+[com.example.WEG_Selection.alocacao.model.Alocacao@5799d19a,
+    com.example.WEG_Selection.alocacao.model.Alocacao@6856be10]
+[ERROR]   IndicacaoServiceIntegrationTest.deveGravarApenasUmaIndicacaoQuandoRequisicoesForemSimultaneas:252 [indicações gravadas para o mesmo aprendiz na mesma oportunidade] 
+Expected size: 1 but was: 2 in:
+[2L, 3L]
+[ERROR]   IndicacaoServiceIntegrationTest.deveRejeitarIndicacaoParaOportunidadeInexistente:290 
+Expecting code to raise a throwable.
+[ERROR]   IndicacaoServiceIntegrationTest.deveSinalizarConflitoQuandoIndicacaoForRepetida:281 
+Expecting actual throwable to be an instance of:
+  com.example.WEG_Selection.compartilhado.exception.ConflitoException
+but was:
+  com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException: O aprendiz Aprendiz Fictício FIC-TRX-01 já foi indicado para esta oportunidade.
+	at com.example.WEG_Selection.indicacao.service.IndicacaoService.criarIndicacao(IndicacaoService.java:54)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	...(96 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+[ERROR]   InteresseControllerTest.deveRetornar400QuandoNomeForNulo:121->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<201>
+[ERROR]   InteresseControllerTest.deveRetornar400QuandoNomeUltrapassar120Caracteres:133->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<200>
+[ERROR]   OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm:202->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<201>
+[ERROR]   OportunidadeControllerTest.deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm:202->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<201>
+[ERROR]   OportunidadeControllerTest.deveRetornar403QuandoUsuarioNaoTiverPermissaoDeCriarOportunidade:233->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<201>
+[ERROR]   TurmaControllerTest.rf04_a10_filtros_validos_retornam_200:93 Status expected:<200> but was:<400>
+[ERROR]   TurmaControllerTest.rf04_a13_turno_invalido_retorna_400_problem_json:61 JSON path "$.detail" expected:<Parâmetro inválido: turno. Valores aceitos: MANHA_TARDE, TARDE_NOITE> but was:<Parâmetro inválido: turno. Valores aceitos: PRIMEIRO_TURNO, SEGUNDO_TURNO>
+[ERROR]   TurnoControllerTest.rf04_a13_get_turnos_retorna_200_com_valores_e_rotulos:54 JSON path "$[0].valor" expected:<MANHA_TARDE> but was:<PRIMEIRO_TURNO>
+[ERROR]   TurmaServiceTest.rf04_a13_turnos_devolvidos_com_valor_e_rotulo:109 expected: <TurnoResponseDTO[valor=MANHA_TARDE, rotulo=Manhã/Tarde]> but was: <TurnoResponseDTO[valor=PRIMEIRO_TURNO, rotulo=1° TURNO]>
+[ERROR]   UsuarioControllerTest.deveRetornar400QuandoAtualizarComEmailInvalido:248->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<400> but was:<200>
+[ERROR]   UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoAlterarPerfil:227->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<200>
+[ERROR]   UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoCriarAdministrador:215->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<201>
+[ERROR]   UsuarioControllerTest.deveRetornar403QuandoUsuarioSemPermissaoExcluir:236->ApiWebMvcTestBase.lambda$problemaJson$0:138 Response status expected:<403> but was:<204>
+[ERROR]   UsuarioServiceTest.rf02_a3_exclusao_desativa_em_vez_de_apagar:133 
+usuarioRepository.delete(
+    <any com.example.WEG_Selection.usuario.model.Usuario>
+);
+Never wanted here:
+-> at com.example.WEG_Selection.usuario.service.UsuarioServiceTest.rf02_a3_exclusao_desativa_em_vez_de_apagar(UsuarioServiceTest.java:133)
+But invoked here:
+-> at com.example.WEG_Selection.usuario.service.UsuarioService.delete(UsuarioService.java:175) with arguments: [com.example.WEG_Selection.usuario.model.Usuario@22bc5714]
+
+[ERROR]   UsuarioServiceTest.rf02_a7_nao_exclui_o_ultimo_administrador_ativo:120 Expected com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException to be thrown, but nothing was thrown.
+[ERROR] Errors: 
+[ERROR]   GlobalHandlerExceptionTest.deveResponder409QuandoHouverConflitoDeConcorrencia:216 » Servlet Request processing failed: org.springframework.orm.ObjectOptimisticLockingFailureException: Object of class [Indicacao] with identifier [1]: optimistic locking failed
+[ERROR]   GlobalHandlerExceptionTest.deveResponder500GenericoQuandoOcorrerExcecaoInesperada:207 » Servlet Request processing failed: java.lang.IllegalStateException: Falha interna: conexão jdbc:postgresql://host-interno:5432 recusada
+[ERROR]   ControleDeAcessoIntegrationTest.deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao:188 » Servlet Request processing failed: java.lang.IllegalStateException: Não foi possível identificar o usuário autenticado.
+[ERROR]   MigracaoCatalogoCompetenciasTest.rf05_a9_catalogo_de_competencias_e_carregado_por_migracao:38->migracao:31 » FileNotFound class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+[ERROR]   MigracaoCatalogoCompetenciasTest.rf05_a9_migracao_nao_recria_tabelas_da_v1:60->migracao:31 » FileNotFound class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+[ERROR]   MigracaoCatalogoCompetenciasTest.rf06_a1_indices_de_apoio_a_listagem_sao_criados:48->migracao:31 » FileNotFound class path resource [db/migration/V3__competencias_catalogo_e_indices.sql] cannot be opened because it does not exist
+[INFO] 
+[ERROR] Tests run: 66, Failures: 57, Errors: 6, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.676 s
+[INFO] Finished at: 2026-11-18T17:12:53-03:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project WEG-Selection: There are test failures.
+[ERROR] 
+[ERROR] See C:\Users\daniel_e_dapper\IdeaProjects\WEGSelection-BackEnd\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
