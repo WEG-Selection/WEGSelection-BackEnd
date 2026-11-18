@@ -31,6 +31,13 @@ MODULOS = OrderedDict([
     ("REP", (14, "Persistência (@DataJpaTest)", "H2 com unidade, curso, coordenador, turma e aprendizes fictícios", "—")),
     ("TRX", (15, "Transações e concorrência", "H2 com massa fictícia + oportunidade ABERTA; barreira de concorrência em TRX-05/06", "SecurityContext com o Coordenador fictício")),
     ("API", (16, "Contrato OpenAPI (/api/v1)", "Usuário simulado com permissões de leitura", "@WithMockUser(authorities=...)")),
+    ("HDR", (17, "Contrato HTTP: cabeçalho Location", "Usuário simulado com a permissão de criação; serviço dublê", "@WithMockUser(authorities=...); Content-Type: application/json")),
+    ("TUR", (18, "Turmas", "Usuário simulado com TURMA_VISUALIZAR / TURMA_EDITAR; serviço dublê", "@WithMockUser(authorities=...)")),
+    ("UNI", (19, "Unidades", "Usuário autenticado; serviço dublê", "@WithMockUser")),
+    ("FOT", (20, "Foto do usuário (upload)", "Usuário fictício existente; armazenamento em diretório temporário", "@WithMockUser(USUARIO_GERENCIAR); Content-Type: multipart/form-data")),
+    ("SVC", (21, "Regras de negócio dos services", "Repositórios dublês (Mockito); mapper real", "—")),
+    ("CNC", (22, "Concorrência JPA (entrevista e usuário)", "H2 com massa fictícia; duas threads liberadas juntas", "—")),
+    ("EML", (23, "Notificações por e-mail", "JavaMailSender dublê (SMTP simulado)", "—")),
 ])
 
 # ---------------------------------------------------------------- RF e payload por caso
@@ -69,6 +76,15 @@ RF = {
     "SEG-05": "RF01-A2", "SEG-06": "RF01-A2 / RF02-A3", "SEG-07": "RF01-A1", "SEG-08": "RF01-A3", "SEG-09": "RF01-A6",
     "SEG-10": "OWASP API8 (CORS)", "SEG-11": "OWASP API8 (CORS)",
     "API-01": "openapi servers: /api/v1", "API-02": "openapi servers: /api/v1",
+    "HDR-01": "RFC 9110 §10.2.2 / RF08-A1", "HDR-02": "RFC 9110 §10.2.2 / RF02-A1", "HDR-03": "RFC 9110 §10.2.2 / RF16-A1",
+    "TUR-01": "RF04 / openapi /turmas/{id}", "TUR-02": "RF04 / openapi /turmas/{id}", "TUR-03": "RF04 / openapi /turmas/{id}/aprendizes",
+    "UNI-01": "openapi /unidades",
+    "FOT-01": "RF02 (foto de perfil)", "FOT-02": "RF02 (foto até 5 MB, valor-limite)", "FOT-03": "RF02 (JPG, PNG ou WEBP)",
+    "FOT-04": "RF02-A8", "FOT-05": "RFC 9110 §15.5.5",
+    "SVC-01": "openapi /cursos (regras do service)", "SVC-02": "RF07-A7", "SVC-03": "RF08-A1", "SVC-04": "RF02-A1 / RF02-A3",
+    "SVC-05": "RF05-A7",
+    "CNC-01": "RF16-A3 (concorrência)", "CNC-02": "RF02-A2 (e-mail único, concorrência)",
+    "EML-01": "Notificações (SMTP simulado)",
 }
 
 PAYLOAD = {
@@ -142,7 +158,48 @@ for k in [f"USU-{i:02d}" for i in range(1, 14)]:
     CABECALHO.setdefault(k, "@WithMockUser(USUARIO_GERENCIAR)" if k not in ("USU-10", "USU-11", "USU-12") else "@WithMockUser(APRENDIZ_VISUALIZAR)")
 
 # Verbo/endpoint para casos fora da camada HTTP
-SEM_HTTP = {"REP": "Repositório JPA (H2)", "TRX": "IndicacaoService (H2)", "SEC": "Arquivos de configuração", "INF": "Contexto Spring"}
+SEM_HTTP = {"REP": "Repositório JPA (H2)", "TRX": "IndicacaoService (H2)", "SEC": "Arquivos de configuração", "INF": "Contexto Spring",
+            "SVC": "Service (Mockito, sem HTTP)", "CNC": "Service + H2 (2 threads)", "EML": "EmailService (SMTP simulado)",
+            "FOT": "FotoUsuarioService (Mockito)"}
+
+# Corpo enviado em cada rota dos testes de autorização (CT-SEG-02/03), igual ao ControleDeAcessoIntegrationTest
+_APR = '{"nomeCompleto":"Aprendiz Fictício","matricula":"FIC-SEG-1","turmaId":1}'
+_USU = '{"nome":"Invasor Fictício","email":"invasor@ficticio.test","senha":"<fictícia>","matricula":"FIC-INV","telefone":"47 90000-0000","role":"ADMINISTRADOR"}'
+_OPO = '{"titulo":"Vaga Fictícia","quantidadeVagas":1,"turno":"PRIMEIRO_TURNO","statusOportunidade":"ABERTA"}'
+_ENT = '{"indicacaoId":1,"localEntrevista":"Sala Fictícia"}'
+CORPO_ROTA = {
+    ("POST", "/api/v1/aprendizes"): _APR, ("PUT", "/api/v1/aprendizes/1"): _APR,
+    ("POST", "/api/v1/aprendizes/1/conversas"): '{"conteudo":"Conversa fictícia"}',
+    ("POST", "/api/v1/indicacoes"): '{"oportunidadeId":1,"aprendizId":1}',
+    ("POST", "/api/v1/indicacoes/lote"): '{"oportunidadeId":1,"aprendizesIds":[1]}',
+    ("POST", "/api/v1/indicacoes/1/alocacao"): '{"areaDestino":"Manutenção","dataAlocacao":"2027-01-10"}',
+    ("PATCH", "/api/v1/alocacoes/1"): '{"status":"ENCERRADA"}',
+    ("POST", "/usuarios"): _USU, ("PATCH", "/usuarios/1"): '{"role":"ADMINISTRADOR"}',
+    ("POST", "/oportunidades"): _OPO, ("PUT", "/oportunidades/1"): _OPO,
+    ("POST", "/entrevistas"): _ENT, ("PUT", "/entrevistas/1"): _ENT,
+    ("POST", "/entrevistas/1/resultado"): '{"resultado":"APROVADO"}', ("PATCH", "/v1/turmas/1"): "{}",
+}
+
+
+ESPERADO = {
+    "SEG-10": "preflight sem Access-Control-Allow-Origin", "SEG-11": "200 com PATCH em Access-Control-Allow-Methods",
+    "USU-16": "colaborador inativo; repository.delete não chamado", "API-01": "≠ 404 (rota existe)", "API-02": "≠ 404 (rota existe)",
+}
+
+
+def payload(ct, verbo, endpoint, titulo):
+    if ct in PAYLOAD:
+        return PAYLOAD[ct]
+    if ct == "SEG-01" and verbo in ("POST", "PUT", "PATCH"):
+        return "sem corpo: o filtro JWT recusa a requisição antes do controller"
+    if ct in ("SEG-02", "SEG-03"):
+        return CORPO_ROTA.get((verbo, endpoint), "sem corpo")
+    m = re.search(r"com corpo (\{.*\})\s*→", titulo)
+    if m:
+        return m.group(1)
+    if verbo in ("POST", "PUT", "PATCH"):
+        return "sem corpo"
+    return "—"
 ERR_ROTAS = {"01": "/teste/erros/nao-encontrado", "02": "/teste/erros/regra", "03": "/teste/erros/conflito", "04": "/teste/erros/integridade",
              "05": "/teste/erros/escopo", "06": "/teste/erros/requisicao", "07": "/teste/erros/credenciais", "08": "/teste/erros/corpo",
              "09": "/teste/erros/status/PAUSADA", "10": "/teste/erros/corpo", "11": "/teste/erros/inesperado", "12": "/teste/erros/concorrencia"}
@@ -159,7 +216,8 @@ def ler(diretorio, fase, ignorar_iguais_a=None):
                 continue  # relatório antigo do gate que o perfil de NC não reexecutou
         raiz = ET.parse(arq).getroot()
         import datetime
-        carimbo = datetime.datetime.fromtimestamp(os.path.getmtime(arq)).strftime("%Y-%m-%d %H:%M:%S")
+        # Hora real da execução, gravada pelo Surefire no próprio XML (a data do arquivo muda ao copiá-lo).
+        carimbo = (raiz.get("timestamp") or datetime.datetime.fromtimestamp(os.path.getmtime(arq)).isoformat())[:19]
         for tc in raiz.iter("testcase"):
             nome = tc.get("name")
             falha = tc.find("failure")
@@ -185,7 +243,7 @@ ESP_RE = re.compile(r"→\s*(\d{3})")
 
 def obtido(caso, esperado):
     if caso["status"] == "Aprovado":
-        return esperado or "conforme"
+        return "conforme o esperado" if (not esperado or esperado.startswith("comportamento")) else esperado
     m = re.search(r"Status expected:<(\d+)> but was:<(\d+)>", caso["msg"])
     if m:
         return m.group(2)
@@ -210,7 +268,7 @@ for caso in gate + nc:
     ncid = NC_RE.search(titulo)
     http = HTTP_RE.search(titulo)
     esperado = ESP_RE.search(titulo)
-    esperado = esperado.group(1) if esperado else ("exceção/estado esperado" if mod in SEM_HTTP else "")
+    esperado = esperado.group(1) if esperado else ESPERADO.get(ct) or ("comportamento descrito no caso (teste sem HTTP)" if mod in SEM_HTTP else "")
     if mod == "ERR":
         verbo, endpoint = ("POST" if num in ("08", "10") else "GET"), ERR_ROTAS[num]
     elif http:
@@ -223,7 +281,7 @@ for caso in gate + nc:
         ("Ordem", ordem), ("ID", "CT-" + ct), ("Módulo", nome_mod), ("Requisito (RF / norma)", RF.get(ct, "—")),
         ("Caso de teste", titulo.split("·", 1)[-1].strip()), ("Pré-condição / dependência", precond),
         ("Verbo HTTP", verbo), ("Endpoint", endpoint), ("PathVariables", path), ("QueryParams", QUERY.get(ct, "—")),
-        ("Cabeçalhos", CABECALHO.get(ct, cab_padrao)), ("Payload (JSON)", PAYLOAD.get(ct, "—")),
+        ("Cabeçalhos", CABECALHO.get(ct, cab_padrao)), ("Payload (JSON)", payload(ct, verbo, endpoint, titulo)),
         ("Status esperado", esperado), ("Status / resultado obtido", obtido(caso, esperado)),
         ("Resultado", caso["status"]), ("NC", ncid.group(1) if ncid else "—"),
         ("Evidência", f"target/surefire-reports/TEST-{caso['fqn']}.xml" + (f" · {caso['fqn']}-output.txt" if caso["fase"] != "gate" else "")),
@@ -235,7 +293,7 @@ for caso in gate + nc:
 linhas.sort(key=lambda l: (l["Ordem"], l["ID"], l["Endpoint"]))
 
 # Regressão: testes pré-existentes (sem CT)
-RF_RE = re.compile(r"rf(\d+)_a(\d+)", re.I)
+RF_RE = re.compile(r"rf(\d+)[_-]a(\d+)", re.I)
 regressao = []
 for caso in gate + nc:
     if CT_RE.search(caso["nome"]):
