@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.conversa.migration;
 
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.util.FileCopyUtils;
@@ -19,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Teste leve, sem banco: valida o arquivo de migração (constituição, regra 5).</p>
  */
+@NaoConformidade("NC-13")
 class MigracaoCatalogoCompetenciasTest {
 
     private static final String CAMINHO = "db/migration/V3__competencias_catalogo_e_indices.sql";

@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.turma.service;
 
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.turma.dto.TurnoResponseDTO;
@@ -99,6 +101,7 @@ class TurmaServiceTest {
     }
 
     @Test
+    @NaoConformidade("NC-12")
     void rf04_a13_turnos_devolvidos_com_valor_e_rotulo() {
         List<TurnoResponseDTO> turnos = turmaService.findTurnos();
 

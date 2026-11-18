@@ -1,3 +1,8 @@
+# ============================================================================
+# Perfil "test" — usado por toda a suíte automatizada (@ActiveProfiles("test")).
+# Isola os testes do banco Neon, do SMTP do Gmail e de dados pessoais reais que
+# estão no application.yml. TODOS os valores abaixo são fictícios.
+# ============================================================================
 spring:
   datasource:
     url: jdbc:h2:mem:weg_selection;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;INIT=CREATE SCHEMA IF NOT EXISTS weg_selection
@@ -7,7 +12,36 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
-    database-platform: org.hibernate.dialect.H2Dialect
     properties:
       hibernate:
         default_schema: PUBLIC
+
+  # SMTP fictício: nenhum teste pode enviar e-mail de verdade.
+  mail:
+    host: localhost
+    port: 3025
+    username: nao-responda@ficticio.test
+    password: senha-ficticia
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# Segredo de assinatura apenas para testes (>= 32 caracteres exigidos pelo JwtService).
+JWT_SECRET: segredo-ficticio-somente-para-testes-automatizados-0001
+
+# Substitui os contatos reais da recepção por um contato fictício (LGPD).
+weg-selection:
+  notificacoes:
+    recepcao:
+      - nome: "Recepção Fictícia"
+        email: "recepcao@ficticio.test"
+
+# Erros nunca expõem stack trace nem mensagem interna (OWASP API8 / constituição, regra 4).
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
