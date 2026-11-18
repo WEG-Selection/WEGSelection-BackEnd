@@ -73,6 +73,40 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     Optional<Aprendiz> findByMatricula(String matricula);
 
     /**
+     * Indica se já existe aprendiz com a matrícula, para a regra de unicidade (RF03-A2).
+     *
+     * @param matricula matrícula a conferir
+     * @return {@code true} se a matrícula já estiver em uso
+     */
+    boolean existsByMatricula(String matricula);
+
+    /**
+     * Indica se outro aprendiz (id diferente) já usa a matrícula; usado na atualização.
+     *
+     * @param matricula matrícula a conferir
+     * @param id        aprendiz que está sendo atualizado
+     * @return {@code true} se outro aprendiz já usar a matrícula
+     */
+    boolean existsByMatriculaAndIdNot(String matricula, Long id);
+
+    /**
+     * Indica se já existe aprendiz com o CPF (só dígitos), para a regra de unicidade (RF03-A2).
+     *
+     * @param cpf CPF com 11 dígitos
+     * @return {@code true} se o CPF já estiver em uso
+     */
+    boolean existsByCpf(String cpf);
+
+    /**
+     * Indica se outro aprendiz (id diferente) já usa o CPF; usado na atualização.
+     *
+     * @param cpf CPF com 11 dígitos
+     * @param id  aprendiz que está sendo atualizado
+     * @return {@code true} se outro aprendiz já usar o CPF
+     */
+    boolean existsByCpfAndIdNot(String cpf, Long id);
+
+    /**
      * Lista todos os aprendizes pela média global decrescente (ranking técnico).
      *
      * @return aprendizes ordenados pela média global
