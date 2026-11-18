@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.auth.controller;
 
 import com.example.WEG_Selection.auth.dto.LoginRequest;
+import com.example.WEG_Selection.auth.dto.UsuarioLogadoResponse;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
 import com.example.WEG_Selection.auth.service.AuthService;
 import com.example.WEG_Selection.usuario.model.Usuario;
