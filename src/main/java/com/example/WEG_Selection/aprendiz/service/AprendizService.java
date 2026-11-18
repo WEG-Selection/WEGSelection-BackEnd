@@ -10,9 +10,15 @@ import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.aprendiz.repository.AreaInteresseRepository;
+import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
+import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.turma.model.Turma;
+import com.example.WEG_Selection.turma.model.enums.Status;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +49,7 @@ public class AprendizService {
     private final TurmaRepository turmaRepository;
     private final AprendizMapper aprendizMapper;
     private final ExcelImportService excelImportService;
+    private final EscopoService escopoService;
 
     /**
      * Lista aprendizes de forma paginada.
@@ -71,31 +78,44 @@ public class AprendizService {
     }
 
     /**
-     * Cadastra um aprendiz, resolvendo a turma e as áreas de interesse informadas.
-     * Quando o status não é enviado, assume {@code ATIVO}.
+     * Cadastra um aprendiz manualmente (formulário do front). Confere, nesta ordem: CPF bem
+     * formado, turma existente, escopo do usuário sobre a turma, turma aberta e unicidade de
+     * CPF e matrícula. Quando o status não é enviado, assume {@code ATIVO}.
+     *
+     * <p>Atende RF03-A1, RF03-A2, RF03-A3 e RF03-A4 (specs/001-aprendizes-e-turmas).</p>
      *
      * @param request dados do aprendiz
-     * @return aprendiz criado convertido para DTO
-     * @throws RecursoNaoEncontradoException se a turma informada não existir
+     * @param usuario usuário autenticado que faz o cadastro
+     * @return aprendiz criado convertido para DTO (CPF mascarado)
+     * @throws RequisicaoInvalidaException se o CPF for inválido ou se a turma ou alguma área
+     *                                     de interesse não existir
+     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
+     * @throws ConflitoException se a turma estiver {@code CANCELADA}/{@code FINALIZADA} ou se o
+     *                           CPF ou a matrícula já estiverem em uso
      */
     @Transactional
-    public AprendizResponseDTO create(AprendizRequestDTO request) {
-        Turma turma = null;
-        if (request.turmaId() != null) {
-            turma = turmaRepository.findById(request.turmaId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com o id: " + request.turmaId()));
-        }
+    public AprendizResponseDTO create(AprendizRequestDTO request, Usuario usuario) {
+        String cpf = normalizarCpf(request.cpf());
+        String matricula = request.matricula().strip();
+
+        Turma turma = turmaRepository.findById(request.turmaId())
+                .orElseThrow(() -> new RequisicaoInvalidaException("Turma não encontrada com o id: " + request.turmaId()));
+        escopoService.exigirTurmaNoEscopo(usuario, turma);
+        exigirTurmaAbertaParaCadastro(turma);
+
+        exigirCpfDisponivel(cpf, null);
+        exigirMatriculaDisponivel(matricula, null);
 
         Set<AreaInteresse> areasInteresse = carregarAreasInteresse(request.areasInteresseIds());
 
         Aprendiz aprendiz = Aprendiz.builder()
-                .nomeCompleto(request.nomeCompleto())
-                .cpf(request.cpf())
+                .nomeCompleto(request.nomeCompleto().strip())
+                .cpf(cpf)
                 .dataNascimento(request.dataNascimento())
                 .email(request.email())
                 .telefone(request.telefone())
                 .endereco(request.endereco())
-                .matricula(request.matricula())
+                .matricula(matricula)
                 .turma(turma)
                 .moduloAtual(request.moduloAtual())
                 .mediaGlobal(request.mediaGlobal())
@@ -112,12 +132,15 @@ public class AprendizService {
     }
 
     /**
-     * Atualiza os dados de um aprendiz. O status só é alterado quando enviado.
+     * Atualiza os dados de um aprendiz. O status só é alterado quando enviado e, como o CPF
+     * volta sempre mascarado nas respostas, CPF não informado mantém o atual.
      *
      * @param id      identificador do aprendiz
      * @param request dados do aprendiz
      * @return aprendiz atualizado convertido para DTO
      * @throws RecursoNaoEncontradoException se o aprendiz ou a turma informada não existirem
+     * @throws RequisicaoInvalidaException se o CPF for inválido ou alguma área de interesse não existir
+     * @throws ConflitoException se o CPF ou a matrícula já forem de outro aprendiz
      */
     @Transactional
     public AprendizResponseDTO update(Long id, AprendizRequestDTO request) {
@@ -130,15 +153,22 @@ public class AprendizService {
                     .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com o id: " + request.turmaId()));
         }
 
+        String cpf = normalizarCpf(request.cpf());
+        String matricula = request.matricula().strip();
+        exigirCpfDisponivel(cpf, id);
+        exigirMatriculaDisponivel(matricula, id);
+
         Set<AreaInteresse> areasInteresse = carregarAreasInteresse(request.areasInteresseIds());
 
-        aprendiz.setNomeCompleto(request.nomeCompleto());
-        aprendiz.setCpf(request.cpf());
+        aprendiz.setNomeCompleto(request.nomeCompleto().strip());
+        if (cpf != null) {
+            aprendiz.setCpf(cpf);
+        }
         aprendiz.setDataNascimento(request.dataNascimento());
         aprendiz.setEmail(request.email());
         aprendiz.setTelefone(request.telefone());
         aprendiz.setEndereco(request.endereco());
-        aprendiz.setMatricula(request.matricula());
+        aprendiz.setMatricula(matricula);
         aprendiz.setTurma(turma);
         aprendiz.setModuloAtual(request.moduloAtual());
         aprendiz.setMediaGlobal(request.mediaGlobal());
@@ -293,6 +323,77 @@ public class AprendizService {
         if (ids == null || ids.isEmpty()) {
             return new HashSet<>();
         }
-        return new HashSet<>(areaInteresseRepository.findAllById(ids));
+        List<AreaInteresse> encontradas = areaInteresseRepository.findAllById(ids);
+        if (encontradas.size() != ids.size()) {
+            throw new RequisicaoInvalidaException("Uma ou mais áreas de interesse informadas não existem.");
+        }
+        return new HashSet<>(encontradas);
+    }
+
+    private void exigirTurmaAbertaParaCadastro(Turma turma) {
+        if (turma.getStatus() == Status.CANCELADA || turma.getStatus() == Status.FINALIZADA) {
+            throw new ConflitoException("A turma " + turma.getCodigo() + " está "
+                    + turma.getStatus() + " e não aceita novos aprendizes.");
+        }
+    }
+
+    private void exigirCpfDisponivel(String cpf, Long aprendizId) {
+        if (cpf == null) {
+            return;
+        }
+        boolean emUso = aprendizId == null
+                ? aprendizRepository.existsByCpf(cpf)
+                : aprendizRepository.existsByCpfAndIdNot(cpf, aprendizId);
+        if (emUso) {
+            // A mensagem não repete o CPF (constituição, regra 4).
+            throw new ConflitoException("Já existe aprendiz cadastrado com este CPF.");
+        }
+    }
+
+    private void exigirMatriculaDisponivel(String matricula, Long aprendizId) {
+        boolean emUso = aprendizId == null
+                ? aprendizRepository.existsByMatricula(matricula)
+                : aprendizRepository.existsByMatriculaAndIdNot(matricula, aprendizId);
+        if (emUso) {
+            throw new ConflitoException("Já existe aprendiz cadastrado com a matrícula " + matricula + ".");
+        }
+    }
+
+    /**
+     * Normaliza o CPF para só dígitos (aceita com ou sem pontuação) e confere os dígitos
+     * verificadores.
+     *
+     * <p>Atende RF03-A2 (specs/001-aprendizes-e-turmas).</p>
+     *
+     * @param cpf CPF como digitado; pode ser {@code null} ou vazio
+     * @return CPF com 11 dígitos, ou {@code null} se não foi informado
+     * @throws RequisicaoInvalidaException se o CPF não tiver 11 dígitos válidos
+     */
+    static String normalizarCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) {
+            return null;
+        }
+        String digitos = cpf.replaceAll("\\D", "");
+        if (!cpfValido(digitos)) {
+            throw new RequisicaoInvalidaException("CPF inválido: informe os 11 dígitos de um CPF válido.");
+        }
+        return digitos;
+    }
+
+    private static boolean cpfValido(String digitos) {
+        if (digitos.length() != 11 || digitos.chars().distinct().count() == 1) {
+            return false;
+        }
+        return digitoVerificador(digitos, 9) == digitos.charAt(9) - '0'
+                && digitoVerificador(digitos, 10) == digitos.charAt(10) - '0';
+    }
+
+    private static int digitoVerificador(String digitos, int quantidade) {
+        int soma = 0;
+        for (int i = 0; i < quantidade; i++) {
+            soma += (digitos.charAt(i) - '0') * (quantidade + 1 - i);
+        }
+        int resto = (soma * 10) % 11;
+        return resto == 10 ? 0 : resto;
     }
 }
