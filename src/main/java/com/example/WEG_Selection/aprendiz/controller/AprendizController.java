@@ -4,6 +4,7 @@ import com.example.WEG_Selection.aprendiz.dto.AprendizRequestDTO;
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.service.AprendizService;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -21,6 +22,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -31,13 +34,13 @@ import java.util.Map;
  * Endpoints de cadastro, consulta, atualização, importação e ranking de aprendizes.
  * A listagem, o detalhe e o cadastro seguem o contrato da spec 001; os endpoints de
  * ranking e de importação por planilha não constam do contrato e são documentados
- * conforme implementados.
+ * conforme implementados. Base {@code /api/v1}, como o restante do contrato.
  *
- * <p>Atende RF03-A1, RF04-A1, RF04-A2, RF07 e RF19 (specs/001-aprendizes-e-turmas)
+ * <p>Atende RF03-A1 a RF03-A4, RF04-A1, RF04-A2, RF07 e RF19 (specs/001-aprendizes-e-turmas)
  * e, nos rankings, RF13 (specs/004-matching).</p>
  */
 @RestController
-@RequestMapping("/aprendizes")
+@RequestMapping("/api/v1/aprendizes")
 @RequiredArgsConstructor
 @Tag(name = "Aprendizes e turmas")
 public class AprendizController {
@@ -134,18 +137,24 @@ public class AprendizController {
     }
 
     /**
-     * Cadastra um aprendiz.
+     * Cadastra um aprendiz manualmente (formulário do front), na turma informada.
      *
      * @param request dados do aprendiz
-     * @return {@code 201} com o aprendiz criado
+     * @param usuario usuário autenticado, usado para conferir o escopo da turma
+     * @return {@code 201} com o aprendiz criado (CPF mascarado)
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Cadastra aprendiz",
             operationId = "post_aprendizes",
-            description = "Permissão exigida: APRENDIZ_EDITAR. CPF e matrícula únicos (RF03-A2); "
-                    + "a turma deve existir e não estar CANCELADA/FINALIZADA (RF03-A3)."
+            description = "Permissão exigida: APRENDIZ_EDITAR. Obrigatórios: nomeCompleto, matricula "
+                    + "e turmaId. CPF é opcional; se enviado, aceita com ou sem pontuação, precisa ter "
+                    + "11 dígitos válidos e é gravado só com dígitos. CPF e matrícula únicos → 409 "
+                    + "(RF03-A2). Turma inexistente → 400; turma CANCELADA/FINALIZADA → 409 (RF03-A3); "
+                    + "turma fora do escopo do usuário → 403 (RF03-A4). Área de interesse inexistente "
+                    + "→ 400. Sem status, o aprendiz nasce ATIVO. A resposta traz o CPF mascarado."
     )
     @ApiResponses({
             @ApiResponse(
@@ -182,8 +191,9 @@ public class AprendizController {
     public ResponseEntity<AprendizResponseDTO> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Dados do aprendiz a cadastrar", required = true)
-            @Valid @RequestBody AprendizRequestDTO request) {
-        AprendizResponseDTO response = aprendizService.create(request);
+            @Valid @RequestBody AprendizRequestDTO request,
+            @AuthenticationPrincipal Usuario usuario) {
+        AprendizResponseDTO response = aprendizService.create(request, usuario);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -196,13 +206,15 @@ public class AprendizController {
      * @return {@code 200} com o aprendiz atualizado
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Atualiza dados do aprendiz",
             operationId = "put_aprendizes_id",
             description = "Permissão exigida: APRENDIZ_EDITAR. O contrato define PATCH "
                     + "/aprendizes/{id} (operationId patch_aprendizes_id); o código implementa "
-                    + "PUT com o mesmo caminho."
+                    + "PUT com o mesmo caminho. Como o CPF volta sempre mascarado, CPF omitido "
+                    + "mantém o atual. CPF ou matrícula de outro aprendiz → 409."
     )
     @ApiResponses({
             @ApiResponse(
@@ -232,6 +244,12 @@ public class AprendizController {
             @ApiResponse(
                     responseCode = "404",
                     description = "Não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Conflito (CPF ou matrícula de outro aprendiz)",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))

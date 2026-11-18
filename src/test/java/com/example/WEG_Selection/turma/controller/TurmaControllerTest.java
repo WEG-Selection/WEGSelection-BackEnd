@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.turma.controller;
 
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
@@ -50,6 +52,7 @@ class TurmaControllerTest {
     private EscopoService escopoService;
 
     @Test
+    @NaoConformidade("NC-12")
     void rf04_a13_turno_invalido_retorna_400_problem_json() throws Exception {
         mockMvc.perform(get("/v1/turmas").param("turno", "NOITE"))
                 .andExpect(status().isBadRequest())
@@ -78,6 +81,7 @@ class TurmaControllerTest {
     }
 
     @Test
+    @NaoConformidade("NC-12")
     void rf04_a10_filtros_validos_retornam_200() throws Exception {
         when(turmaRepository.buscarNoEscopo(isNull(), eq(false), any(), any(), any(), any(Pageable.class)))
                 .thenReturn(Page.empty());

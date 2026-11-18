@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.compartilhado.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -18,11 +19,11 @@ import java.util.stream.Collectors;
  * com mensagens que não vazam detalhe interno (constituição, regra 4).
  *
  * <p>Traduz as falhas de login e de validação do corpo em respostas {@code 401} e {@code 400}
- * coerentes com o contrato OpenAPI, além do acesso fora do escopo ({@code 403}) e da regra
- * de negócio violada ({@code 422}).</p>
+ * coerentes com o contrato OpenAPI, além do acesso fora do escopo ({@code 403}), do
+ * conflito de dados ({@code 409}) e da regra de negócio violada ({@code 422}).</p>
  *
- * <p>Atende RF01-A1, RF01-A2, RF05-A4 e RF06-A3 (specs/000-login-perfis-e-permissoes e
- * specs/002-conversas-e-interesses).</p>
+ * <p>Atende RF01-A1, RF01-A2, RF03-A2, RF05-A4 e RF06-A3 (specs/000-login-perfis-e-permissoes,
+ * specs/001-aprendizes-e-turmas e specs/002-conversas-e-interesses).</p>
  */
 @RestControllerAdvice
 public class GlobalHandlerException {
@@ -32,6 +33,7 @@ public class GlobalHandlerException {
     private static final String TITULO_NAO_ENCONTRADO = "Não encontrado";
     private static final String TITULO_REGRA_DE_NEGOCIO = "Regra de negócio violada";
     private static final String TITULO_ACESSO_NEGADO = "Acesso negado";
+    private static final String TITULO_CONFLITO = "Conflito";
 
     /**
      * Converte credenciais inválidas em {@code 401} com a mensagem genérica e sem detalhe interno.
@@ -144,10 +146,10 @@ public class GlobalHandlerException {
     @ExceptionHandler(RegraDeNegocioException.class)
     public ResponseEntity<ProblemDetail> tratarRegraDeNegocio(RegraDeNegocioException excecao) {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(
-                HttpStatus.UNPROCESSABLE_ENTITY, excecao.getMessage());
+                HttpStatus.UNPROCESSABLE_CONTENT, excecao.getMessage());
         problema.setTitle(TITULO_REGRA_DE_NEGOCIO);
 
-        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problema);
     }
@@ -168,6 +170,39 @@ public class GlobalHandlerException {
         problema.setTitle(TITULO_ACESSO_NEGADO);
 
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Converte conflito com o estado atual dos dados (duplicidade ou estado inválido)
+     * em {@code 409 application/problem+json}.
+     *
+     * @param excecao conflito detectado pelo serviço
+     * @return resposta {@code 409 application/problem+json}
+     */
+    @ExceptionHandler(ConflitoException.class)
+    public ResponseEntity<ProblemDetail> tratarConflito(ConflitoException excecao) {
+        return conflito(excecao.getMessage());
+    }
+
+    /**
+     * Converte violação de restrição do banco (ex.: matrícula única gravada ao mesmo tempo
+     * por duas requisições) em {@code 409}, sem repassar a mensagem do banco.
+     *
+     * @param excecao violação de integridade vinda da camada de persistência
+     * @return resposta {@code 409 application/problem+json} com mensagem genérica
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> tratarViolacaoDeIntegridade(DataIntegrityViolationException excecao) {
+        return conflito("Os dados informados conflitam com um registro existente.");
+    }
+
+    private ResponseEntity<ProblemDetail> conflito(String detalhe) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, detalhe);
+        problema.setTitle(TITULO_CONFLITO);
+
+        return ResponseEntity.status(HttpStatus.CONFLICT)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problema);
     }
