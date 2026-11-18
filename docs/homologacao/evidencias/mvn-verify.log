@@ -7,13 +7,10 @@
 [INFO] --------------------------------[ jar ]---------------------------------
 [INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
 [INFO] 
-[INFO] --- clean:3.5.0:clean (default-clean) @ WEG-Selection ---
-[INFO] Deleting C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target
-[INFO] 
 [INFO] --- dependency:3.10.0:properties (propriedades-dos-artefatos) @ WEG-Selection ---
 [INFO] 
 [INFO] --- jacoco:0.8.13:prepare-agent (preparar-agente) @ WEG-Selection ---
-[INFO] argLine set to "-javaagent:C:\\Users\\miguel_sebastiana.EDU_FIESC\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=C:\\Users\\miguel_sebastiana.EDU_FIESC\\Documents\\Projeto Final\\WEGSelection-BackEnd\\target\\jacoco.exec,excludes=**/dto/**:**/WegSelectionApplication.class"
+[INFO] argLine set to -javaagent:C:\\Users\\miguel_sebastiana.EDU_FIESC\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.13\\org.jacoco.agent-0.8.13-runtime.jar=destfile=C:\\Users\\miguel_sebastiana.EDU_FIESC\\AppData\\Local\\Temp\\claude\\9f17c1b981aa7fb4\\282c43cb-b6ee-4e32-ba83-82069057d6f4\\scratchpad\\zipcheck\\WEGSelection-BackEnd-develop\\target\\jacoco.exec,excludes=**/dto/**:**/WegSelectionApplication.class
 [INFO] 
 [INFO] --- resources:3.5.0:resources (default-resources) @ WEG-Selection ---
 [INFO] Copying 1 resource from src\main\resources to target\classes
@@ -28,9 +25,9 @@
 [INFO] 
 [INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ WEG-Selection ---
 [INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 51 source files with javac [debug parameters release 21] to target\test-classes
-[INFO] /C:/Users/miguel_sebastiana.EDU_FIESC/Documents/Projeto Final/WEGSelection-BackEnd/src/test/java/com/example/WEG_Selection/conversa/service/ConversaServiceTest.java: C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\src\test\java\com\example\WEG_Selection\conversa\service\ConversaServiceTest.java uses unchecked or unsafe operations.
-[INFO] /C:/Users/miguel_sebastiana.EDU_FIESC/Documents/Projeto Final/WEGSelection-BackEnd/src/test/java/com/example/WEG_Selection/conversa/service/ConversaServiceTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] Compiling 64 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/miguel_sebastiana.EDU_FIESC/AppData/Local/Temp/claude/9f17c1b981aa7fb4/282c43cb-b6ee-4e32-ba83-82069057d6f4/scratchpad/zipcheck/WEGSelection-BackEnd-develop/src/test/java/com/example/WEG_Selection/conversa/service/ConversaServiceTest.java: C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\src\test\java\com\example\WEG_Selection\conversa\service\ConversaServiceTest.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/miguel_sebastiana.EDU_FIESC/AppData/Local/Temp/claude/9f17c1b981aa7fb4/282c43cb-b6ee-4e32-ba83-82069057d6f4/scratchpad/zipcheck/WEGSelection-BackEnd-develop/src/test/java/com/example/WEG_Selection/conversa/service/ConversaServiceTest.java: Recompile with -Xlint:unchecked for details.
 [INFO] 
 [INFO] --- surefire:3.5.6:test (default-test) @ WEG-Selection ---
 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
@@ -39,112 +36,137 @@
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.example.WEG_Selection.acesso.service.MatrizPermissoesTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.107 s -- in com.example.WEG_Selection.acesso.service.MatrizPermissoesTest
-[INFO] Running Aloca√ß√µes ¬∑ /api/v1/alocacoes
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.07 s -- in Aloca√ß√µes ¬∑ /api/v1/alocacoes
-[INFO] Running AlocacaoRepository ¬∑ @DataJpaTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.16 s -- in AlocacaoRepository ¬∑ @DataJpaTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in com.example.WEG_Selection.acesso.service.MatrizPermissoesTest
+[INFO] Running AlocaÁıes ∑ /api/v1/alocacoes
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.147 s -- in AlocaÁıes ∑ /api/v1/alocacoes
+[INFO] Running AlocacaoRepository ∑ @DataJpaTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.251 s -- in AlocacaoRepository ∑ @DataJpaTest
 [INFO] Running com.example.WEG_Selection.alocacao.service.AlocacaoServiceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.129 s -- in com.example.WEG_Selection.alocacao.service.AlocacaoServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in com.example.WEG_Selection.alocacao.service.AlocacaoServiceTest
 [INFO] Running com.example.WEG_Selection.aprendiz.controller.AprendizControllerTest
-[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.714 s -- in com.example.WEG_Selection.aprendiz.controller.AprendizControllerTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.849 s -- in com.example.WEG_Selection.aprendiz.controller.AprendizControllerTest
 [INFO] Running com.example.WEG_Selection.aprendiz.service.AprendizServiceTest
-[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s -- in com.example.WEG_Selection.aprendiz.service.AprendizServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.324 s -- in com.example.WEG_Selection.aprendiz.service.AprendizServiceTest
 [INFO] Running com.example.WEG_Selection.auth.controller.AuthControllerTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.154 s -- in com.example.WEG_Selection.auth.controller.AuthControllerTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.571 s -- in com.example.WEG_Selection.auth.controller.AuthControllerTest
 [INFO] Running com.example.WEG_Selection.auth.controller.AuthMeControllerTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.991 s -- in com.example.WEG_Selection.auth.controller.AuthMeControllerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.503 s -- in com.example.WEG_Selection.auth.controller.AuthMeControllerTest
 [INFO] Running com.example.WEG_Selection.auth.service.AuthServiceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.936 s -- in com.example.WEG_Selection.auth.service.AuthServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.756 s -- in com.example.WEG_Selection.auth.service.AuthServiceTest
 [INFO] Running com.example.WEG_Selection.auth.service.JwtServiceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in com.example.WEG_Selection.auth.service.JwtServiceTest
-[INFO] Running Configura√ß√£o ¬∑ segredos e dados pessoais fora do Git
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.028 s -- in Configura√ß√£o ¬∑ segredos e dados pessoais fora do Git
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.example.WEG_Selection.auth.service.JwtServiceTest
+[INFO] Running ConfiguraÁ„o ∑ segredos e dados pessoais fora do Git
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in ConfiguraÁ„o ∑ segredos e dados pessoais fora do Git
 [INFO] Running com.example.WEG_Selection.compartilhado.escopo.service.EscopoServiceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.023 s -- in com.example.WEG_Selection.compartilhado.escopo.service.EscopoServiceTest
-[INFO] Running Tratamento global de exce√ß√µes ¬∑ @RestControllerAdvice
-[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.068 s -- in Tratamento global de exce√ß√µes ¬∑ @RestControllerAdvice
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.example.WEG_Selection.compartilhado.escopo.service.EscopoServiceTest
+[INFO] Running Tratamento global de exceÁıes ∑ @RestControllerAdvice
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.560 s -- in Tratamento global de exceÁıes ∑ @RestControllerAdvice
 [INFO] Running com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandlerTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandlerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandlerTest
 [INFO] Running com.example.WEG_Selection.compartilhado.security.AutenticacaoEntryPointTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.example.WEG_Selection.compartilhado.security.AutenticacaoEntryPointTest
-[INFO] Running Controle de acesso ¬∑ autentica√ß√£o, autoriza√ß√£o e CORS
-[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.79 s -- in Controle de acesso ¬∑ autentica√ß√£o, autoriza√ß√£o e CORS
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.example.WEG_Selection.compartilhado.security.AutenticacaoEntryPointTest
+[INFO] Running Controle de acesso ∑ autenticaÁ„o, autorizaÁ„o e CORS
+[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.544 s -- in Controle de acesso ∑ autenticaÁ„o, autorizaÁ„o e CORS
 [INFO] Running com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilterTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s -- in com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilterTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.142 s -- in com.example.WEG_Selection.compartilhado.security.JwtAuthenticationFilterTest
 [INFO] Running com.example.WEG_Selection.compartilhado.security.SecurityConfigTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.167 s -- in com.example.WEG_Selection.compartilhado.security.SecurityConfigTest
-[INFO] Running Contrato OpenAPI ¬∑ rotas em /api/v1
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in Contrato OpenAPI ¬∑ rotas em /api/v1
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.551 s -- in com.example.WEG_Selection.compartilhado.security.SecurityConfigTest
+[INFO] Running Contrato OpenAPI ∑ rotas em /api/v1
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in Contrato OpenAPI ∑ rotas em /api/v1
 [INFO] Running com.example.WEG_Selection.conversa.controller.CompetenciaControllerTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.092 s -- in com.example.WEG_Selection.conversa.controller.CompetenciaControllerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.563 s -- in com.example.WEG_Selection.conversa.controller.CompetenciaControllerTest
 [INFO] Running com.example.WEG_Selection.conversa.controller.ConversaControllerTest
-[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.272 s -- in com.example.WEG_Selection.conversa.controller.ConversaControllerTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.539 s -- in com.example.WEG_Selection.conversa.controller.ConversaControllerTest
 [INFO] Running com.example.WEG_Selection.conversa.service.CompetenciaServiceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.116 s -- in com.example.WEG_Selection.conversa.service.CompetenciaServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.061 s -- in com.example.WEG_Selection.conversa.service.CompetenciaServiceTest
 [INFO] Running com.example.WEG_Selection.conversa.service.ConversaServiceTest
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.191 s -- in com.example.WEG_Selection.conversa.service.ConversaServiceTest
-[INFO] Running Cursos ¬∑ /cursos
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.171 s -- in Cursos ¬∑ /cursos
-[INFO] Running Disciplinas ¬∑ /disciplinas
-[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.942 s -- in Disciplinas ¬∑ /disciplinas
-[INFO] Running Entrevistas ¬∑ /entrevistas
-[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.144 s -- in Entrevistas ¬∑ /entrevistas
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.095 s -- in com.example.WEG_Selection.conversa.service.ConversaServiceTest
+[INFO] Running Cursos ∑ /cursos
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.600 s -- in Cursos ∑ /cursos
+[INFO] Running CursoService ∑ regras de negÛcio
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.171 s -- in CursoService ∑ regras de negÛcio
+[INFO] Running Disciplinas ∑ /disciplinas
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.546 s -- in Disciplinas ∑ /disciplinas
+[INFO] Running DisciplinaService ∑ regras de negÛcio
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.110 s -- in DisciplinaService ∑ regras de negÛcio
+[INFO] Running Entrevistas ∑ /entrevistas
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.519 s -- in Entrevistas ∑ /entrevistas
+[INFO] Running EntrevistaService ∑ concorrÍncia
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.153 s -- in EntrevistaService ∑ concorrÍncia
 [INFO] Running com.example.WEG_Selection.entrevista.service.EntrevistaServiceTest
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.446 s -- in com.example.WEG_Selection.entrevista.service.EntrevistaServiceTest
-[INFO] Running Indica√ß√µes ¬∑ /api/v1/indicacoes
-[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.193 s -- in Indica√ß√µes ¬∑ /api/v1/indicacoes
-[INFO] Running IndicacaoRepository ¬∑ @DataJpaTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.190 s -- in IndicacaoRepository ¬∑ @DataJpaTest
-[INFO] Running IndicacaoService ¬∑ integra√ß√£o, @Transactional e concorr√™ncia
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.586 s -- in IndicacaoService ¬∑ integra√ß√£o, @Transactional e concorr√™ncia
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.326 s -- in com.example.WEG_Selection.entrevista.service.EntrevistaServiceTest
+[INFO] Running IndicaÁıes ∑ /api/v1/indicacoes
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.642 s -- in IndicaÁıes ∑ /api/v1/indicacoes
+[INFO] Running IndicacaoRepository ∑ @DataJpaTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in IndicacaoRepository ∑ @DataJpaTest
+[INFO] Running IndicacaoService ∑ integraÁ„o, @Transactional e concorrÍncia
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.157 s -- in IndicacaoService ∑ integraÁ„o, @Transactional e concorrÍncia
 [INFO] Running com.example.WEG_Selection.indicacao.service.IndicacaoServiceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in com.example.WEG_Selection.indicacao.service.IndicacaoServiceTest
-[INFO] Running √Åreas de interesse ¬∑ /interesse
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.953 s -- in √Åreas de interesse ¬∑ /interesse
-[INFO] Running Oportunidades ¬∑ /oportunidades
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.113 s -- in Oportunidades ¬∑ /oportunidades
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.example.WEG_Selection.indicacao.service.IndicacaoServiceTest
+[INFO] Running ¡reas de interesse ∑ /interesse
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.511 s -- in ¡reas de interesse ∑ /interesse
+[INFO] Running InteresseService ∑ regras de negÛcio
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.115 s -- in InteresseService ∑ regras de negÛcio
+[INFO] Running EmailService ∑ envio com SMTP simulado
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.151 s -- in EmailService ∑ envio com SMTP simulado
+[INFO] Running Oportunidades ∑ /oportunidades
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.522 s -- in Oportunidades ∑ /oportunidades
+[INFO] Running OportunidadeService ∑ regras de negÛcio
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.070 s -- in OportunidadeService ∑ regras de negÛcio
+[INFO] Running Turmas ∑ /v1/turmas/{id}
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.432 s -- in Turmas ∑ /v1/turmas/{id}
 [INFO] Running com.example.WEG_Selection.turma.controller.TurmaControllerTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.733 s -- in com.example.WEG_Selection.turma.controller.TurmaControllerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.355 s -- in com.example.WEG_Selection.turma.controller.TurmaControllerTest
 [INFO] Running com.example.WEG_Selection.turma.dto.TurmaSerializacaoTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.example.WEG_Selection.turma.dto.TurmaSerializacaoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.example.WEG_Selection.turma.dto.TurmaSerializacaoTest
 [INFO] Running com.example.WEG_Selection.turma.service.TurmaEscopoIntegrationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.229 s -- in com.example.WEG_Selection.turma.service.TurmaEscopoIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.589 s -- in com.example.WEG_Selection.turma.service.TurmaEscopoIntegrationTest
 [INFO] Running com.example.WEG_Selection.turma.service.TurmaServiceTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.example.WEG_Selection.turma.service.TurmaServiceTest
-[INFO] Running Usu√°rios ¬∑ /usuarios
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.034 s -- in Usu√°rios ¬∑ /usuarios
-[INFO] Running UsuarioRepository ¬∑ @DataJpaTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in UsuarioRepository ¬∑ @DataJpaTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.example.WEG_Selection.turma.service.TurmaServiceTest
+[INFO] Running Unidades ∑ /v1/unidades
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.401 s -- in Unidades ∑ /v1/unidades
+[INFO] Running Usu·rios ∑ /usuarios
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.504 s -- in Usu·rios ∑ /usuarios
+[INFO] Running Usu·rios ∑ /usuarios/{id}/foto
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.432 s -- in Usu·rios ∑ /usuarios/{id}/foto
+[INFO] Running UsuarioRepository ∑ @DataJpaTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.055 s -- in UsuarioRepository ∑ @DataJpaTest
+[INFO] Running FotoUsuarioService ∑ regras de upload
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.125 s -- in FotoUsuarioService ∑ regras de upload
+[INFO] Running UsuarioService ∑ concorrÍncia
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.063 s -- in UsuarioService ∑ concorrÍncia
+[INFO] Running UsuarioService ∑ consulta e atualizaÁ„o
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in UsuarioService ∑ consulta e atualizaÁ„o
 [INFO] Running com.example.WEG_Selection.usuario.service.UsuarioServiceTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.809 s -- in com.example.WEG_Selection.usuario.service.UsuarioServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.567 s -- in com.example.WEG_Selection.usuario.service.UsuarioServiceTest
 [INFO] Running com.example.WEG_Selection.WegSelectionApplicationTests
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.929 s -- in com.example.WEG_Selection.WegSelectionApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.example.WEG_Selection.WegSelectionApplicationTests
 [INFO] 
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 321, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 381, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] 
 [INFO] --- jacoco:0.8.13:report (relatorio) @ WEG-Selection ---
-[INFO] Loading execution data file C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target\jacoco.exec
+[INFO] Loading execution data file C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\target\jacoco.exec
 [INFO] Analyzed bundle 'WEG-Selection' with 103 classes
 [INFO] 
 [INFO] --- jar:3.5.1:jar (default-jar) @ WEG-Selection ---
-[INFO] Building jar: C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target\WEG-Selection-0.0.1-SNAPSHOT.jar
+[INFO] Building jar: C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\target\WEG-Selection-0.0.1-SNAPSHOT.jar
 [INFO] 
 [INFO] --- spring-boot:4.1.1:repackage (repackage) @ WEG-Selection ---
 [INFO] Loaded 50 auto-discovered prefixes for remote repository ow2-snapshot (prefixes-ow2-snapshot.txt)
-[INFO] Replacing main artifact C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target\WEG-Selection-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
-[INFO] The original artifact has been renamed to C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target\WEG-Selection-0.0.1-SNAPSHOT.jar.original
+[INFO] Replacing main artifact C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\target\WEG-Selection-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\target\WEG-Selection-0.0.1-SNAPSHOT.jar.original
 [INFO] 
 [INFO] --- jacoco:0.8.13:check (verificar-cobertura) @ WEG-Selection ---
-[INFO] Loading execution data file C:\Users\miguel_sebastiana.EDU_FIESC\Documents\Projeto Final\WEGSelection-BackEnd\target\jacoco.exec
+[INFO] Loading execution data file C:\Users\miguel_sebastiana.EDU_FIESC\AppData\Local\Temp\claude\9f17c1b981aa7fb4\282c43cb-b6ee-4e32-ba83-82069057d6f4\scratchpad\zipcheck\WEGSelection-BackEnd-develop\target\jacoco.exec
 [INFO] Analyzed bundle 'WEG-Selection' with 103 classes
 [INFO] All coverage checks have been met.
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  01:26 min
-[INFO] Finished at: 2026-11-18T15:34:23-03:00
+[INFO] Total time:  58.344 s
+[INFO] Finished at: 2026-11-18T18:36:41-03:00
 [INFO] ------------------------------------------------------------------------
+EXIT=0
