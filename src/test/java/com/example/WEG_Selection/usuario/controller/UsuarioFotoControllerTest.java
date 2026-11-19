@@ -29,15 +29,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Contrato HTTP de {@code POST /usuarios/{id}/foto}: sucesso, erros de validação,
+ * Contrato HTTP de {@code POST /api/v1/usuarios/{id}/foto}: sucesso, erros de validação,
  * permissão {@code USUARIO_GERENCIAR} e usuário inexistente. O serviço é dublê.
  */
 @WebMvcTest(UsuarioFotoController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Usuários · /usuarios/{id}/foto")
+@DisplayName("Usuários · /api/v1/usuarios/{id}/foto")
 class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
 
-    private static final String FOTO = "/usuarios/{id}/foto";
+    private static final String FOTO = "/api/v1/usuarios/{id}/foto";
 
     @MockitoBean
     private FotoUsuarioService fotoUsuarioService;
@@ -54,7 +54,7 @@ class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-FOT-01 · POST /usuarios/{id}/foto com JPG válido → 200 com fotoUrl")
+    @DisplayName("CT-FOT-01 · POST /api/v1/usuarios/{id}/foto com JPG válido → 200 com fotoUrl")
     void deveRetornar200QuandoFotoForValida() throws Exception {
         // Dado
         autenticarComo(Role.ADMINISTRADOR);
@@ -73,7 +73,7 @@ class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-FOT-02 · POST /usuarios/{id}/foto acima de 5 MB → 400 problem+json")
+    @DisplayName("CT-FOT-02 · POST /api/v1/usuarios/{id}/foto acima de 5 MB → 400 problem+json")
     void deveRetornar400QuandoFotoUltrapassarLimite() throws Exception {
         autenticarComo(Role.ADMINISTRADOR);
         when(fotoUsuarioService.salvarFoto(eq(1L), any()))
@@ -85,7 +85,7 @@ class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-FOT-03 · POST /usuarios/{id}/foto com tipo não aceito → 400 problem+json")
+    @DisplayName("CT-FOT-03 · POST /api/v1/usuarios/{id}/foto com tipo não aceito → 400 problem+json")
     void deveRetornar400QuandoFormatoNaoForAceito() throws Exception {
         autenticarComo(Role.ADMINISTRADOR);
         when(fotoUsuarioService.salvarFoto(eq(1L), any()))
@@ -96,7 +96,7 @@ class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-FOT-04 · POST /usuarios/{id}/foto sem USUARIO_GERENCIAR → 403 (RF02-A8)")
+    @DisplayName("CT-FOT-04 · POST /api/v1/usuarios/{id}/foto sem USUARIO_GERENCIAR → 403 (RF02-A8)")
     void deveRetornar403QuandoFaltarPermissao() throws Exception {
         // Dado
         autenticarComo(Role.COORDENADOR);
@@ -109,7 +109,7 @@ class UsuarioFotoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-FOT-05 · POST /usuarios/{id}/foto de usuário inexistente → 404 problem+json")
+    @DisplayName("CT-FOT-05 · POST /api/v1/usuarios/{id}/foto de usuário inexistente → 404 problem+json")
     void deveRetornar404QuandoUsuarioNaoExistir() throws Exception {
         autenticarComo(Role.ADMINISTRADOR);
         when(fotoUsuarioService.salvarFoto(eq(999L), any()))

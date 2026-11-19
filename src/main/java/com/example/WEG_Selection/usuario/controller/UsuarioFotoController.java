@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /** Upload da foto de perfil de um colaborador. */
 @RestController
-@RequestMapping("/usuarios")
+@RequestMapping("/api/v1/usuarios")
 @RequiredArgsConstructor
 @Tag(name = "Usuários")
 public class UsuarioFotoController {

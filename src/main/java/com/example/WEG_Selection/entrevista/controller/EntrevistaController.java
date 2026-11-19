@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.entrevista.controller;
 
+import java.net.URI;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
@@ -18,7 +20,6 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -34,7 +35,7 @@ import org.springframework.web.bind.annotation.*;
  * (specs/005-indicacoes-entrevistas-alocacao).</p>
  */
 @RestController
-@RequestMapping("/entrevistas")
+@RequestMapping("/api/v1/entrevistas")
 @RequiredArgsConstructor
 @Tag(name = "Indicações, entrevistas e alocação")
 public class EntrevistaController {
@@ -152,7 +153,7 @@ public class EntrevistaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Sucesso",
+                    description = "Criado; o cabeçalho Location aponta para o recurso (RFC 9110)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = EntrevistaResponseDTO.class))),
@@ -192,7 +193,11 @@ public class EntrevistaController {
                     description = "Dados da entrevista a agendar", required = true)
             @Valid @RequestBody EntrevistaRequestDTO request) {
         EntrevistaResponseDTO response = entrevistaService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**

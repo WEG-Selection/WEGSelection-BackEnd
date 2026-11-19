@@ -256,8 +256,10 @@ public class TurmaController {
     @Operation(
             summary = "Atualiza parcialmente uma turma",
             operationId = "patch_turmas_id",
-            description = "Permissão exigida: TURMA_EDITAR. Turma fora do escopo do usuário "
-                    + "devolve 403. O código atual não altera coordenador e gestor (RF04-A7)."
+            description = "Permissão exigida: TURMA_EDITAR. Altera só os campos informados: "
+                    + "dataInicio, dataFim, status, coordenadorId e gestorId. Data de fim antes do "
+                    + "início → 400; responsável inativo ou com perfil errado → 422 (RF04-A7). "
+                    + "Turma fora do escopo do usuário → 403."
     )
     @ApiResponses({
             @ApiResponse(

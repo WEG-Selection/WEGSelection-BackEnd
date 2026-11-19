@@ -1,6 +1,5 @@
 package com.example.WEG_Selection;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -59,11 +58,10 @@ class ContratoDeRotasIntegrationTest {
                 Arguments.of(HttpMethod.POST, "/api/v1/auth/logout"));
     }
 
-    @ParameterizedTest(name = "CT-API-02 · [NC-09] {0} {1} existe no caminho do contrato (≠ 404)")
+    @ParameterizedTest(name = "CT-API-02 · {0} {1} existe no caminho do contrato (≠ 404)")
     @MethodSource("rotasDoContrato")
     @WithMockUser(authorities = {"USUARIO_GERENCIAR", "APRENDIZ_VISUALIZAR", "ACADEMICO_VISUALIZAR",
             "OPORTUNIDADE_VISUALIZAR", "ENTREVISTA_VISUALIZAR"})
-    @NaoConformidade("NC-09")
     void deveExporRotaNoCaminhoDoContrato(HttpMethod metodo, String url) throws Exception {
         int statusObtido = mockMvc.perform(request(metodo, url)).andReturn().getResponse().getStatus();
 
