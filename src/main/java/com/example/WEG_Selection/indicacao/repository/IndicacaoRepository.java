@@ -19,6 +19,16 @@ import org.springframework.data.domain.Sort;
 public interface IndicacaoRepository extends JpaRepository<Indicacao, Long> {
     List<Indicacao> findByOportunidadeId(Long oportunidadeId);
     List<Indicacao> findByAprendizId(Long aprendizId);
+
+    /**
+     * Conta as indicações de uma oportunidade com o status informado. Usado para saber
+     * quantas vagas já foram preenchidas por aprendizes aprovados (RF17-A3).
+     *
+     * @param oportunidadeId identificador da oportunidade
+     * @param status         status procurado (ex.: {@code APROVADA})
+     * @return quantidade de indicações nesse status
+     */
+    long countByOportunidadeIdAndStatus(Long oportunidadeId, StatusIndicacao status);
     boolean existsByOportunidadeIdAndAprendizId(Long oportunidadeId, Long aprendizId);
 
     /** Busca indicações aprovadas somente nas turmas autorizadas, sem ordenação recebida do cliente.
