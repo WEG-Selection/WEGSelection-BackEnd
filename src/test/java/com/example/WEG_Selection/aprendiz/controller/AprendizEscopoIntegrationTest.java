@@ -25,9 +25,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 
 import static com.example.WEG_Selection.compartilhado.MassaDeDadosFicticia.*;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
@@ -166,5 +168,20 @@ class AprendizEscopoIntegrationTest {
     void semPermissaoRetorna403() throws Exception {
         mockMvc.perform(get("/api/v1/aprendizes/{id}", daMinhaTurma.getId()).with(como(coordenador)))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("CT-ESC-18 · ranking por média global põe aprendiz sem média por último (N-06)")
+    void rankingMediaGlobalPoeSemMediaPorUltimo() throws Exception {
+        // Dado
+        daMinhaTurma.setMediaGlobal(new BigDecimal("9.00"));
+        aprendizRepository.save(daMinhaTurma);
+        deOutroCurso.setMediaGlobal(null);
+        aprendizRepository.save(deOutroCurso);
+
+        // Quando / Então
+        mockMvc.perform(get("/api/v1/aprendizes/ranking-media-global").with(como(gestaoCtw, VISUALIZAR)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].matricula").value(contains("ESC-01", "ESC-02", "ESC-03")));
     }
 }

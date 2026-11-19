@@ -19,6 +19,7 @@ import org.mockito.ArgumentCaptor;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.mockito.ArgumentCaptor;
 
 import java.time.OffsetDateTime;
@@ -254,5 +255,68 @@ class EntrevistaServiceTest {
 
         assertThrows(RegraDeNegocioException.class, () -> entrevistaService.create(
                 new EntrevistaRequestDTO(INDICACAO_ID, null, null, null, null, null, null)));
+    }
+
+    @Test
+    @DisplayName("CT-ENT-30 · resultado final em indicação RETIRADA → 422, indicação não muda (N-13)")
+    void resultadoFinalEmIndicacaoNaoEmEntrevistaRetorna422() {
+        // Dado
+        Indicacao indicacao = indicacao(StatusIndicacao.RETIRADA);
+        prepararRegistroDeResultado(indicacao);
+
+        // Quando / Então
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.registrarResultado(
+                ENTREVISTA_ID, new ResultadoEntrevistaRequestDTO("APROVADO", null, null)));
+        assertEquals(StatusIndicacao.RETIRADA, indicacao.getStatus());
+    }
+
+    @Test
+    @DisplayName("CT-ENT-31 · reagendar entrevista já com resultado → 422 (N-13)")
+    void reagendarEntrevistaFinalizadaRetorna422() {
+        // Dado
+        Indicacao indicacao = indicacao(StatusIndicacao.APROVADA);
+        Entrevista aprovada = entrevista(indicacao);
+        aprovada.setStatus(StatusEntrevista.APROVADO);
+        when(entrevistaRepository.findById(ENTREVISTA_ID)).thenReturn(Optional.of(aprovada));
+
+        // Quando / Então
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.update(ENTREVISTA_ID,
+                new EntrevistaRequestDTO(INDICACAO_ID, null, null, "Sala 3", null, null, null)));
+        verify(entrevistaRepository, never()).save(any(Entrevista.class));
+    }
+
+    @Test
+    @DisplayName("CT-ENT-32 · reagendamento que troca a indicação → 422, nada gravado (N-13)")
+    void reagendamentoNaoTrocaAIndicacao() {
+        // Dado
+        Indicacao original = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        Indicacao outra = Indicacao.builder().id(INDICACAO_ID + 1).status(StatusIndicacao.INDICADA).build();
+        when(entrevistaRepository.findById(ENTREVISTA_ID)).thenReturn(Optional.of(entrevista(original)));
+        when(indicacaoRepository.findById(outra.getId())).thenReturn(Optional.of(outra));
+
+        // Quando / Então
+        assertThrows(RegraDeNegocioException.class, () -> entrevistaService.update(ENTREVISTA_ID,
+                new EntrevistaRequestDTO(outra.getId(), null, null, "Sala 3", null, null, null)));
+        verify(entrevistaRepository, never()).save(any(Entrevista.class));
+    }
+
+    @Test
+    @DisplayName("CT-ENT-33 · reagendamento da entrevista AGENDADA altera local e mantém a indicação (RF16-A2)")
+    void reagendamentoAlteraLocal() {
+        // Dado
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        when(entrevistaRepository.findById(ENTREVISTA_ID)).thenReturn(Optional.of(entrevista(indicacao)));
+        when(indicacaoRepository.findById(INDICACAO_ID)).thenReturn(Optional.of(indicacao));
+        when(entrevistaRepository.save(any(Entrevista.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+
+        // Quando
+        entrevistaService.update(ENTREVISTA_ID,
+                new EntrevistaRequestDTO(INDICACAO_ID, null, null, "Sala 3", null, null, null));
+
+        // Então
+        ArgumentCaptor<Entrevista> salva = ArgumentCaptor.forClass(Entrevista.class);
+        verify(entrevistaRepository).save(salva.capture());
+        assertEquals("Sala 3", salva.getValue().getLocalEntrevista());
+        assertEquals(INDICACAO_ID, salva.getValue().getIndicacao().getId());
     }
 }

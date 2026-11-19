@@ -67,6 +67,9 @@ app:
 weg-selection:
   # Endereço do front-end usado nos links dos e-mails (ex.: botão "Acessar o WEG Selection").
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  cors:
+    # Origens que o navegador pode usar para chamar a API, separadas por vírgula (NC-14).
+    origens: ${CORS_ORIGENS:http://localhost:3000}
   notificacoes:
     # E-mail de contato exibido no rodapé dos e-mails.
     email-contato: ${NOTIFICACOES_EMAIL_CONTATO:centroweg@weg.net}

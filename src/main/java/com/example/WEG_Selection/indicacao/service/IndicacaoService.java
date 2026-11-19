@@ -8,6 +8,7 @@ import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
 import com.example.WEG_Selection.aprendiz.dto.AprendizElegivelIndicacaoDTO;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
@@ -252,6 +253,13 @@ public class IndicacaoService {
 
             // Mensagem genérica do handler: não revela dados de aprendiz fora do escopo.
             throw new ForaDoEscopoException();
+        }
+
+        // RF14-A4: aprendiz inativo ou desligado não pode ser indicado (N-09). A lista de
+        // elegíveis já filtrava por ATIVO; a indicação direta e em lote não conferiam.
+        if (aprendiz.getStatus() != StatusAprendiz.ATIVO) {
+            throw new RegraDeNegocioException(
+                    "O aprendiz " + aprendiz.getNomeCompleto() + " não está ativo e não pode ser indicado.");
         }
 
         LocalDate hoje = LocalDate.now();

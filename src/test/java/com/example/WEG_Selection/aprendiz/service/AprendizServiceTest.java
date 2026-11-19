@@ -67,7 +67,8 @@ class AprendizServiceTest {
                 turmaRepository,
                 new AprendizMapper(),
                 mock(ExcelImportService.class),
-                escopoService
+                escopoService,
+                mock(LeitorPlanilhaRemota.class)
         );
 
         coordenador = new Usuario();

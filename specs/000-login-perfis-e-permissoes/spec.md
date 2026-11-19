@@ -67,6 +67,7 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 | `APROVADOS_VISUALIZAR` | | | ✔ |
 | `INDICADORES_VISUALIZAR` | ✔ | ✔ | ✔ |
 | `HISTORICO_VISUALIZAR` | | | ✔ |
+| `HISTORICO_COORDENADOR` (histórico das indicações do próprio coordenador, PR #336) | ✔ | | |
 | `USUARIO_GERENCIAR` | | | |
 
 ## 5. API

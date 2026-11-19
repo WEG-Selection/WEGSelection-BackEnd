@@ -54,6 +54,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET em docker/.env}
       DEV_ADMIN_PASSWORD: ${DEV_ADMIN_PASSWORD:?defina DEV_ADMIN_PASSWORD em docker/.env}
       MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
     ports:
       # 8081 no host para não brigar com o nginx da stack completa (docker-compose.yml usa 8080).
       - "8081:8080"

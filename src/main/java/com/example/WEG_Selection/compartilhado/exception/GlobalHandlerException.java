@@ -1,6 +1,13 @@
 package com.example.WEG_Selection.compartilhado.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -27,6 +34,8 @@ import java.util.stream.Collectors;
  */
 @RestControllerAdvice
 public class GlobalHandlerException {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalHandlerException.class);
 
     private static final String TITULO_NAO_AUTENTICADO = "Não autenticado";
     private static final String TITULO_REQUISICAO_INVALIDA = "Requisição inválida";
@@ -196,6 +205,71 @@ public class GlobalHandlerException {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> tratarViolacaoDeIntegridade(DataIntegrityViolationException excecao) {
         return conflito("Os dados informados conflitam com um registro existente.");
+    }
+
+    /**
+     * Converte conflito de versão otimista (duas gravações da mesma linha ao mesmo tempo)
+     * em {@code 409}, sem detalhe interno (NC-08).
+     *
+     * @param excecao conflito de concorrência vindo do JPA
+     * @return resposta {@code 409 application/problem+json}
+     */
+    @ExceptionHandler({OptimisticLockingFailureException.class, jakarta.persistence.OptimisticLockException.class})
+    public ResponseEntity<ProblemDetail> tratarConflitoDeConcorrencia(Exception excecao) {
+        return conflito("O registro foi alterado por outra requisição. Recarregue e tente novamente.");
+    }
+
+    /**
+     * Converte corpo JSON malformado ou com tipo errado (ex.: data ou enum inválidos) em
+     * {@code 400}, sem repassar a mensagem do parser (NC-08).
+     *
+     * @param excecao falha de leitura do corpo da requisição
+     * @return resposta {@code 400 application/problem+json}
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ProblemDetail> tratarCorpoIlegivel(HttpMessageNotReadableException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "O corpo da requisição está malformado ou tem valores em formato inválido.");
+        problema.setTitle(TITULO_REQUISICAO_INVALIDA);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
+     * Última barreira (NC-08): exceção não prevista vira {@code 500 application/problem+json}
+     * com mensagem genérica; o detalhe vai só para o log do servidor, nunca para a resposta
+     * (constituição: erro sem detalhe interno).
+     *
+     * <p>Exceções de segurança são relançadas para o Spring Security responder 401/403 como
+     * sempre; exceções do Spring MVC que já carregam o status certo (404 de rota, 405,
+     * parâmetro obrigatório ausente etc.) mantêm esse status.</p>
+     *
+     * @param excecao exceção não tratada pelos handlers acima
+     * @return resposta {@code problem+json} com o status adequado
+     * @throws Exception a própria exceção, quando for de autenticação ou autorização
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> tratarInesperada(Exception excecao) throws Exception {
+        if (excecao instanceof AccessDeniedException || excecao instanceof AuthenticationException) {
+            throw excecao;
+        }
+        if (excecao instanceof ErrorResponse erro) {
+            return ResponseEntity.status(erro.getStatusCode())
+                    .headers(erro.getHeaders())
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(erro.getBody());
+        }
+
+        log.error("Erro inesperado ao processar a requisição", excecao);
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Ocorreu um erro interno. Tente novamente mais tarde.");
+        problema.setTitle("Erro interno");
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
     }
 
     private ResponseEntity<ProblemDetail> conflito(String detalhe) {

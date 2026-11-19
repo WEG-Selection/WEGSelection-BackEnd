@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.compartilhado.security;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -290,8 +289,7 @@ class ControleDeAcessoIntegrationTest {
     // ------------------------------------------------------------------ CORS (NC-14)
 
     @Test
-    @NaoConformidade("NC-14")
-    @DisplayName("CT-SEG-10 · [NC-14] preflight de origem desconhecida não recebe Access-Control-Allow-Origin")
+    @DisplayName("CT-SEG-10 · preflight de origem desconhecida não recebe Access-Control-Allow-Origin")
     void naoDeveLiberarCorsParaOrigemDesconhecida() throws Exception {
         mockMvc.perform(options("/api/v1/indicacoes")
                         .header(HttpHeaders.ORIGIN, "https://site-malicioso.test")
@@ -300,8 +298,7 @@ class ControleDeAcessoIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-14")
-    @DisplayName("CT-SEG-11 · [NC-14] preflight de PATCH do front-end é aceito (rotas PATCH existem na API)")
+    @DisplayName("CT-SEG-11 · preflight de PATCH do front-end é aceito (rotas PATCH existem na API)")
     void deveLiberarPatchNoPreflightDoFrontEnd() throws Exception {
         mockMvc.perform(options("/api/v1/alocacoes/1")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")

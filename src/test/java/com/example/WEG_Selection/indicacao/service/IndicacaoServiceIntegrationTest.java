@@ -2,6 +2,7 @@ package com.example.WEG_Selection.indicacao.service;
 
 import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -356,5 +357,20 @@ class IndicacaoServiceIntegrationTest {
 
         assertThatThrownBy(() -> indicacaoService.criarIndicacao(new IndicacaoRequestDTO(987_654L, aprendiz.getId())))
                 .isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    @DisplayName("CT-TRX-09 · aprendiz INATIVO não pode ser indicado → 422 e nada é gravado (RF14-A4, N-09)")
+    void naoDeveIndicarAprendizInativo() {
+        // Dado
+        aprendiz.setStatus(StatusAprendiz.INATIVO);
+        aprendizRepository.save(aprendiz);
+        autenticarCoordenador();
+
+        // Quando / Então
+        assertThatThrownBy(() -> indicacaoService.criarIndicacao(new IndicacaoRequestDTO(oportunidade.getId(), aprendiz.getId())))
+                .isInstanceOf(RegraDeNegocioException.class)
+                .hasMessageContaining("não está ativo");
+        assertThat(indicacoesDaOportunidade()).isEmpty();
     }
 }
