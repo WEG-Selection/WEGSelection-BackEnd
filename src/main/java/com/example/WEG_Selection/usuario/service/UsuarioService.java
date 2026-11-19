@@ -2,6 +2,7 @@ package com.example.WEG_Selection.usuario.service;
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
@@ -33,6 +34,7 @@ public class UsuarioService {
     private final UnidadeRepository unidadeRepository;
     private final UsuarioMapper usuarioMapper;
     private final PasswordEncoder passwordEncoder;
+    private final NotificacaoService notificacaoService;
 
     /**
      * Lista colaboradores de forma paginada.
@@ -66,6 +68,10 @@ public class UsuarioService {
      * <p>Cria o vínculo com a unidade quando informada. Cada perfil passa a poder fazer login
      * com as credenciais cadastradas, pois a senha é persistida de forma verificável.</p>
      *
+     * <p>Após a confirmação da transação, o novo usuário recebe o e-mail de apresentação
+     * do WEG Selection com o login e a senha pré-cadastrada. A senha em texto puro só
+     * existe em memória para montar esse e-mail; não é gravada nem registrada em log.</p>
+     *
      * @param request dados do cadastro (nome, e-mail, senha, matrícula, perfil e unidade)
      * @return o colaborador criado
      * @throws RecursoNaoEncontradoException se a unidade informada não existir
@@ -82,6 +88,9 @@ public class UsuarioService {
         }
 
         usuario = usuarioRepository.save(usuario);
+
+        notificacaoService.notificarUsuarioCadastrado(usuario.getId(), request.senha());
+
         return usuarioMapper.toResponse(usuario);
     }
 

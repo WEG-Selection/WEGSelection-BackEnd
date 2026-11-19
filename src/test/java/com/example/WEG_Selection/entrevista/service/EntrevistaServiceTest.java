@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -41,6 +43,7 @@ class EntrevistaServiceTest {
     private EntrevistaRepository entrevistaRepository;
     private ResultadoEntrevistaRepository resultadoEntrevistaRepository;
     private IndicacaoRepository indicacaoRepository;
+    private NotificacaoService notificacaoService;
     private EntrevistaService entrevistaService;
 
     @BeforeEach
@@ -50,7 +53,7 @@ class EntrevistaServiceTest {
         indicacaoRepository = mock(IndicacaoRepository.class);
         UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
         EntrevistaMapper entrevistaMapper = mock(EntrevistaMapper.class);
-        NotificacaoService notificacaoService = mock(NotificacaoService.class);
+        notificacaoService = mock(NotificacaoService.class);
 
         entrevistaService = new EntrevistaService(
                 entrevistaRepository,
@@ -92,6 +95,8 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
 
         assertEquals(StatusIndicacao.APROVADA, indicacao.getStatus());
+        verify(notificacaoService).notificarAprendizAprovado(INDICACAO_ID);
+        verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
     }
 
     @Test
@@ -103,6 +108,8 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("REPROVADO", "Perfil incompatível.", null));
 
         assertEquals(StatusIndicacao.REPROVADA, indicacao.getStatus());
+        verify(notificacaoService).notificarAprendizReprovado(INDICACAO_ID);
+        verify(notificacaoService, never()).notificarAprendizAprovado(INDICACAO_ID);
     }
 
     @Test
@@ -114,6 +121,8 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("PENDENTE", "Aguardando retorno.", null));
 
         assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+        verify(notificacaoService, never()).notificarAprendizAprovado(INDICACAO_ID);
+        verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
     }
 
     @Test

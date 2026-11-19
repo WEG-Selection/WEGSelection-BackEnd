@@ -26,7 +26,8 @@ import java.time.OffsetDateTime;
 
 /**
  * Serviço de consulta, agendamento, atualização e registro de resultado das entrevistas.
- * O agendamento notifica os envolvidos; o resultado marca a entrevista como concluída.
+ * O agendamento notifica os envolvidos; o resultado marca a entrevista como concluída e
+ * avisa o aprendiz por e-mail quando ele é aprovado ou reprovado.
  *
  * <p>Atende RF16-A1, RF16-A2 e RF16-A3
  * (specs/005-indicacoes-entrevistas-alocacao).</p>
@@ -197,6 +198,7 @@ public class EntrevistaService {
         entrevista.setStatus("CONCLUIDA");
 
         atualizarStatusIndicacao(entrevista.getIndicacao(), resultadoNormalizado);
+        notificarResultado(entrevista.getIndicacao(), resultadoNormalizado);
 
         entrevista = entrevistaRepository.save(entrevista);
         return entrevistaMapper.toResponse(entrevista);
@@ -211,6 +213,26 @@ public class EntrevistaService {
                     "Resultado inválido: use APROVADO, REPROVADO ou PENDENTE.");
         }
         return normalizado;
+    }
+
+    /**
+     * Dispara o e-mail de aprovação ou de reprovação para o aprendiz. Resultado
+     * {@code PENDENTE} não gera notificação.
+     *
+     * @param indicacao indicação avaliada
+     * @param resultado resultado normalizado da entrevista
+     */
+    private void notificarResultado(Indicacao indicacao, String resultado) {
+        if (indicacao == null || indicacao.getId() == null) {
+            return;
+        }
+
+        switch (resultado) {
+            case "APROVADO" -> notificacaoService.notificarAprendizAprovado(indicacao.getId());
+            case "REPROVADO" -> notificacaoService.notificarAprendizReprovado(indicacao.getId());
+            default -> {
+            }
+        }
     }
 
     private void atualizarStatusIndicacao(Indicacao indicacao, String resultado) {

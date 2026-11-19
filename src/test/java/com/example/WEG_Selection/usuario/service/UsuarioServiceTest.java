@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.usuario.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.unidade.mapper.UnidadeMapper;
@@ -53,7 +54,8 @@ class UsuarioServiceTest {
         unidadeRepository = mock(UnidadeRepository.class);
         passwordEncoder = new BCryptPasswordEncoder();
         usuarioService = new UsuarioService(
-                usuarioRepository, unidadeRepository, new UsuarioMapper(new UnidadeMapper()), passwordEncoder);
+                usuarioRepository, unidadeRepository, new UsuarioMapper(new UnidadeMapper()), passwordEncoder,
+                mock(NotificacaoService.class));
     }
 
     private UsuarioRequestDTO request(Role role) {

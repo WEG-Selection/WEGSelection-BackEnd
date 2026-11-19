@@ -4,6 +4,7 @@ import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
 import com.example.WEG_Selection.oportunidade.mapper.OportunidadeMapper;
@@ -38,6 +39,7 @@ public class OportunidadeService {
     private final AprendizRepository aprendizRepository;
     private final OportunidadeMapper oportunidadeMapper;
     private final AprendizMapper aprendizMapper;
+    private final NotificacaoService notificacaoService;
 
     /**
      * Lista oportunidades de forma paginada, aplicando os filtros informados.
@@ -86,7 +88,7 @@ public class OportunidadeService {
 
     /**
      * Cadastra uma oportunidade com os dados, requisitos, criador e coordenadores
-     * informados.
+     * informados e, após a confirmação da transação, avisa os coordenadores por e-mail.
      *
      * @param request dados da oportunidade
      * @return oportunidade criada convertida em DTO
@@ -100,6 +102,8 @@ public class OportunidadeService {
         oportunidade.setCriadoPor(obterUsuarioAutenticado());
         oportunidade.setStatusOportunidade(StatusOportunidade.ABERTA);
         oportunidade = oportunidadeRepository.save(oportunidade);
+
+        notificacaoService.notificarNovaOportunidade(oportunidade.getId());
 
         return oportunidadeMapper.toResponse(oportunidade);
     }
