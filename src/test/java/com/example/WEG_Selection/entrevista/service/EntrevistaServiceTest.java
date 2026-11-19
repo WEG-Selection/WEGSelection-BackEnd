@@ -13,6 +13,7 @@ import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import org.mockito.ArgumentCaptor;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -108,6 +109,46 @@ class EntrevistaServiceTest {
         assertEquals(StatusEntrevista.APROVADO, captor.getValue().getStatus());
         verify(notificacaoService).notificarAprendizAprovado(INDICACAO_ID);
         verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
+    }
+
+    private Oportunidade oportunidadeComVagas(int vagas) {
+        Oportunidade oportunidade = Oportunidade.builder()
+                .id(40L)
+                .quantidadeVagas(vagas)
+                .statusOportunidade(StatusOportunidade.ABERTA)
+                .build();
+        when(oportunidadeRepository.findById(40L)).thenReturn(Optional.of(oportunidade));
+        return oportunidade;
+    }
+
+    @Test
+    void rf17_a3_aprovacao_que_preenche_as_vagas_finaliza_a_oportunidade() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        indicacao.setOportunidadeId(40L);
+        prepararRegistroDeResultado(indicacao);
+        Oportunidade oportunidade = oportunidadeComVagas(2);
+        when(indicacaoRepository.countByOportunidadeIdAndStatus(40L, StatusIndicacao.APROVADA)).thenReturn(2L);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
+
+        assertEquals(StatusOportunidade.FINALIZADA, oportunidade.getStatusOportunidade());
+        verify(oportunidadeRepository).save(oportunidade);
+    }
+
+    @Test
+    void rf17_a3_aprovacao_com_vagas_restantes_mantem_a_oportunidade_aberta() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        indicacao.setOportunidadeId(40L);
+        prepararRegistroDeResultado(indicacao);
+        Oportunidade oportunidade = oportunidadeComVagas(3);
+        when(indicacaoRepository.countByOportunidadeIdAndStatus(40L, StatusIndicacao.APROVADA)).thenReturn(1L);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
+
+        assertEquals(StatusOportunidade.ABERTA, oportunidade.getStatusOportunidade());
+        verify(oportunidadeRepository, never()).save(any(Oportunidade.class));
     }
 
     @Test

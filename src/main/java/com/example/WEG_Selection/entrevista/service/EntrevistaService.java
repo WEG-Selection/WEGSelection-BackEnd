@@ -16,6 +16,7 @@ import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -217,6 +218,9 @@ public class EntrevistaService {
         }
 
         atualizarStatusIndicacao(entrevista.getIndicacao(), resultadoNormalizado);
+        if ("APROVADO".equals(resultadoNormalizado)) {
+            finalizarOportunidadeSeVagasPreenchidas(entrevista.getIndicacao());
+        }
         notificarResultado(entrevista.getIndicacao(), resultadoNormalizado);
 
         entrevista = entrevistaRepository.save(entrevista);
@@ -273,6 +277,35 @@ public class EntrevistaService {
             default -> {
             }
         }
+    }
+
+    /**
+     * Finaliza a oportunidade quando o número de aprendizes aprovados alcança a quantidade
+     * de vagas. Oportunidade finalizada sai da listagem padrão e só aparece ao filtrar pelo
+     * status {@code FINALIZADA}.
+     *
+     * <p>Atende RF17-A3 (specs/005-indicacoes-entrevistas-alocacao).</p>
+     *
+     * @param indicacao indicação recém-aprovada
+     */
+    private void finalizarOportunidadeSeVagasPreenchidas(Indicacao indicacao) {
+        if (indicacao == null || indicacao.getOportunidadeId() == null) {
+            return;
+        }
+
+        oportunidadeRepository.findById(indicacao.getOportunidadeId()).ifPresent(oportunidade -> {
+            Integer vagas = oportunidade.getQuantidadeVagas();
+            if (vagas == null || vagas < 1 || oportunidade.getStatusOportunidade() == StatusOportunidade.FINALIZADA) {
+                return;
+            }
+
+            long aprovados = indicacaoRepository.countByOportunidadeIdAndStatus(
+                    oportunidade.getId(), StatusIndicacao.APROVADA);
+            if (aprovados >= vagas) {
+                oportunidade.setStatusOportunidade(StatusOportunidade.FINALIZADA);
+                oportunidadeRepository.save(oportunidade);
+            }
+        });
     }
 
     private void atualizarStatusIndicacao(Indicacao indicacao, String resultado) {

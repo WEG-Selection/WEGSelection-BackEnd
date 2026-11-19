@@ -38,7 +38,7 @@ INDICADA | EM_ENTREVISTA → RETIRADA (cancelamento)
 **RF17 — Alocação**
 - **RF17-A1** `POST /indicacoes/{id}/alocacao` só para indicação `APROVADA`; uma por indicação; aprendiz passa a `ALOCADO`.
 - **RF17-A2** `PATCH /alocacoes/{id}` atualiza área, data, responsável e status (`ATIVA` → `ENCERRADA` | `CANCELADA`); encerrar/cancelar devolve o aprendiz a `SEM_OPORTUNIDADE`.
-- **RF17-A3** Quando as vagas aprovadas igualam `quantidade_vagas`, a oportunidade vai a `FINALIZADA`. **[CONFIRMAR]**
+- **RF17-A3** Quando as vagas aprovadas igualam `quantidade_vagas`, a oportunidade vai a `FINALIZADA`. Conta como vaga aprovada a indicação `APROVADA` (resultado `APROVADO` na entrevista); a verificação ocorre ao registrar o resultado. Confirmado pelo time em 19/11/2026. Oportunidade `FINALIZADA` sai da listagem padrão e só aparece ao filtrar por status.
 
 **Aprovados (telas)**
 - **RF15-A4** `GET /aprovados` lista indicações `APROVADA` (título da vaga e nome do aprendiz) com filtros `busca`, `turmaId`, `cursoId`, `turno` e o 4º filtro **[CONFIRMAR]**; `GET /aprovados/{indicacaoId}` traz aprendiz, vaga, dados da contratação (CPF mascarado) e o bloco `porQueIndicado` (score, composição, requisitos, quem indicou e quando).
