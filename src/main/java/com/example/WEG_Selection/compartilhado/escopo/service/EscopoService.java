@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Regra única de escopo do usuário: define quais dados o usuário autenticado pode
@@ -23,6 +24,12 @@ import java.util.List;
  * ({@code turma.gestor_id}). O vínculo em {@code usuario_turma} <strong>não</strong> define escopo: ele é apenas um
  * cadastro de vínculo. A regra fica centralizada neste componente, sem espalhar
  * verificações pelas funcionalidades.</p>
+ *
+ * <p><strong>Aprendizes:</strong> o coordenador vê os aprendizes dos <em>cursos</em> das
+ * suas turmas (o curso é derivado das turmas, RF02-A6); {@code GESTAO_CTW} e
+ * {@code ADMINISTRADOR} veem todos (ver {@link #leTodosOsAprendizes(Usuario)}). Operações
+ * sobre a turma em si (editar, cadastrar aprendiz, ranking da turma) continuam exigindo
+ * que o usuário seja responsável pela turma.</p>
  *
  * <p>O {@code ADMINISTRADOR} tem acesso total (escopo de leitura amplo), mas o
  * endpoint continua exigindo o <em>código</em> da permissão: esta é uma regra
@@ -74,7 +81,7 @@ public class EscopoService {
             return false;
         }
 
-        if (acessoTotal(usuario)) {
+        if (leTodosOsAprendizes(usuario)) {
             return true;
         }
 
@@ -83,7 +90,50 @@ public class EscopoService {
             return false;
         }
 
-        return usuarioResponsavelPelaTurma(usuario, turma);
+        if (usuarioResponsavelPelaTurma(usuario, turma)) {
+            return true;
+        }
+
+        return turma.getCurso() != null
+                && cursoIdsNoEscopo(usuario).contains(turma.getCurso().getId());
+    }
+
+    /**
+     * Indica se o usuário lê os aprendizes de todas as turmas, sem recorte por curso.
+     *
+     * <p>Decisão do time (19/11/2026): {@code ADMINISTRADOR} e {@code GESTAO_CTW} veem
+     * todos os aprendizes; o coordenador vê só os dos cursos das suas turmas. O
+     * {@code AUTOR_PROCESSO} continua vendo todos, como já acontecia na listagem e no
+     * detalhe, até o time decidir o escopo dele <strong>[CONFIRMAR]</strong>.</p>
+     *
+     * @param usuario usuário autenticado
+     * @return {@code true} quando não há recorte de escopo sobre aprendizes
+     */
+    public boolean leTodosOsAprendizes(Usuario usuario) {
+        if (usuario == null || usuario.getRole() == null) {
+            return false;
+        }
+        return switch (usuario.getRole()) {
+            case ADMINISTRADOR, GESTAO_CTW, AUTOR_PROCESSO -> true;
+            case COORDENADOR -> false;
+        };
+    }
+
+    /**
+     * Lista os cursos no escopo do usuário: os cursos das turmas que ele coordena ou
+     * gere. O curso é derivado das turmas (RF02-A6); sem turmas, o conjunto é vazio e o
+     * usuário não vê dados de aprendiz.
+     *
+     * @param usuario usuário autenticado
+     * @return ids dos cursos no escopo, ou conjunto vazio
+     */
+    @Transactional(readOnly = true)
+    public Set<Long> cursoIdsNoEscopo(Usuario usuario) {
+        if (usuario == null || usuario.getId() == null) {
+            return Set.of();
+        }
+        Set<Long> cursoIds = turmaRepository.findCursoIdsDoResponsavel(usuario.getId());
+        return cursoIds == null ? Set.of() : cursoIds;
     }
 
     /**

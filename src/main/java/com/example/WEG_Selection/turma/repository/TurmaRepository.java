@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Acesso a dados das turmas, incluindo a consulta filtrada de GET /turmas e a
@@ -41,6 +42,19 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
      * @return turmas atribuídas ao gestor
      */
     List<Turma> findAllByGestorId(Long gestorId);
+
+    /**
+     * Lista os cursos das turmas que o usuário coordena ou gere. É deste conjunto que sai
+     * o escopo de aprendizes do coordenador: "o curso é derivado das turmas" (RF02-A6).
+     *
+     * @param usuarioId id do usuário autenticado
+     * @return ids distintos dos cursos dessas turmas
+     */
+    @Query("""
+        SELECT DISTINCT t.curso.id FROM Turma t
+        WHERE t.coordenador.id = :usuarioId OR t.gestor.id = :usuarioId
+        """)
+    Set<Long> findCursoIdsDoResponsavel(@Param("usuarioId") Long usuarioId);
 
     /**
      * Indica se já existe turma com o código, sem diferenciar maiúsculas, para a regra de
