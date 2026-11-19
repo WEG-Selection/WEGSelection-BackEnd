@@ -39,6 +39,7 @@ class EscopoServiceTest {
     private EscopoService escopoService;
 
     private Usuario coordenador;
+    private Usuario gestor;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +51,11 @@ class EscopoServiceTest {
         coordenador.setId(3L);
         coordenador.setNome("Maria Souza");
         coordenador.setRole(Role.COORDENADOR);
+
+        gestor = new Usuario();
+        gestor.setId(4L);
+        gestor.setNome("Gestor CTW");
+        gestor.setRole(Role.GESTAO_CTW);
     }
 
     private Usuario outroCoordenador() {
@@ -88,6 +94,34 @@ class EscopoServiceTest {
     }
 
     @Test
+    void rf21_a4_gestor_ctw_acessa_aprendiz_de_turma_gerida() {
+        Turma turma = Turma.builder().id(100L).codigo("MI80").ano(2026)
+                .coordenador(outroCoordenador()).gestor(gestor).build();
+        Aprendiz aprendiz = Aprendiz.builder().id(APRENDIZ_ID).nomeCompleto("Aprendiz fictício")
+                .turma(turma).build();
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+
+        Aprendiz resultado = escopoService.exigirAprendizNoEscopo(gestor, APRENDIZ_ID);
+
+        assertEquals(APRENDIZ_ID, resultado.getId());
+    }
+
+    @Test
+    void rf21_a4_gestor_ctw_nao_acessa_aprendiz_de_turma_de_outro_gestor() {
+        Usuario outroGestor = new Usuario();
+        outroGestor.setId(11L);
+        outroGestor.setRole(Role.GESTAO_CTW);
+        Turma turma = Turma.builder().id(100L).codigo("MI80").ano(2026)
+                .gestor(outroGestor).build();
+        Aprendiz aprendiz = Aprendiz.builder().id(APRENDIZ_ID).nomeCompleto("Aprendiz fictício")
+                .turma(turma).build();
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+
+        assertThrows(ForaDoEscopoException.class,
+                () -> escopoService.exigirAprendizNoEscopo(gestor, APRENDIZ_ID));
+    }
+
+    @Test
     void rf05_a4_administrador_acessa_a_aprendiz_de_outra_turma() {
         Usuario administrador = new Usuario();
         administrador.setId(1L);
@@ -118,6 +152,15 @@ class EscopoServiceTest {
 
         assertEquals(List.of(100L, 200L), turmas);
         verify(turmaRepository).findAllByCoordenadorId(3L);
+    }
+
+    @Test
+    void rf21_a4_escopo_do_gestor_inclui_suas_turmas_geridas() {
+        Turma turmaGerida = Turma.builder().id(300L).codigo("MI82").ano(2026).build();
+        when(turmaRepository.findAllByGestorId(gestor.getId())).thenReturn(List.of(turmaGerida));
+
+        assertEquals(List.of(300L), escopoService.turmaIdsNoEscopo(gestor));
+        verify(turmaRepository).findAllByGestorId(gestor.getId());
     }
 
     @Test

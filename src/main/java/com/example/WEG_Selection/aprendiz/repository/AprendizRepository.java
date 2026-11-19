@@ -51,7 +51,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     List<Aprendiz> findByStatus(String status);
 
     /**
-     * Busca um aprendiz carregando a turma e o coordenador dela.
+     * Busca um aprendiz carregando a turma e seus responsáveis.
      *
      * @param id identificador do aprendiz
      * @return aprendiz com turma e coordenador carregados, se existir
@@ -60,6 +60,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
         SELECT a FROM Aprendiz a
         JOIN FETCH a.turma t
         LEFT JOIN FETCH t.coordenador
+        LEFT JOIN FETCH t.gestor
         WHERE a.id = :id
     """)
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);

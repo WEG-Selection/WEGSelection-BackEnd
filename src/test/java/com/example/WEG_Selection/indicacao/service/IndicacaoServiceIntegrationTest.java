@@ -8,6 +8,11 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.curso.repository.CursoRepository;
+import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
+import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
+import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
+import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
+import com.example.WEG_Selection.entrevista.service.EntrevistaService;
 import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
 import com.example.WEG_Selection.indicacao.dto.IndicacaoBatchRequestDTO;
 import com.example.WEG_Selection.indicacao.dto.IndicacaoRequestDTO;
@@ -15,7 +20,10 @@ import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
+import com.example.WEG_Selection.oportunidade.service.OportunidadeService;
 import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import com.example.WEG_Selection.unidade.model.Unidade;
@@ -23,6 +31,7 @@ import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,8 +47,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -108,6 +120,8 @@ class IndicacaoServiceIntegrationTest {
     }
 
     @Autowired private IndicacaoService indicacaoService;
+    @Autowired private OportunidadeService oportunidadeService;
+    @Autowired private EntrevistaService entrevistaService;
     @Autowired private IndicacaoRepository indicacaoRepository;
     @Autowired private AlocacaoRepository alocacaoRepository;
     @Autowired private OportunidadeRepository oportunidadeRepository;
@@ -116,6 +130,10 @@ class IndicacaoServiceIntegrationTest {
     @Autowired private CursoRepository cursoRepository;
     @Autowired private UnidadeRepository unidadeRepository;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private EntrevistaRepository entrevistaRepository;
+    @Autowired private ResultadoEntrevistaRepository resultadoEntrevistaRepository;
+    @Autowired private JdbcTemplate jdbcTemplate;
+    @MockitoBean private NotificacaoService notificacaoService;
 
     private Usuario coordenador;
     private Aprendiz aprendiz;
@@ -135,6 +153,8 @@ class IndicacaoServiceIntegrationTest {
     void limparBanco() {
         BARREIRA.set(null);
         SecurityContextHolder.clearContext();
+        resultadoEntrevistaRepository.deleteAllInBatch();
+        entrevistaRepository.deleteAllInBatch();
         alocacaoRepository.deleteAllInBatch();
         indicacaoRepository.deleteAllInBatch();
         oportunidadeRepository.deleteAllInBatch();
@@ -147,8 +167,12 @@ class IndicacaoServiceIntegrationTest {
 
     /** Autentica o coordenador na thread atual, como o filtro JWT faz em produção. */
     private void autenticarCoordenador() {
+        autenticarComo(coordenador, "INDICACAO_CRIAR");
+    }
+
+    private void autenticarComo(Usuario usuario, String permissao) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
-                coordenador, null, List.of(new SimpleGrantedAuthority("INDICACAO_CRIAR"))));
+                usuario, null, List.of(new SimpleGrantedAuthority(permissao))));
     }
 
     /**
@@ -180,6 +204,47 @@ class IndicacaoServiceIntegrationTest {
 
     private List<Indicacao> indicacoesDaOportunidade() {
         return indicacaoRepository.findByOportunidadeId(oportunidade.getId());
+    }
+
+    @Test
+    @DisplayName("RF08-A1 · RF14-A1 · RF16-A1/A3 · RF17-A1 · RF21-A1 · fluxo oportunidade até alocação")
+    void rf08_rf14_rf16_rf17_rf21_fluxo_completo_da_oportunidade_a_alocacao() {
+        Usuario autor = usuarioRepository.save(usuario("autor-fluxo", Role.AUTOR_PROCESSO,
+                coordenador.getUnidade()));
+        autenticarComo(autor, "OPORTUNIDADE_CRIAR");
+
+        var criada = oportunidadeService.create(new OportunidadeRequestDTO(
+                "Oportunidade fictícia do fluxo", "Vaga criada para teste integrado.", 1,
+                "Tecnologia", "Unidade fictícia", TurnoOportunidade.PRIMEIRO_TURNO,
+                LocalDate.now(), LocalDate.now().plusDays(30), null, null, null, List.of()));
+        assertThat(criada.id()).isNotNull();
+
+        autenticarCoordenador();
+        var indicacaoCriada = indicacaoService.criarIndicacao(
+                new IndicacaoRequestDTO(criada.id(), aprendiz.getId()));
+        assertThat(indicacaoCriada.status()).isEqualTo(StatusIndicacao.INDICADA);
+
+        var entrevistaAgendada = entrevistaService.create(new EntrevistaRequestDTO(
+                indicacaoCriada.id(), coordenador.getId(), OffsetDateTime.now().plusDays(1),
+                "Sala fictícia 1", null, "Entrevista de teste integrado", null));
+        assertThat(entrevistaAgendada.id()).isNotNull();
+        assertThat(entrevistaAgendada.status()).isEqualTo("AGENDADA");
+        assertThat(indicacaoRepository.findById(indicacaoCriada.id()).orElseThrow().getStatus())
+                .isEqualTo(StatusIndicacao.EM_ENTREVISTA);
+
+        entrevistaService.registrarResultado(entrevistaAgendada.id(),
+                new ResultadoEntrevistaRequestDTO("APROVADO", "Aprovado no cenário fictício.", coordenador.getId()));
+        assertThat(indicacaoRepository.findById(indicacaoCriada.id()).orElseThrow().getStatus())
+                .isEqualTo(StatusIndicacao.APROVADA);
+
+        var alocacao = indicacaoService.alocar(indicacaoCriada.id(),
+                new CriarAlocacaoRequestDTO("Setor fictício", LocalDate.now().plusDays(2), null, null));
+        assertThat(alocacao.status()).isEqualTo(com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao.ATIVA);
+        assertThat(alocacaoRepository.existsByIndicacaoId(indicacaoCriada.id())).isTrue();
+        List<String> eventosHistorico = jdbcTemplate.query(
+                "SELECT evento FROM historico_processo WHERE entidade_tipo = ? AND entidade_id = ?",
+                (rs, row) -> rs.getString("evento"), "INDICACAO", indicacaoCriada.id());
+        assertThat(eventosHistorico).contains("INDICACAO_CRIADA", "ALOCACAO_CRIADA");
     }
 
     @Test
@@ -258,7 +323,14 @@ class IndicacaoServiceIntegrationTest {
                 indicacao(oportunidade.getId(), aprendiz, coordenador, StatusIndicacao.APROVADA));
         CriarAlocacaoRequestDTO pedido = new CriarAlocacaoRequestDTO("Manutenção Elétrica", LocalDate.now().plusDays(10), null, null);
 
-        List<Throwable> falhas = executarSimultaneamente(2, () -> indicacaoService.alocar(aprovada.getId(), pedido));
+        List<Throwable> falhas = executarSimultaneamente(2, () -> {
+            autenticarCoordenador();
+            try {
+                return indicacaoService.alocar(aprovada.getId(), pedido);
+            } finally {
+                SecurityContextHolder.clearContext();
+            }
+        });
 
         assertThat(alocacaoRepository.findAll())
                 .as("alocações gravadas para a mesma indicação")
