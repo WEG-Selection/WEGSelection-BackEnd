@@ -14,6 +14,8 @@ import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
+import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -42,6 +44,7 @@ public class EntrevistaService {
     private final UsuarioRepository usuarioRepository;
     private final EntrevistaMapper entrevistaMapper;
     private final NotificacaoService notificacaoService;
+    private final OportunidadeRepository oportunidadeRepository;
 
     /**
      * Lista entrevistas de forma paginada, convertendo cada entidade no DTO de saída.
@@ -102,6 +105,7 @@ public class EntrevistaService {
         Entrevista entrevista = Entrevista.builder()
                 .indicacao(indicacao)
                 .agendadoPor(agendadoPor)
+                .gestor(gestorDaEntrevista(request.gestor(), indicacao))
                 .dataHora(request.dataHora())
                 .localEntrevista(request.localEntrevista())
                 .observacao(request.observacao())
@@ -145,6 +149,7 @@ public class EntrevistaService {
 
         entrevista.setIndicacao(indicacao);
         entrevista.setAgendadoPor(agendadoPor);
+        entrevista.setGestor(gestorDaEntrevista(request.gestor(), indicacao));
         entrevista.setDataHora(request.dataHora());
         entrevista.setLocalEntrevista(request.localEntrevista());
         entrevista.setObservacao(request.observacao());
@@ -202,6 +207,27 @@ public class EntrevistaService {
 
         entrevista = entrevistaRepository.save(entrevista);
         return entrevistaMapper.toResponse(entrevista);
+    }
+
+    /**
+     * Define quem conduz a entrevista: o nome informado no agendamento ou, sem ele, o
+     * responsável cadastrado na oportunidade da indicação (gestor da fábrica).
+     *
+     * @param informado nome enviado na requisição, pode ser vazio
+     * @param indicacao indicação da entrevista
+     * @return nome do gestor, ou {@code null} se nenhum estiver disponível
+     */
+    private String gestorDaEntrevista(String informado, Indicacao indicacao) {
+        if (informado != null && !informado.isBlank()) {
+            return informado.strip();
+        }
+        if (indicacao == null || indicacao.getOportunidadeId() == null) {
+            return null;
+        }
+        return oportunidadeRepository.findById(indicacao.getOportunidadeId())
+                .map(Oportunidade::getResponsavelNome)
+                .filter(nome -> !nome.isBlank())
+                .orElse(null);
     }
 
     private String normalizarResultado(String resultado) {

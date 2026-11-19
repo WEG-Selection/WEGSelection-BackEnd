@@ -63,5 +63,12 @@ public record OportunidadeResponseDTO(
         PerfilPesos perfilPesos,
 
         @Schema(description = "Requisitos estruturados da vaga.")
-        List<OportunidadeRequisitoDTO> requisitos
+        List<OportunidadeRequisitoDTO> requisitos,
+
+        @Schema(description = "Nome do responsável pela vaga na fábrica (gestor da área).",
+                example = "Gestor Fictício")
+        String responsavelNome,
+
+        @Schema(description = "E-mail do responsável pela vaga na fábrica.", example = "gestor@ficticio.test")
+        String responsavelEmail
 ) {}

@@ -8,6 +8,7 @@ import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.turma.model.enums.Turno;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -60,5 +61,16 @@ public record OportunidadeRequestDTO(
         PerfilPesos perfilPesos,
 
         @Schema(description = "Requisitos da vaga; numa edição substituem todos os atuais (RF08-A2).")
-        List<@Valid OportunidadeRequisitoRequestDTO> requisitos
+        List<@Valid OportunidadeRequisitoRequestDTO> requisitos,
+
+        @Schema(description = "Nome do responsável pela vaga na fábrica (gestor da área). Opcional.",
+                example = "Gestor Fictício")
+        @Size(max = 150, message = "O nome do responsável deve ter no máximo 150 caracteres")
+        String responsavelNome,
+
+        @Schema(description = "E-mail do responsável pela vaga na fábrica. Opcional.",
+                example = "gestor@ficticio.test")
+        @Email(message = "O e-mail do responsável é inválido")
+        @Size(max = 254, message = "O e-mail do responsável deve ter no máximo 254 caracteres")
+        String responsavelEmail
 ) {}

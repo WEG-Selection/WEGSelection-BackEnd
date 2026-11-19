@@ -77,7 +77,7 @@ class OportunidadeServiceTest {
         return new OportunidadeRequestDTO(
                 "Vaga Fictícia", "Descrição fictícia", 2, "Manutenção", "Parque Fabril Fictício",
                 TurnoOportunidade.PRIMEIRO_TURNO, LocalDate.of(2026, 11, 10), LocalDate.of(2026, 12, 10),
-                null, status, null, null);
+                null, status, null, null, "  Gestor Fictício  ", "gestor@ficticio.test");
     }
 
     private static Usuario autenticarAutor() {
@@ -104,6 +104,22 @@ class OportunidadeServiceTest {
         assertThat(salva.getValue().getQuantidadeVagas()).isEqualTo(2);
         assertThat(salva.getValue().getCriadoPor()).isSameAs(autor);
         assertThat(salva.getValue().getStatusOportunidade()).isEqualTo(StatusOportunidade.ABERTA);
+    }
+
+    @Test
+    @DisplayName("CT-SVC-04 · cadastro grava o responsável da vaga (gestor da fábrica) sem espaços extras")
+    void deveGravarResponsavelDaVaga() {
+        // Dado
+        autenticarAutor();
+
+        // Quando
+        oportunidadeService.create(request(StatusOportunidade.ABERTA));
+
+        // Então
+        ArgumentCaptor<Oportunidade> salva = ArgumentCaptor.forClass(Oportunidade.class);
+        verify(oportunidadeRepository).save(salva.capture());
+        assertThat(salva.getValue().getResponsavelNome()).isEqualTo("Gestor Fictício");
+        assertThat(salva.getValue().getResponsavelEmail()).isEqualTo("gestor@ficticio.test");
     }
 
     @Test

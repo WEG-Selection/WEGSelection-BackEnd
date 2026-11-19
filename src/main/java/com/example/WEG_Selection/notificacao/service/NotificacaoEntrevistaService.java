@@ -19,10 +19,14 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * Monta e envia o e-mail de entrevista agendada.
+ *
+ * <p>O e-mail traz o título da vaga, o gestor responsável pela vaga na fábrica e quem
+ * conduz a entrevista.</p>
  *
  * <p>Destinatário principal: o aprendiz. Em cópia: o coordenador vinculado à turma do
  * aprendiz (ou, na falta dele, o coordenador que fez a indicação) e os contatos da
@@ -75,13 +79,24 @@ public class NotificacaoEntrevistaService {
                 ? A_CONFIRMAR
                 : entrevista.getDataHora().format(FORMATO_DATA);
 
-        String entrevistador = entrevista.getAgendadoPor() == null
-                ? A_CONFIRMAR
-                : entrevista.getAgendadoPor().getNome();
+        Optional<Oportunidade> oportunidade = indicacao.getOportunidadeId() == null
+                ? Optional.empty()
+                : oportunidadeRepository.findById(indicacao.getOportunidadeId());
+
+        String gestorVaga = oportunidade
+                .map(Oportunidade::getResponsavelNome)
+                .filter(this::temTexto)
+                .orElse(A_CONFIRMAR);
+
+        // Quem conduz a entrevista: o gestor informado no agendamento; sem ele, quem agendou.
+        String entrevistador = temTexto(entrevista.getGestor())
+                ? entrevista.getGestor()
+                : entrevista.getAgendadoPor() == null ? A_CONFIRMAR : entrevista.getAgendadoPor().getNome();
 
         Map<String, ?> variaveis = Map.of(
                 "nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz"),
-                "vaga", tituloDaVaga(indicacao),
+                "vaga", oportunidade.map(Oportunidade::getTitulo).filter(this::temTexto).orElse(VAGA_PADRAO),
+                "gestorVaga", gestorVaga,
                 "dataEntrevista", dataHorario,
                 "localEntrevista", valorOuPadrao(entrevista.getLocalEntrevista(), A_CONFIRMAR),
                 "enderecoEntrevista", "Em caso de dúvidas sobre o local, procure a recepção do CentroWEG.",
@@ -101,22 +116,6 @@ public class NotificacaoEntrevistaService {
         } catch (Exception exception) {
             log.error("Falha ao enviar notificação de entrevista {}.", entrevistaId, exception);
         }
-    }
-
-    /**
-     * Título da oportunidade da indicação, ou um texto padrão quando não houver.
-     *
-     * @param indicacao indicação da entrevista
-     * @return título da vaga
-     */
-    private String tituloDaVaga(Indicacao indicacao) {
-        if (indicacao.getOportunidadeId() == null) {
-            return VAGA_PADRAO;
-        }
-        return oportunidadeRepository.findById(indicacao.getOportunidadeId())
-                .map(Oportunidade::getTitulo)
-                .filter(this::temTexto)
-                .orElse(VAGA_PADRAO);
     }
 
     /**

@@ -81,7 +81,7 @@ class OportunidadeRequisitosTest {
     private static OportunidadeRequestDTO request(PerfilPesos perfil, OportunidadeRequisitoRequestDTO... requisitos) {
         return new OportunidadeRequestDTO("Vaga Fictícia", null, 1, "Desenvolvimento", "Parque Fictício",
                 TurnoOportunidade.PRIMEIRO_TURNO, LocalDate.now(), LocalDate.now().plusDays(10), null, null,
-                perfil, List.of(requisitos));
+                perfil, List.of(requisitos), null, null);
     }
 
     private Oportunidade salva() {
