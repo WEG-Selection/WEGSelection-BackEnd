@@ -216,7 +216,7 @@ class IndicacaoServiceIntegrationTest {
         var criada = oportunidadeService.create(new OportunidadeRequestDTO(
                 "Oportunidade fictícia do fluxo", "Vaga criada para teste integrado.", 1,
                 "Tecnologia", "Unidade fictícia", TurnoOportunidade.PRIMEIRO_TURNO,
-                LocalDate.now(), LocalDate.now().plusDays(30), null, null, null, List.of()));
+                LocalDate.now(), LocalDate.now().plusDays(30), null, null, null, List.of(), null, null));
         assertThat(criada.id()).isNotNull();
 
         autenticarCoordenador();

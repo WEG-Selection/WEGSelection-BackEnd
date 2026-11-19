@@ -1421,6 +1421,15 @@ paths:
                   type: string
                 prazoIndicacao:
                   type: string
+                responsavelNome:
+                  type: string
+                  maxLength: 150
+                  description: Nome do responsável pela vaga na fábrica (gestor da área). Opcional.
+                responsavelEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  description: E-mail do responsável pela vaga na fábrica. Opcional.
                 requisitos:
                   type: array
                   items:
@@ -1542,6 +1551,15 @@ paths:
                   type: string
                 quantidadeVagas:
                   type: integer
+                responsavelNome:
+                  type: string
+                  maxLength: 150
+                  description: Nome do responsável pela vaga na fábrica (gestor da área). Opcional.
+                responsavelEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  description: E-mail do responsável pela vaga na fábrica. Opcional.
                 requisitos:
                   type: array
                   items:
@@ -2120,6 +2138,9 @@ paths:
                   type: string
                 observacao:
                   type: string
+                gestor:
+                  type: string
+                  description: Quem conduz a entrevista. Sem valor, assume o responsável cadastrado na oportunidade.
       responses:
         '201':
           description: Sucesso

@@ -42,6 +42,7 @@ public class EntrevistaMapper {
                 .id(entity.getId())
                 .indicacaoId(entity.getIndicacao() != null ? entity.getIndicacao().getId() : null)
                 .agendadoPor(agendadoPorDTO)
+                .gestor(entity.getGestor())
                 .dataHora(entity.getDataHora())
                 .localEntrevista(entity.getLocalEntrevista())
                 .observacao(entity.getObservacao())

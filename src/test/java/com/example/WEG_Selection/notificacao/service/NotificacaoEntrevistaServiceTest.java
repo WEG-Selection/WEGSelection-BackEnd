@@ -109,6 +109,32 @@ class NotificacaoEntrevistaServiceTest {
     }
 
     @Test
+    @DisplayName("CT-NOT-13 · mostra o gestor da vaga e o entrevistador informado no agendamento")
+    @SuppressWarnings("unchecked")
+    void mostraGestorDaVagaEEntrevistador() throws Exception {
+        // Dado
+        Entrevista entrevista = entrevista(null, null, EMAIL_APRENDIZ);
+        entrevista.setGestor("Entrevistador Fictício");
+        when(entrevistaRepository.findById(5L)).thenReturn(Optional.of(entrevista));
+        when(oportunidadeRepository.findById(4L)).thenReturn(Optional.of(Oportunidade.builder()
+                .titulo("Técnico Fictício").responsavelNome("Gestor da Vaga Fictício").build()));
+
+        // Quando
+        servico.notificarEntrevistaAgendada(5L);
+
+        // Então
+        ArgumentCaptor<Map<String, Object>> variaveis = ArgumentCaptor.forClass(Map.class);
+        verify(emailService).enviarEmailHtml(anyList(), anyList(), anyString(),
+                eq("entrevista-agendada.html"), variaveis.capture());
+        assertThat(variaveis.getValue())
+                .containsEntry("gestorVaga", "Gestor da Vaga Fictício")
+                .containsEntry("entrevistador", "Entrevistador Fictício");
+
+        String html = new EmailTemplateService().renderizar("entrevista-agendada.html", variaveis.getValue());
+        assertThat(html).contains("Gestor da Vaga Fictício").doesNotContain("{{");
+    }
+
+    @Test
     @DisplayName("CT-NOT-11 · sem coordenador na turma, copia o coordenador da indicação")
     @SuppressWarnings("unchecked")
     void semCoordenadorNaTurma_usaCoordenadorDaIndicacao() throws Exception {

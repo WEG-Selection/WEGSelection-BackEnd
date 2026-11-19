@@ -60,6 +60,21 @@ public class Oportunidade {
     private LocalDate prazoIndicacao;
 
     /**
+     * Nome do responsável pela vaga na fábrica (gestor da área). Texto livre e opcional:
+     * o gestor da fábrica normalmente não é usuário do sistema. Aparece no e-mail de
+     * entrevista e sugere o entrevistador ao agendar.
+     *
+     * <p>Dado "responsável (nome, e-mail, telefone)" da seção 5 da
+     * specs/003-oportunidades-e-requisitos.</p>
+     */
+    @Column(name = "responsavel_nome", length = 150)
+    private String responsavelNome;
+
+    /** E-mail do responsável pela vaga na fábrica (opcional). */
+    @Column(name = "responsavel_email", length = 254)
+    private String responsavelEmail;
+
+    /**
      * Perfil de pesos do matching (RF08-A4). Gravado como texto porque o banco pode ter
      * valores antigos; use {@link PerfilPesos#deValorGravado(String)} para ler.
      */

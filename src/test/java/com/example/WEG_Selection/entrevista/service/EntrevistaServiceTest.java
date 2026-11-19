@@ -11,6 +11,9 @@ import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
+import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
+import org.mockito.ArgumentCaptor;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +47,7 @@ class EntrevistaServiceTest {
     private ResultadoEntrevistaRepository resultadoEntrevistaRepository;
     private IndicacaoRepository indicacaoRepository;
     private NotificacaoService notificacaoService;
+    private OportunidadeRepository oportunidadeRepository;
     private EntrevistaService entrevistaService;
 
     @BeforeEach
@@ -54,6 +58,7 @@ class EntrevistaServiceTest {
         UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
         EntrevistaMapper entrevistaMapper = mock(EntrevistaMapper.class);
         notificacaoService = mock(NotificacaoService.class);
+        oportunidadeRepository = mock(OportunidadeRepository.class);
 
         entrevistaService = new EntrevistaService(
                 entrevistaRepository,
@@ -61,7 +66,8 @@ class EntrevistaServiceTest {
                 indicacaoRepository,
                 usuarioRepository,
                 entrevistaMapper,
-                notificacaoService
+                notificacaoService,
+                oportunidadeRepository
         );
     }
 
@@ -147,6 +153,35 @@ class EntrevistaServiceTest {
                 "Sala 2", null, null, null));
 
         assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+    }
+
+    private Entrevista agendarComGestor(String gestorInformado) {
+        Indicacao indicacao = indicacao(StatusIndicacao.INDICADA);
+        indicacao.setOportunidadeId(40L);
+        when(indicacaoRepository.findById(INDICACAO_ID)).thenReturn(Optional.of(indicacao));
+        when(indicacaoRepository.save(any(Indicacao.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+        when(entrevistaRepository.findByIndicacaoId(INDICACAO_ID)).thenReturn(List.of());
+        when(entrevistaRepository.save(any(Entrevista.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+        when(oportunidadeRepository.findById(40L)).thenReturn(Optional.of(
+                Oportunidade.builder().id(40L).responsavelNome("Gestor da Vaga Fictício").build()));
+
+        entrevistaService.create(new EntrevistaRequestDTO(
+                INDICACAO_ID, null, OffsetDateTime.parse("2026-03-10T14:00:00-03:00"),
+                "Sala 2", gestorInformado, null, null));
+
+        ArgumentCaptor<Entrevista> salva = ArgumentCaptor.forClass(Entrevista.class);
+        verify(entrevistaRepository).save(salva.capture());
+        return salva.getValue();
+    }
+
+    @Test
+    void rf16_a1_agendar_sem_gestor_usa_responsavel_da_vaga() {
+        assertEquals("Gestor da Vaga Fictício", agendarComGestor("  ").getGestor());
+    }
+
+    @Test
+    void rf16_a1_agendar_com_gestor_informado_mantem_o_informado() {
+        assertEquals("Entrevistador Fictício", agendarComGestor(" Entrevistador Fictício ").getGestor());
     }
 
     @Test
