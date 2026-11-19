@@ -60,6 +60,7 @@ class OportunidadeServiceTest {
                 mock(AprendizRepository.class),
                 oportunidadeMapper,
                 mock(AprendizMapper.class),
+                mock(CompetenciaTagRepository.class),
                 mock(NotificacaoService.class));
 
         resposta = OportunidadeResponseDTO.builder().id(1L).titulo("Vaga Fictícia").build();
