@@ -4,6 +4,7 @@ import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.controller.AuthController;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
 import com.example.WEG_Selection.auth.service.JwtService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
@@ -57,6 +58,9 @@ class SecurityConfigTest {
 
     @MockitoBean
     private AuthService authService;
+
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
 
     private Usuario usuarioAtivo() {
         Usuario usuario = new Usuario();

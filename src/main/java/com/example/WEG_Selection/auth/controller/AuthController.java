@@ -3,7 +3,11 @@ package com.example.WEG_Selection.auth.controller;
 import com.example.WEG_Selection.auth.dto.LoginRequest;
 import com.example.WEG_Selection.auth.dto.UsuarioLogadoResponse;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
+import com.example.WEG_Selection.auth.dto.ForgotPasswordRequest;
+import com.example.WEG_Selection.auth.dto.ForgotPasswordResponse;
+import com.example.WEG_Selection.auth.dto.ResetPasswordRequest;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -16,15 +20,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Endpoint de autenticação. É o <strong>único</strong> endpoint público da API: apenas delega
- * ao {@link AuthService}, sem regra de negócio.
+ * Endpoints públicos de autenticação e recuperação de senha, além do perfil autenticado.
+ * As regras de negócio ficam no {@link AuthService}.
  *
- * <p>Atende RF01-A1, RF01-A2, RF01-A3, RF01-A5 e RF01-A6 (specs/000-login-perfis-e-permissoes).</p>
+ * <p>Atende RF01-A1, RF01-A2, RF01-A3, RF01-A5, RF01-A6 e RF03-A1 a RF03-A6
+ * (specs/000-login-perfis-e-permissoes).</p>
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -34,6 +40,44 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final RecuperacaoSenhaService recuperacaoSenhaService;
+
+    /**
+     * Solicita a criação e entrega assíncrona de um código de recuperação.
+     * @param request e-mail informado pelo usuário
+     * @return confirmação genérica com status 202
+     */
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Solicita código de recuperação de senha", operationId = "post_auth_forgot_password",
+            description = "Endpoint público. Responde sempre de forma genérica para não revelar se o e-mail está cadastrado.")
+    @SecurityRequirements
+    @ApiResponses({
+            @ApiResponse(responseCode = "202", description = "Solicitação aceita"),
+            @ApiResponse(responseCode = "400", description = "Validação", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<ForgotPasswordResponse> solicitarRecuperacao(@Valid @RequestBody ForgotPasswordRequest request) {
+        recuperacaoSenhaService.solicitar(request);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(new ForgotPasswordResponse(
+                "Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha."));
+    }
+
+    /**
+     * Redefine a senha quando o código recebido por e-mail ainda é válido.
+     * @param request e-mail, código e nova senha
+     * @return status 204 sem conteúdo
+     */
+    @PostMapping("/reset-password")
+    @Operation(summary = "Redefine senha com código de recuperação", operationId = "post_auth_reset_password",
+            description = "Endpoint público. Código de uso único válido por 15 minutos.")
+    @SecurityRequirements
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Senha redefinida"),
+            @ApiResponse(responseCode = "400", description = "Validação ou código inválido/expirado/utilizado", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<Void> redefinirSenha(@Valid @RequestBody ResetPasswordRequest request) {
+        recuperacaoSenhaService.redefinir(request);
+        return ResponseEntity.noContent().build();
+    }
 
     /**
      * Autentica o usuário e devolve o token de acesso com perfil e permissões.

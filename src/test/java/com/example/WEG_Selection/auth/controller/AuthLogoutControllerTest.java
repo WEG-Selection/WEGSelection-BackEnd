@@ -4,6 +4,7 @@ import com.example.WEG_Selection.compartilhado.NaoConformidade;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
 import com.example.WEG_Selection.auth.service.JwtService;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandler;
@@ -62,6 +63,9 @@ class AuthLogoutControllerTest {
 
     @MockitoBean
     private EscopoService escopoService;
+
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
 
     private Usuario usuarioAtivo() {
         Usuario usuario = new Usuario();
