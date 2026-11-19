@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/unidades")
 @Tag(name = "Aprendizes e turmas")
-public class UnidadeController {
+public class    UnidadeController {
 
     private final UnidadeService unidadeService;
 

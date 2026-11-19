@@ -26,7 +26,7 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 - **RF02-A3** Desativar em vez de excluir: desativado não faz login e o histórico é preservado.
 - **RF02-A4** `GET /usuarios/{id}/permissoes` devolve as permissões do perfil do usuário, agrupadas nos blocos da tela (somente leitura).
 - **RF02-A5** Trocar o perfil (`PATCH /usuarios/{id}` com `role`) grava auditoria (quem, quando, antes, depois).
-- **RF02-A6** Escopo do coordenador: a unidade do usuário (`usuario.unidade_id`) e suas turmas (`usuario_turma`); o curso é derivado das turmas. Sem turmas, não vê dados de aprendiz.
+- **RF02-A6** Escopo do coordenador: a unidade do usuário (`usuario.unidade_id`) e suas turmas (`usuario_turma`); o curso é derivado das turmas. Sem turmas, não vê dados de aprendiz. Aprendizes: o coordenador vê os aprendizes dos **cursos** das suas turmas; `GESTAO_CTW` e `ADMINISTRADOR` veem todos (decisão do time, 19/11/2026). Escopo do `AUTOR_PROCESSO` **[CONFIRMAR]** (hoje vê todos).
 - **RF02-A7** Não é possível rebaixar nem desativar o **último `ADMINISTRADOR` ativo** → `422`.
 - **RF02-A8** Sem permissão → `403`; fora do escopo → `403`.
 

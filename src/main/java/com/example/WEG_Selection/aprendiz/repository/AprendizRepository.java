@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,6 +65,16 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
         WHERE a.id = :id
     """)
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
+
+    /**
+     * Lista, paginado, os aprendizes cujas turmas pertencem a um dos cursos informados.
+     * Usado para aplicar o escopo do coordenador na listagem (RF02-A6, RF04-A3).
+     *
+     * @param cursoIds cursos no escopo do usuário; não pode ser vazio
+     * @param pageable paginação e ordenação
+     * @return página de aprendizes desses cursos
+     */
+    Page<Aprendiz> findByTurmaCursoIdIn(Collection<Long> cursoIds, Pageable pageable);
 
     /**
      * Busca um aprendiz pela matrícula única.

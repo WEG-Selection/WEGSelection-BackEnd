@@ -52,29 +52,40 @@ public class AprendizService {
     private final EscopoService escopoService;
 
     /**
-     * Lista aprendizes de forma paginada.
+     * Lista aprendizes de forma paginada, respeitando o escopo do usuário: o coordenador
+     * vê só os aprendizes dos cursos das suas turmas e, sem turmas, recebe página vazia;
+     * quem lê todos os aprendizes (ver {@link EscopoService#leTodosOsAprendizes}) recebe a
+     * lista completa. Fora do escopo, os itens são omitidos (RF04-A3).
      *
      * @param pageable paginação e ordenação
+     * @param usuario  usuário autenticado
      * @return página de aprendizes convertidos para DTO
      */
     @Transactional(readOnly = true)
-    public Page<AprendizResponseDTO> findAll(Pageable pageable) {
-        return aprendizRepository.findAll(pageable)
+    public Page<AprendizResponseDTO> findAll(Pageable pageable, Usuario usuario) {
+        if (escopoService.leTodosOsAprendizes(usuario)) {
+            return aprendizRepository.findAll(pageable).map(aprendizMapper::toResponse);
+        }
+        Set<Long> cursoIds = escopoService.cursoIdsNoEscopo(usuario);
+        if (cursoIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        return aprendizRepository.findByTurmaCursoIdIn(cursoIds, pageable)
                 .map(aprendizMapper::toResponse);
     }
 
     /**
-     * Busca um aprendiz pelo identificador.
+     * Busca um aprendiz pelo identificador, exigindo que ele esteja no escopo do usuário.
      *
-     * @param id identificador do aprendiz
+     * @param id      identificador do aprendiz
+     * @param usuario usuário autenticado
      * @return aprendiz convertido para DTO
      * @throws RecursoNaoEncontradoException se o aprendiz não existir
+     * @throws ForaDoEscopoException se o aprendiz estiver fora do escopo do usuário (RF04-A3)
      */
     @Transactional(readOnly = true)
-    public AprendizResponseDTO findById(Long id) {
-        return aprendizRepository.findById(id)
-                .map(aprendizMapper::toResponse)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Aprendiz não encontrado com o id: " + id));
+    public AprendizResponseDTO findById(Long id, Usuario usuario) {
+        return aprendizMapper.toResponse(escopoService.exigirAprendizNoEscopo(usuario, id));
     }
 
     /**
@@ -245,27 +256,31 @@ public class AprendizService {
     }
 
     /**
-     * Monta o ranking de aprendizes pela média global decrescente.
+     * Monta o ranking de aprendizes pela média global decrescente, só com os aprendizes
+     * no escopo do usuário.
      *
+     * @param usuario usuário autenticado
      * @return aprendizes ordenados pela média global, com o score igual à média
      */
     @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal() {
-        return aprendizRepository.findAllByOrderByMediaGlobalDesc().stream()
+    public List<AprendizResponseDTO> buscarRankingPorMediaGlobal(Usuario usuario) {
+        return noEscopo(aprendizRepository.findAllByOrderByMediaGlobalDesc(), usuario).stream()
                 .map(aprendiz -> aprendizMapper.toResponseComScore(aprendiz, aprendiz.getMediaGlobal()))
                 .toList();
     }
 
     /**
      * Calcula o ranking de aprendizes por pesos de matérias. O score é a média
-     * ponderada das notas pelas matérias informadas, ordenada de forma decrescente.
+     * ponderada das notas pelas matérias informadas, ordenada de forma decrescente. Só
+     * entram os aprendizes no escopo do usuário.
      *
      * @param pesosVaga pesos por matéria usados no cálculo
+     * @param usuario   usuário autenticado
      * @return aprendizes ordenados pelo score decrescente
      */
     @Transactional(readOnly = true)
-    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga) {
-        List<Aprendiz> todos = aprendizRepository.findAll();
+    public List<AprendizResponseDTO> buscarRankingComPesos(Map<Materia, BigDecimal> pesosVaga, Usuario usuario) {
+        List<Aprendiz> todos = noEscopo(aprendizRepository.findAll(), usuario);
 
         return todos.stream()
                 .map(aprendiz -> {
@@ -273,6 +288,22 @@ public class AprendizService {
                     return aprendizMapper.toResponseComScore(aprendiz, score);
                 })
                 .sorted(Comparator.comparing(AprendizResponseDTO::scoreMatch, Comparator.nullsLast(Comparator.reverseOrder())))
+                .toList();
+    }
+
+    /**
+     * Mantém só os aprendizes no escopo do usuário, preservando a ordem recebida. Os
+     * cursos do escopo são consultados uma única vez.
+     */
+    private List<Aprendiz> noEscopo(List<Aprendiz> aprendizes, Usuario usuario) {
+        if (escopoService.leTodosOsAprendizes(usuario)) {
+            return aprendizes;
+        }
+        Set<Long> cursoIds = escopoService.cursoIdsNoEscopo(usuario);
+        return aprendizes.stream()
+                .filter(a -> a.getTurma() != null
+                        && a.getTurma().getCurso() != null
+                        && cursoIds.contains(a.getTurma().getCurso().getId()))
                 .toList();
     }
 
