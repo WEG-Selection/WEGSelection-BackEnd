@@ -228,7 +228,7 @@ class IndicacaoServiceIntegrationTest {
                 indicacaoCriada.id(), coordenador.getId(), OffsetDateTime.now().plusDays(1),
                 "Sala fictícia 1", null, "Entrevista de teste integrado", null));
         assertThat(entrevistaAgendada.id()).isNotNull();
-        assertThat(entrevistaAgendada.status()).isEqualTo("AGENDADA");
+        assertThat(entrevistaAgendada.status().name()).isEqualTo("AGENDADA");
         assertThat(indicacaoRepository.findById(indicacaoCriada.id()).orElseThrow().getStatus())
                 .isEqualTo(StatusIndicacao.EM_ENTREVISTA);
 

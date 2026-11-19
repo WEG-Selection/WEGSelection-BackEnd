@@ -8,6 +8,7 @@ import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.mapper.EntrevistaMapper;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
 import com.example.WEG_Selection.entrevista.model.ResultadoEntrevista;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
@@ -109,15 +110,19 @@ public class EntrevistaService {
                 .dataHora(request.dataHora())
                 .localEntrevista(request.localEntrevista())
                 .observacao(request.observacao())
-                .status(request.status() != null ? request.status() : "AGENDADA")
+                .status(request.status() != null ? request.status() : StatusEntrevista.AGENDADA)
                 .build();
+
+        if (entrevista.getStatus() != StatusEntrevista.AGENDADA) {
+            throw new RegraDeNegocioException("Uma nova entrevista deve iniciar com status AGENDADA.");
+        }
 
         indicacao.setStatus(StatusIndicacao.EM_ENTREVISTA);
         indicacaoRepository.save(indicacao);
 
         entrevista = entrevistaRepository.save(entrevista);
 
-        if ("AGENDADA".equalsIgnoreCase(entrevista.getStatus())) {
+        if (entrevista.getStatus() == StatusEntrevista.AGENDADA) {
             notificacaoService.notificarEntrevistaAgendada(entrevista.getId());
         }
 
@@ -125,8 +130,8 @@ public class EntrevistaService {
     }
 
     /**
-     * Atualiza uma entrevista existente, permitindo reagendar, cancelar ou marcar não
-     * comparecimento.
+     * Atualiza os dados de agendamento. Os estados finais são registrados somente pelo
+     * fluxo de gravação do resultado.
      *
      * @param id      identificador da entrevista
      * @param request dados da entrevista
@@ -153,8 +158,9 @@ public class EntrevistaService {
         entrevista.setDataHora(request.dataHora());
         entrevista.setLocalEntrevista(request.localEntrevista());
         entrevista.setObservacao(request.observacao());
-        if (request.status() != null) {
-            entrevista.setStatus(request.status());
+        if (request.status() != null && request.status() != entrevista.getStatus()) {
+            throw new RegraDeNegocioException(
+                    "O status APROVADO ou REPROVADO só pode ser definido pelo registro do resultado.");
         }
 
         entrevista = entrevistaRepository.save(entrevista);
@@ -162,8 +168,8 @@ public class EntrevistaService {
     }
 
     /**
-     * Registra o resultado da entrevista, preenchendo a data de registro, mudando o status
-     * da entrevista para {@code CONCLUIDA} e atualizando a indicação conforme RF16-A3:
+     * Registra o resultado da entrevista, preenchendo a data de registro, mudando seu status
+     * para {@code APROVADO} ou {@code REPROVADO} e atualizando a indicação conforme RF16-A3:
      * {@code APROVADO} → {@code APROVADA}, {@code REPROVADO} → {@code REPROVADA} e
      * {@code PENDENTE} mantém a indicação como está.
      *
@@ -178,6 +184,10 @@ public class EntrevistaService {
     public EntrevistaResponseDTO registrarResultado(Long entrevistaId, ResultadoEntrevistaRequestDTO request) {
         Entrevista entrevista = entrevistaRepository.findById(entrevistaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrevista não encontrada com id: " + entrevistaId));
+
+        if (entrevista.getStatus() != StatusEntrevista.AGENDADA) {
+            throw new RegraDeNegocioException("Só é possível registrar resultado em entrevista AGENDADA.");
+        }
 
         String resultadoNormalizado = normalizarResultado(request.resultado());
 
@@ -200,7 +210,11 @@ public class EntrevistaService {
         resultado.setRegistradoEm(OffsetDateTime.now());
 
         entrevista.setResultado(resultado);
-        entrevista.setStatus("CONCLUIDA");
+        if ("APROVADO".equals(resultadoNormalizado)) {
+            entrevista.setStatus(StatusEntrevista.APROVADO);
+        } else if ("REPROVADO".equals(resultadoNormalizado)) {
+            entrevista.setStatus(StatusEntrevista.REPROVADO);
+        }
 
         atualizarStatusIndicacao(entrevista.getIndicacao(), resultadoNormalizado);
         notificarResultado(entrevista.getIndicacao(), resultadoNormalizado);

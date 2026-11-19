@@ -37,7 +37,8 @@ public class MatrizPermissoes {
             Permissao.OPORTUNIDADE_VISUALIZAR,
             Permissao.CANDIDATOS_VISUALIZAR,
             Permissao.ENTREVISTA_VISUALIZAR,
-            Permissao.INDICADORES_VISUALIZAR
+            Permissao.INDICADORES_VISUALIZAR,
+            Permissao.HISTORICO_COORDENADOR
     );
 
     private static final Set<Permissao> AUTOR_PROCESSO_PERMISSOES = Set.of(

@@ -201,7 +201,7 @@ public class EntrevistaController {
     }
 
     /**
-     * Atualiza uma entrevista (reagendamento, cancelamento ou não comparecimento).
+     * Atualiza os dados do agendamento; estados finais vêm do registro do resultado.
      *
      * @param id      identificador da entrevista
      * @param request dados da entrevista
@@ -275,7 +275,7 @@ public class EntrevistaController {
             description = "Permissão exigida: RESULTADO_REGISTRAR. O contrato usa "
                     + "PUT /entrevistas/{id}/resultado (operationId put_entrevistas_id_resultado); "
                     + "o código implementa POST. O resultado é gravado, a entrevista passa a "
-                    + "CONCLUIDA e a indicação vira APROVADA (APROVADO), REPROVADA (REPROVADO) "
+                    + "APROVADO ou REPROVADO e a indicação acompanha o resultado; "
                     + "ou permanece inalterada (PENDENTE) (RF16-A3)."
     )
     @ApiResponses({

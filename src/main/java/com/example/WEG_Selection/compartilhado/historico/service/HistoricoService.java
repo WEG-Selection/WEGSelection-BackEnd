@@ -4,16 +4,20 @@ import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.compartilhado.historico.dto.HistoricoResponse;
+import com.example.WEG_Selection.compartilhado.historico.dto.HistoricoCoordenacaoItem;
 import com.example.WEG_Selection.compartilhado.historico.model.Historico;
 import com.example.WEG_Selection.compartilhado.historico.repository.HistoricoRepository;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Sort;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -31,6 +35,7 @@ public class HistoricoService {
     private final OportunidadeRepository oportunidadeRepository;
     private final EscopoService escopoService;
     private final ObjectMapper objectMapper;
+    private final EntrevistaRepository entrevistaRepository;
 
     /** Grava um evento na transação corrente da mudança de negócio.
      * @param tipo tipo da entidade; @param entidadeId id da entidade; @param evento código do evento
@@ -90,6 +95,59 @@ public class HistoricoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Indicação não encontrada."));
         escopoService.exigirAprendizNoEscopo(usuario, indicacao.getAprendiz().getId());
         return listar("INDICACAO", id);
+    }
+
+    /**
+     * Consulta o histórico funcional da coordenação por categoria, limitando a busca às
+     * turmas do usuário antes de carregar indicações ou entrevistas.
+     * @param categoria {@code APROVADOS} ou {@code ENTREVISTAS}
+     * @param turmaId filtro opcional por turma
+     * @param usuario usuário autenticado
+     * @return itens da categoria solicitada, em ordem cronológica decrescente
+     * @throws ForaDoEscopoException quando a turma solicitada não pertence ao usuário
+     * @throws RegraDeNegocioException quando a categoria não é reconhecida
+     * <p>Atende RF21-A11 (specs/007-historico-e-carga-de-dados).</p>
+     */
+    @Transactional(readOnly = true)
+    public List<HistoricoCoordenacaoItem> daCoordenacao(String categoria, Long turmaId, Usuario usuario) {
+        List<Long> turmaIds = escopoService.turmaIdsNoEscopo(usuario);
+        if (turmaId != null && !turmaIds.contains(turmaId)) {
+            throw new ForaDoEscopoException();
+        }
+        if (turmaIds.isEmpty()) {
+            return List.of();
+        }
+
+        String tipo = categoria == null ? "" : categoria.trim().toUpperCase();
+        if ("APROVADOS".equals(tipo)) {
+            return indicacaoRepository.buscarAprovadasNoEscopo(turmaIds, turmaId,
+                            Sort.by(Sort.Direction.DESC, "criadaEm").and(Sort.by(Sort.Direction.DESC, "id")))
+                    .stream()
+                    .map(indicacao -> {
+                        var aprendiz = indicacao.getAprendiz();
+                        var vaga = oportunidadeRepository.findById(indicacao.getOportunidadeId()).orElse(null);
+                        return new HistoricoCoordenacaoItem("APROVADO", aprendiz.getTurma().getId(),
+                                aprendiz.getTurma().getCodigo(), aprendiz.getId(), aprendiz.getNomeCompleto(),
+                                indicacao.getOportunidadeId(), vaga == null ? null : vaga.getTitulo(), null,
+                                indicacao.getAtualizadoEm(), "APROVADA");
+                    }).toList();
+        }
+        if ("ENTREVISTAS".equals(tipo)) {
+            return entrevistaRepository.buscarHistoricoCoordenacao(turmaIds, turmaId).stream()
+                    .map(entrevista -> {
+                        var indicacao = entrevista.getIndicacao();
+                        var aprendiz = indicacao.getAprendiz();
+                        var resultado = entrevista.getResultado();
+                        return new HistoricoCoordenacaoItem("ENTREVISTA", aprendiz.getTurma().getId(),
+                                aprendiz.getTurma().getCodigo(), aprendiz.getId(), aprendiz.getNomeCompleto(),
+                                indicacao.getOportunidadeId(), oportunidadeRepository.findById(indicacao.getOportunidadeId())
+                                        .map(vaga -> vaga.getTitulo()).orElse(null), entrevista.getId(),
+                                resultado != null && resultado.getRegistradoEm() != null
+                                        ? resultado.getRegistradoEm() : entrevista.getDataHora(),
+                                resultado == null ? null : resultado.getResultado());
+                    }).toList();
+        }
+        throw new RegraDeNegocioException("Categoria inválida. Use APROVADOS ou ENTREVISTAS.");
     }
 
     private List<HistoricoResponse> listar(String tipo, Long id) {

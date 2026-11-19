@@ -5,6 +5,7 @@ import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.service.EntrevistaService;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +60,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
                 .indicacaoId(3L)
                 .dataHora(OffsetDateTime.parse("2026-12-01T14:00:00-03:00"))
                 .localEntrevista("Sala Fictícia 2")
-                .status("AGENDADA")
+                .status(StatusEntrevista.AGENDADA)
                 .build();
     }
 
@@ -113,6 +114,17 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
         mockMvc.perform(comJson(post(ENTREVISTAS), corpoValido()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(5));
+    }
+
+    @Test
+    @DisplayName("RF16-A2 · rejeita status de entrevista fora do enum")
+    void rf16_a2_rejeita_status_entrevista_fora_do_enum() throws Exception {
+        String corpoComStatusInvalido = corpoValido().replace("AGENDADA", "CANCELADA");
+
+        mockMvc.perform(comJson(post(ENTREVISTAS), corpoComStatusInvalido))
+                .andExpect(status().isBadRequest());
+
+        verify(entrevistaService, never()).create(any());
     }
 
     @Test

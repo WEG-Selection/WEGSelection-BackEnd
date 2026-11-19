@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.entrevista.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -35,6 +36,7 @@ public record EntrevistaRequestDTO(
         @Schema(description = "Observações sobre a entrevista.", example = "Levar currículo impresso.")
         String observacao,
 
-        @Schema(description = "Status da entrevista; quando ausente assume AGENDADA.", example = "AGENDADA")
-        String status
+        @Schema(description = "Status permitido: AGENDADA, APROVADO ou REPROVADO.", example = "AGENDADA",
+                allowableValues = {"AGENDADA", "APROVADO", "REPROVADO"})
+        StatusEntrevista status
 ) {}
