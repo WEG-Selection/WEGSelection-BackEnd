@@ -3,7 +3,6 @@ package com.example.WEG_Selection.alocacao.repository;
 import com.example.WEG_Selection.alocacao.model.Alocacao;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.curso.repository.CursoRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
@@ -87,7 +86,6 @@ class AlocacaoRepositoryTest {
     }
 
     @Test
-    @NaoConformidade("NC-05")
     @DisplayName("CT-REP-07 · [NC-05] banco rejeita 2ª alocação para a mesma indicação (RF17-A1)")
     void deveRejeitarSegundaAlocacaoDaMesmaIndicacao() {
         Alocacao segunda = alocacao(indicacaoAlocada);

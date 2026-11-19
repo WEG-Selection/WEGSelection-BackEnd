@@ -42,6 +42,14 @@ public class OportunidadeRequisito {
     @Column(name = "nota_minima", precision = 4, scale = 2)
     private BigDecimal notaMinima;
 
+    /**
+     * Competência da lista fixa ligada a um requisito {@code COMPORTAMENTAL} (RF08-A2).
+     * Mapeada só pelo id: a tabela {@code competencia_tag} usa {@code text[]}, que o H2
+     * dos testes não cria.
+     */
+    @Column(name = "competencia_id")
+    private Long competenciaId;
+
     @ManyToMany
     @JoinTable(
             name = "requisito_disciplina",

@@ -30,15 +30,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Contrato HTTP das rotas de detalhe, atualização e aprendizes de {@code /v1/turmas},
+ * Contrato HTTP das rotas de detalhe, atualização e aprendizes de {@code /api/v1/turmas},
  * com a cadeia de segurança real. O serviço é dublê.
  */
 @WebMvcTest(TurmaController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Turmas · /v1/turmas/{id}")
+@DisplayName("Turmas · /api/v1/turmas/{id}")
 class TurmaContratoControllerTest extends ApiWebMvcTestBase {
 
-    private static final String TURMA = "/v1/turmas/{id}";
+    private static final String TURMA = "/api/v1/turmas/{id}";
 
     @MockitoBean
     private TurmaService turmaService;
@@ -59,7 +59,7 @@ class TurmaContratoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-TUR-01 · GET /v1/turmas/{id} existente → 200")
+    @DisplayName("CT-TUR-01 · GET /api/v1/turmas/{id} existente → 200")
     void deveRetornar200QuandoTurmaExistir() throws Exception {
         // Dado
         when(turmaService.findById(any(Usuario.class), eq(1L))).thenReturn(turma("FIC-80"));
@@ -73,7 +73,7 @@ class TurmaContratoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-TUR-01 · GET /v1/turmas/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-TUR-01 · GET /api/v1/turmas/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoTurmaNaoExistir() throws Exception {
         when(turmaService.findById(any(Usuario.class), eq(999L)))
                 .thenThrow(new RecursoNaoEncontradoException("Turma não encontrada"));
@@ -83,7 +83,7 @@ class TurmaContratoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-TUR-02 · PATCH /v1/turmas/{id} com dados válidos → 200")
+    @DisplayName("CT-TUR-02 · PATCH /api/v1/turmas/{id} com dados válidos → 200")
     void deveRetornar200QuandoAtualizarTurma() throws Exception {
         // Dado
         when(turmaService.partialUpdate(any(Usuario.class), eq(1L), any(TurmaUpdateRequestDTO.class)))
@@ -98,7 +98,7 @@ class TurmaContratoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-TUR-03 · GET /v1/turmas/{id}/aprendizes → 200 com a lista")
+    @DisplayName("CT-TUR-03 · GET /api/v1/turmas/{id}/aprendizes → 200 com a lista")
     void deveRetornar200ComAprendizesDaTurma() throws Exception {
         // Dado
         when(turmaService.findAprendizesByTurmaId(any(Usuario.class), eq(1L)))

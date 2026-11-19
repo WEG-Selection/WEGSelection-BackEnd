@@ -4,6 +4,7 @@ import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.conversa.repository.CompetenciaTagRepository;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
@@ -75,7 +76,7 @@ class OportunidadeServiceTest {
         return new OportunidadeRequestDTO(
                 "Vaga Fictícia", "Descrição fictícia", 2, "Manutenção", "Parque Fabril Fictício",
                 TurnoOportunidade.PRIMEIRO_TURNO, LocalDate.of(2026, 11, 10), LocalDate.of(2026, 12, 10),
-                null, status);
+                null, status, null, null);
     }
 
     private static Usuario autenticarAutor() {

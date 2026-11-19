@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.usuario.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
@@ -203,7 +202,6 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = SEM_GERENCIAR)
     @DisplayName("CT-USU-10 · [NC-03] POST /usuarios criando ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A8)")
     void deveRetornar403QuandoUsuarioSemPermissaoCriarAdministrador() throws Exception {
@@ -216,7 +214,6 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = SEM_GERENCIAR)
     @DisplayName("CT-USU-11 · [NC-03] PATCH /usuarios/{id} promovendo a ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A5)")
     void deveRetornar403QuandoUsuarioSemPermissaoAlterarPerfil() throws Exception {
@@ -228,7 +225,6 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = SEM_GERENCIAR)
     @DisplayName("CT-USU-12 · [NC-03] DELETE /usuarios/{id} sem USUARIO_GERENCIAR → 403")
     void deveRetornar403QuandoUsuarioSemPermissaoExcluir() throws Exception {
@@ -237,7 +233,6 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-07")
     @WithMockUser(authorities = GERENCIAR)
     @DisplayName("CT-USU-13 · [NC-07] PUT /usuarios/{id} com e-mail em formato inválido → 400")
     void deveRetornar400QuandoAtualizarComEmailInvalido() throws Exception {

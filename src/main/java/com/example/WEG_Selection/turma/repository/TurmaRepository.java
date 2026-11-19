@@ -37,6 +37,15 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
     List<Turma> findAllByCoordenadorId(Long coordenadorId);
 
     /**
+     * Indica se já existe turma com o código, sem diferenciar maiúsculas, para a regra de
+     * código único no cadastro manual.
+     *
+     * @param codigo código a conferir
+     * @return {@code true} se o código já estiver em uso
+     */
+    boolean existsByCodigoIgnoreCase(String codigo);
+
+    /**
      * Lista turmas com os filtros opcionais combinados com E, respeitando o escopo do
      * usuário: administrador lê todas; os demais leem apenas as turmas que coordenam.
      * O período considera a turma em andamento em algum momento

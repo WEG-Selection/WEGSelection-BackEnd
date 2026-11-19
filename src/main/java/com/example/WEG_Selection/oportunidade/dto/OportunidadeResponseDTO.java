@@ -1,6 +1,8 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
 import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import java.util.List;
 import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -55,5 +57,11 @@ public record OportunidadeResponseDTO(
         OffsetDateTime criadoEm,
 
         @Schema(description = "Data/hora da última atualização (ISO-8601 com offset).", example = "2026-02-02T09:00:00-03:00")
-        OffsetDateTime atualizadoEm
+        OffsetDateTime atualizadoEm,
+
+        @Schema(description = "Perfil de pesos do matching.", example = "EQUILIBRADO")
+        PerfilPesos perfilPesos,
+
+        @Schema(description = "Requisitos estruturados da vaga.")
+        List<OportunidadeRequisitoDTO> requisitos
 ) {}

@@ -1,5 +1,9 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import java.util.List;
 import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.turma.model.enums.Turno;
@@ -27,7 +31,8 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Descrição detalhada da oportunidade.", example = "Atuação no time de desenvolvimento de software.")
         String descricao,
 
-        @Schema(description = "Quantidade de vagas disponíveis (>= 1).", example = "2")
+        @Schema(description = "Quantidade de vagas disponíveis (>= 1).", example = "2", minimum = "1")
+        @Min(value = 1, message = "A quantidade de vagas deve ser de pelo menos 1")
         Integer quantidadeVagas,
 
         @Schema(description = "Área de atuação da oportunidade.", example = "Tecnologia")
@@ -49,5 +54,11 @@ public record OportunidadeRequestDTO(
         Long criadoPorId,
 
         @Schema(description = "Status inicial da oportunidade.", example = "ABERTA")
-        StatusOportunidade statusOportunidade
+        StatusOportunidade statusOportunidade,
+
+        @Schema(description = "Perfil de pesos do matching. Padrão: EQUILIBRADO (RF08-A4).", example = "EQUILIBRADO")
+        PerfilPesos perfilPesos,
+
+        @Schema(description = "Requisitos da vaga; numa edição substituem todos os atuais (RF08-A2).")
+        List<@Valid OportunidadeRequisitoRequestDTO> requisitos
 ) {}

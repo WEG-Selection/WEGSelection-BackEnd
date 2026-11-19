@@ -195,8 +195,9 @@ public class ConversaController {
      * <p>Esta rota não consta em {@code specs/openapi.yaml} (divergência
      * registrada): por causa do mapeamento da classe, o caminho efetivo é
      * {@code /api/v1/aprendizes/{id}/conversas/{aprendizId}/conversas/{conversaId}}.
-     * Foi documentada como está, sem alteração de rota. O método não declara
-     * permissão específica, apenas a autenticação global.</p>
+     * Foi documentada como está, sem alteração de rota (NC-10). Exige
+     * {@code CONVERSA_VISUALIZAR}, porque o texto da conversa é dado sensível
+     * (constituição, regra 4; NC-03).</p>
      *
      * @param aprendizId id do aprendiz
      * @param conversaId id da conversa
@@ -204,15 +205,15 @@ public class ConversaController {
      * @return {@code 200} com a conversa encontrada
      */
     @GetMapping("/{aprendizId}/conversas/{conversaId}")
+    @PreAuthorize("hasAuthority('CONVERSA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha uma conversa do aprendiz",
             operationId = "get_aprendizes_id_conversas_id",
-            description = "Permissão exigida: autenticado (o código não declara permissão específica; "
-                    + "a rota não consta em specs/openapi.yaml, divergência registrada). Devolve uma "
-                    + "conversa do aprendiz; a turma precisa estar no escopo do usuário, senão a conversa "
-                    + "não é revelada. O texto é dado sensível: deve ser lido apenas por quem tem "
-                    + "CONVERSA_VISUALIZAR (constituição, regra 4)."
+            description = "Permissão exigida: CONVERSA_VISUALIZAR (a rota não consta em "
+                    + "specs/openapi.yaml, divergência registrada). Devolve uma conversa do aprendiz; "
+                    + "a turma precisa estar no escopo do usuário, senão a conversa não é revelada. "
+                    + "O texto é dado sensível (constituição, regra 4)."
     )
     @ApiResponses({
             @ApiResponse(

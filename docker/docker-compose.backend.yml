@@ -1,0 +1,62 @@
+# Sobe SÓ o backend do WEG Selection na máquina local:
+#   - db:      PostgreSQL 18, restaurado do backup em database/backup na primeira vez;
+#   - backend: API Spring Boot construída a partir do Dockerfile da raiz.
+#
+# Uso (na raiz do repositório):
+#   docker compose -f docker/docker-compose.backend.yml up -d --build
+#   docker compose -f docker/docker-compose.backend.yml logs -f backend
+#   docker compose -f docker/docker-compose.backend.yml down        (mantém os dados)
+#   docker compose -f docker/docker-compose.backend.yml down -v     (apaga o banco e restaura de novo)
+#
+# Segredos vêm de docker/.env (não versionado). Modelo em docker/.env.example.
+name: weg-selection-backend
+
+services:
+  db:
+    image: postgres:18
+    container_name: weg_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: weg_selection
+      POSTGRES_USER: weg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weg_local}
+    ports:
+      - "5433:5432"
+    volumes:
+      - weg_db_data:/var/lib/postgresql
+      - ../database/backup/weg_selection.backup:/backup/weg_selection.backup:ro
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weg -d weg_selection"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: weg-selection-backend:local
+    container_name: weg_api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/weg_selection?currentSchema=weg_selection
+      SPRING_DATASOURCE_USERNAME: weg
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-weg_local}
+      # O backup é anterior a algumas colunas novas; o update completa o schema local.
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Perfil dev cria/atualiza o admin admin.dev@weg.net com a senha DEV_ADMIN_PASSWORD.
+      SPRING_PROFILES_ACTIVE: dev
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET em docker/.env}
+      DEV_ADMIN_PASSWORD: ${DEV_ADMIN_PASSWORD:?defina DEV_ADMIN_PASSWORD em docker/.env}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    ports:
+      # 8081 no host para não brigar com o nginx da stack completa (docker-compose.yml usa 8080).
+      - "8081:8080"
+
+volumes:
+  weg_db_data:

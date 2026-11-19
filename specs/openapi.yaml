@@ -57,11 +57,66 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /auth/forgot-password:
+    post:
+      tags:
+      - Acesso
+      summary: Solicita código de recuperação de senha
+      description: Endpoint público. Responde sempre de forma genérica, sem revelar se o e-mail existe ou está ativo.
+      operationId: post_auth_forgot_password
+      x-permission: pública
+      x-spec: '000'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '202':
+          description: Solicitação aceita; quando aplicável, um código será enviado ao e-mail cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForgotPasswordResponse'
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/reset-password:
+    post:
+      tags:
+      - Acesso
+      summary: Redefine senha com código de recuperação
+      description: Endpoint público. Código de uso único válido por 15 minutos; código inválido, expirado ou usado responde com erro genérico.
+      operationId: post_auth_reset_password
+      x-permission: pública
+      x-spec: '000'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Senha redefinida
+        '400':
+          description: Validação ou código inválido/expirado/utilizado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /auth/logout:
     post:
       tags:
       - Acesso
-      summary: Encerra a sessão
+      summary: Encerra a sessão e revoga o token atual
+      description: Permissão exigida: autenticado. Revoga o bearer token desta chamada imediatamente até sua expiração.
       operationId: post_auth_logout
       x-permission: autenticado
       x-spec: '000'
@@ -2910,6 +2965,38 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          example: pessoa@exemplo.test
+    ForgotPasswordResponse:
+      type: object
+      properties:
+        mensagem:
+          type: string
+          example: Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.
+    ResetPasswordRequest:
+      type: object
+      required: [email, codigo, novaSenha]
+      properties:
+        email:
+          type: string
+          format: email
+          example: pessoa@exemplo.test
+        codigo:
+          type: string
+          pattern: '^[0-9]{6}$'
+          example: '482951'
+        novaSenha:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          example: SenhaFicticia123!
     Problem:
       type: object
       properties:

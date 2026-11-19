@@ -3,6 +3,7 @@ package com.example.WEG_Selection.compartilhado.security;
 import com.example.WEG_Selection.acesso.model.enums.Permissao;
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -50,6 +51,9 @@ class JwtAuthenticationFilterTest {
     private JwtService jwtService;
 
     @Mock
+    private TokenRevogacaoService tokenRevogacaoService;
+
+    @Mock
     private UsuarioRepository usuarioRepository;
 
     @Mock
@@ -65,7 +69,8 @@ class JwtAuthenticationFilterTest {
     @BeforeEach
     void preparar() {
         AutenticacaoEntryPoint entryPoint = new AutenticacaoEntryPoint(new ProblemaJson(new ObjectMapper()));
-        filtro = new JwtAuthenticationFilter(jwtService, usuarioRepository, matrizPermissoes, entryPoint);
+        filtro = new JwtAuthenticationFilter(
+                jwtService, tokenRevogacaoService, usuarioRepository, matrizPermissoes, entryPoint);
         request = new MockHttpServletRequest();
         response = new MockHttpServletResponse();
         SecurityContextHolder.clearContext();
@@ -154,5 +159,18 @@ class JwtAuthenticationFilterTest {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
         assertEquals(Set.of("APRENDIZ_VISUALIZAR", "INDICACAO_CRIAR"), autoridades);
+    }
+
+    @Test
+    void rf01_a4_token_revogado_retorna_401_e_nao_carrega_usuario() throws Exception {
+        request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer token-revogado");
+        when(jwtService.extrairUsuarioId("token-revogado")).thenReturn(1L);
+        when(tokenRevogacaoService.estaRevogado("token-revogado")).thenReturn(true);
+
+        filtro.doFilter(request, response, filterChain);
+
+        verify(filterChain, never()).doFilter(any(), any());
+        verify(usuarioRepository, never()).findById(any());
+        assertEquals(401, response.getStatus());
     }
 }

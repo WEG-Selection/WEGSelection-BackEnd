@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.compartilhado.security;
 
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -45,6 +46,9 @@ public abstract class ApiWebMvcTestBase {
 
     @MockitoBean
     protected UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    protected TokenRevogacaoService tokenRevogacaoService;
 
     /** Cabeçalho {@code Authorization} do usuário autenticado no teste atual. */
     protected String tokenAtual;

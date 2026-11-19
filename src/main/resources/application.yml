@@ -13,9 +13,9 @@ spring:
   datasource:
     # Conexao DIRETA com o Neon (sem pooler, sem "-pooler" no host).
     # currentSchema fixa o schema unico em weg_selection.
-    url: jdbc:postgresql://ep-spring-bar-b68ho1p9.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&currentSchema=weg_selection
-    username: neondb_owner
-    password: npg_Sr5uCFwWf6zA
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
 
@@ -48,7 +48,7 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: wegselection@gmail.com
+    username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD}
     properties:
       mail:
@@ -72,7 +72,7 @@ weg-selection:
     email-contato: ${NOTIFICACOES_EMAIL_CONTATO:centroweg@weg.net}
     # Recepção do CentroWEG: recebe cópia de toda entrevista agendada.
     recepcao:
-      - nome: "Fran"
-        email: "marianacsilva1127@gmail.com"
-      - nome: "Julia"
-        email: "marianacostas0111@gmail.com"
+      - nome: ${RECEPCAO_NOME_1:Recepção}
+        email: ${RECEPCAO_EMAIL_1:}
+      - nome: ${RECEPCAO_NOME_2:Recepção}
+        email: ${RECEPCAO_EMAIL_2:}

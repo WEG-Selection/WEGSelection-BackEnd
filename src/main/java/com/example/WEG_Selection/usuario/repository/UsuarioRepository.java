@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.usuario.repository;
 
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.model.enums.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -26,6 +27,13 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      * @return usuário encontrado, se existir
      */
     Optional<Usuario> findByEmail(String email);
+
+    /**
+     * Busca a conta sem distinguir maiúsculas de minúsculas no e-mail informado.
+     * @param email e-mail informado para a busca
+     * @return usuário encontrado, se existir
+     */
+    Optional<Usuario> findByEmailIgnoreCase(String email);
 
     /**
      * Lista usuários com a unidade carregada.
