@@ -3,9 +3,12 @@ package com.example.WEG_Selection.turma.controller;
 import com.example.WEG_Selection.compartilhado.NaoConformidade;
 
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.curso.repository.CursoRepository;
 import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import com.example.WEG_Selection.turma.service.TurmaService;
+import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -21,7 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Testa {@code GET /v1/turnos} (RF04-A13): devolve os dois turnos previstos com o rótulo
+ * Testa {@code GET /api/v1/turnos} (RF04-A13): devolve os dois turnos previstos com o rótulo
  * de exibição "Manhã/Tarde" e "Tarde/Noite" (spec 001).
  *
  * <p>Os filtros de segurança ficam desligados aqui; o repositório e o mapper são dublês
@@ -44,10 +47,19 @@ class TurnoControllerTest {
     @MockitoBean
     private EscopoService escopoService;
 
+    @MockitoBean
+    private CursoRepository cursoRepository;
+
+    @MockitoBean
+    private UnidadeRepository unidadeRepository;
+
+    @MockitoBean
+    private UsuarioRepository usuarioRepository;
+
     @Test
     @NaoConformidade("NC-12")
     void rf04_a13_get_turnos_retorna_200_com_valores_e_rotulos() throws Exception {
-        mockMvc.perform(get("/v1/turnos"))
+        mockMvc.perform(get("/api/v1/turnos"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.length()").value(2))
