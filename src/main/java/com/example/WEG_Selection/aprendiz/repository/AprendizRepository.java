@@ -140,6 +140,43 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     List<Aprendiz> findByStatus(StatusAprendiz status);
 
     /**
+     * Candidatos do matching de uma oportunidade: aprendizes {@code ATIVO}, das turmas
+     * informadas (o escopo do usuário), sem oportunidade (nenhuma indicação em andamento
+     * ou aprovada e nenhuma alocação ativa) e ainda não indicados para esta oportunidade.
+     *
+     * <p>Atende RF12-A2 (specs/004-matching).</p>
+     *
+     * @param turmaIds       turmas no escopo do usuário
+     * @param oportunidadeId oportunidade consultada
+     * @return aprendizes candidatos
+     */
+    @Query("""
+        SELECT a FROM Aprendiz a
+        JOIN FETCH a.turma t
+        WHERE t.id IN :turmaIds
+          AND a.status = StatusAprendiz.ATIVO
+          AND NOT EXISTS (
+              SELECT i.id FROM Indicacao i
+              WHERE i.aprendiz.id = a.id
+                AND (i.status IN (
+                        com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao.INDICADA,
+                        com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao.EM_ENTREVISTA,
+                        com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao.APROVADA)
+                     OR (i.oportunidadeId = :oportunidadeId
+                         AND i.status <> com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao.RETIRADA))
+          )
+          AND NOT EXISTS (
+              SELECT al.id FROM Alocacao al
+              WHERE al.indicacao.aprendiz.id = a.id
+                AND al.status = com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao.ATIVA
+          )
+    """)
+    List<Aprendiz> findCandidatosParaMatching(
+            @Param("turmaIds") java.util.Collection<Long> turmaIds,
+            @Param("oportunidadeId") Long oportunidadeId
+    );
+
+    /**
      * Conta aprendizes aplicando filtros opcionais de turma e unidade.
      *
      * @param turmaId identificador da turma, ou {@code null}
