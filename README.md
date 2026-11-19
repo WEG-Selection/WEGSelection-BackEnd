@@ -307,6 +307,42 @@ O projeto segue **SDD (Spec-Driven Development)**: cada funcionalidade tem uma s
 - [Git](https://git-scm.com/)
 - [Docker](https://www.docker.com/) e Docker Compose
 
+### Só o backend, local (PostgreSQL + API)
+
+Sobe um PostgreSQL 18 em container, restaurado na primeira vez a partir de `database/backup/weg_selection.backup`, e a API construída com o `Dockerfile` deste repositório.
+
+1. **Crie o `docker/.env`** a partir do modelo e troque os valores:
+
+   ```bash
+   cp docker/.env.example docker/.env
+   ```
+
+2. **Suba os contêineres** (na raiz do repositório):
+
+   ```bash
+   docker compose -f docker/docker-compose.backend.yml up -d --build
+   ```
+
+3. **Acesse** a API em **http://localhost:8081** e o Swagger em **http://localhost:8081/swagger-ui.html** (8081 para não conflitar com o nginx da stack completa, que usa a 8080). O perfil `dev` cria o usuário `admin.dev@weg.net` com a senha `DEV_ADMIN_PASSWORD` do `docker/.env`. O banco fica exposto em `localhost:5433` (usuário `weg`, senha `POSTGRES_PASSWORD`).
+
+   Na primeira subida, `docker/initdb/` restaura o backup e ajusta o que mudou desde ele (coluna `aprendiz.indicado`, turnos antigos `MANHA_TARDE`/`TARDE_NOITE` → `PRIMEIRO_TURNO`/`SEGUNDO_TURNO`, FK quebrada de `aprendiz_materia`).
+
+<details>
+<summary><b>Comandos úteis</b></summary>
+
+```bash
+# Logs da API
+docker compose -f docker/docker-compose.backend.yml logs -f backend
+
+# Parar (mantém os dados do banco)
+docker compose -f docker/docker-compose.backend.yml down
+
+# Parar e apagar o banco (na próxima subida o backup é restaurado de novo)
+docker compose -f docker/docker-compose.backend.yml down -v
+```
+
+</details>
+
 ### Ambiente completo com Docker
 
 1. **Clone o repositório**

@@ -65,6 +65,7 @@ class ControleDeAcessoIntegrationTest {
     private static final String OPORTUNIDADE = "{\"titulo\": \"Vaga Fictícia\", \"quantidadeVagas\": 1, \"turno\": \"PRIMEIRO_TURNO\", "
             + "\"statusOportunidade\": \"ABERTA\"}";
     private static final String ENTREVISTA = "{\"indicacaoId\": 1, \"localEntrevista\": \"Sala Fictícia\"}";
+    private static final String TURMA = "{\"codigo\": \"FIC-SEG-T1\", \"ano\": 2026, \"cursoId\": 1, \"unidadeId\": 1}";
 
     @Autowired private MockMvc mockMvc;
     @Autowired private UsuarioRepository usuarioRepository;
@@ -112,10 +113,11 @@ class ControleDeAcessoIntegrationTest {
                 Arguments.of(HttpMethod.GET, "/oportunidades"),
                 Arguments.of(HttpMethod.POST, "/oportunidades"),
                 Arguments.of(HttpMethod.PUT, "/oportunidades/1"),
-                Arguments.of(HttpMethod.GET, "/v1/turmas"),
-                Arguments.of(HttpMethod.PATCH, "/v1/turmas/1"),
-                Arguments.of(HttpMethod.GET, "/v1/turmas/1/aprendizes"),
-                Arguments.of(HttpMethod.GET, "/v1/turnos"),
+                Arguments.of(HttpMethod.GET, "/api/v1/turmas"),
+                Arguments.of(HttpMethod.POST, "/api/v1/turmas"),
+                Arguments.of(HttpMethod.PATCH, "/api/v1/turmas/1"),
+                Arguments.of(HttpMethod.GET, "/api/v1/turmas/1/aprendizes"),
+                Arguments.of(HttpMethod.GET, "/api/v1/turnos"),
                 Arguments.of(HttpMethod.GET, "/v1/unidades"),
                 Arguments.of(HttpMethod.GET, "/usuarios"),
                 Arguments.of(HttpMethod.POST, "/usuarios"),
@@ -148,7 +150,9 @@ class ControleDeAcessoIntegrationTest {
                 Arguments.of(HttpMethod.POST, "/api/v1/indicacoes/1/alocacao",
                         "{\"areaDestino\": \"Manutenção\", \"dataAlocacao\": \"2027-01-10\"}", "ALOCACAO_CRIAR"),
                 Arguments.of(HttpMethod.GET, "/api/v1/indicacoes/dashboard", null, "INDICACAO_VISUALIZAR"),
-                Arguments.of(HttpMethod.PATCH, "/api/v1/alocacoes/1", "{\"status\": \"ENCERRADA\"}", "ALOCACAO_CRIAR"));
+                Arguments.of(HttpMethod.PATCH, "/api/v1/alocacoes/1", "{\"status\": \"ENCERRADA\"}", "ALOCACAO_CRIAR"),
+                Arguments.of(HttpMethod.POST, "/api/v1/turmas", TURMA, "TURMA_EDITAR"),
+                Arguments.of(HttpMethod.PATCH, "/api/v1/turmas/1", "{}", "TURMA_EDITAR"));
     }
 
     @ParameterizedTest(name = "CT-SEG-02 · {0} {1} sem {3} → 403 problem+json")
@@ -175,7 +179,6 @@ class ControleDeAcessoIntegrationTest {
                 Arguments.of(HttpMethod.POST, "/entrevistas", ENTREVISTA, "ENTREVISTA_CRIAR"),
                 Arguments.of(HttpMethod.PUT, "/entrevistas/1", ENTREVISTA, "ENTREVISTA_EDITAR"),
                 Arguments.of(HttpMethod.POST, "/entrevistas/1/resultado", "{\"resultado\": \"APROVADO\"}", "RESULTADO_REGISTRAR"),
-                Arguments.of(HttpMethod.PATCH, "/v1/turmas/1", "{}", "TURMA_EDITAR"),
                 Arguments.of(HttpMethod.GET, "/api/v1/aprendizes/1/conversas/1/conversas/1", null, "CONVERSA_VISUALIZAR"));
     }
 

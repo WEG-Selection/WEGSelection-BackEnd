@@ -19,14 +19,15 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
@@ -141,7 +142,7 @@ public class AprendizController {
      *
      * @param request dados do aprendiz
      * @param usuario usuário autenticado, usado para conferir o escopo da turma
-     * @return {@code 201} com o aprendiz criado (CPF mascarado)
+     * @return {@code 201} com o aprendiz criado (CPF mascarado) e o cabeçalho {@code Location}
      */
     @PostMapping
     @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
@@ -194,7 +195,11 @@ public class AprendizController {
             @Valid @RequestBody AprendizRequestDTO request,
             @AuthenticationPrincipal Usuario usuario) {
         AprendizResponseDTO response = aprendizService.create(request, usuario);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**

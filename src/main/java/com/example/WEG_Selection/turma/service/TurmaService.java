@@ -2,17 +2,27 @@ package com.example.WEG_Selection.turma.service;
 
 import com.example.WEG_Selection.aprendiz.dto.AprendizInTurmaDTO;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
+import com.example.WEG_Selection.curso.model.Curso;
+import com.example.WEG_Selection.curso.repository.CursoRepository;
+import com.example.WEG_Selection.turma.dto.TurmaRequestDTO;
 import com.example.WEG_Selection.turma.dto.TurmaResumo;
 import com.example.WEG_Selection.turma.dto.TurmaUpdateRequestDTO;
 import com.example.WEG_Selection.turma.dto.TurnoResponseDTO;
 import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.model.Turma;
+import com.example.WEG_Selection.turma.model.enums.Status;
 import com.example.WEG_Selection.turma.model.enums.Turno;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
+import com.example.WEG_Selection.unidade.model.Unidade;
+import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.model.enums.Role;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,13 +37,13 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Consulta e manutenção de turmas. A leitura expõe coordenador e gestor
- * (RF04-A6); a troca de responsáveis (RF04-A7) ainda não é implementada.
+ * Cadastro, consulta e manutenção de turmas. O cadastro manual define coordenador e gestor
+ * (RF04-A6/A8); a troca de responsáveis no PATCH (RF04-A7) ainda não é implementada.
  * A listagem aceita os filtros turno, dataDe e dataAte combinados com E
  * (RF04-A10/RF04-A12), com validação de período (RF04-A13), e aplica o escopo
  * do usuário (constituição, regra 2).
  *
- * <p>Atende RF04-A5, RF04-A10, RF04-A12, RF04-A13 e RF04-A14
+ * <p>Atende RF04-A5, RF04-A6, RF04-A8, RF04-A10, RF04-A12, RF04-A13 e RF04-A14
  * (specs/001-aprendizes-e-turmas).</p>
  */
 @Service
@@ -43,6 +53,9 @@ public class TurmaService {
     private final TurmaRepository turmaRepository;
     private final TurmaMapper turmaMapper;
     private final EscopoService escopoService;
+    private final CursoRepository cursoRepository;
+    private final UnidadeRepository unidadeRepository;
+    private final UsuarioRepository usuarioRepository;
 
     /**
      * Lista turmas de forma paginada, aplicando os filtros opcionais combinados com E
@@ -80,6 +93,88 @@ public class TurmaService {
         return Arrays.stream(Turno.values())
                 .map(TurnoResponseDTO::de)
                 .toList();
+    }
+
+    /**
+     * Cadastra uma turma manualmente (formulário do front). Confere, nesta ordem: período
+     * válido, escopo do coordenador, código único, curso e unidade existentes e perfis dos
+     * responsáveis. Sem status, a turma nasce {@code PLANEJADA}.
+     *
+     * <p>Quem não tem acesso total (coordenador) só cadastra turma da qual ele mesmo é o
+     * coordenador: sem {@code coordenadorId} ele assume a turma; com o id de outro usuário,
+     * {@code 403}. A conferência do perfil dos responsáveis valida o dado exigido pela spec
+     * (RF04-A6), não o acesso de quem chama.</p>
+     *
+     * <p>Atende RF04-A5, RF04-A6 e RF04-A8 (specs/001-aprendizes-e-turmas) e a constituição,
+     * regra 2.</p>
+     *
+     * @param usuario usuário autenticado que faz o cadastro
+     * @param request dados da turma
+     * @return turma criada, com curso, unidade e responsáveis como id e nome
+     * @throws RequisicaoInvalidaException se a data de fim for anterior à de início ou se o
+     *                                     curso, a unidade ou um responsável não existir
+     * @throws ForaDoEscopoException se um coordenador tentar cadastrar turma de outro coordenador
+     * @throws ConflitoException se o código já estiver em uso
+     * @throws RegraDeNegocioException se um responsável estiver inativo ou com perfil errado
+     */
+    @Transactional
+    public TurmaResumo create(Usuario usuario, TurmaRequestDTO request) {
+        if (request.dataInicio() != null && request.dataFim() != null
+                && request.dataFim().isBefore(request.dataInicio())) {
+            throw new RequisicaoInvalidaException("A data de fim não pode ser anterior à data de início.");
+        }
+
+        Long coordenadorId = coordenadorDaNovaTurma(usuario, request.coordenadorId());
+
+        String codigo = request.codigo().strip();
+        if (turmaRepository.existsByCodigoIgnoreCase(codigo)) {
+            throw new ConflitoException("Já existe turma cadastrada com o código " + codigo + ".");
+        }
+
+        Curso curso = cursoRepository.findById(request.cursoId())
+                .orElseThrow(() -> new RequisicaoInvalidaException("Curso não encontrado com o id: " + request.cursoId()));
+        Unidade unidade = unidadeRepository.findById(request.unidadeId())
+                .orElseThrow(() -> new RequisicaoInvalidaException("Unidade não encontrada com o id: " + request.unidadeId()));
+
+        Turma turma = Turma.builder()
+                .codigo(codigo)
+                .ano(request.ano())
+                .curso(curso)
+                .unidade(unidade)
+                .coordenador(carregarResponsavel(coordenadorId, Role.COORDENADOR, "coordenador"))
+                .gestor(carregarResponsavel(request.gestorId(), Role.GESTAO_CTW, "gestor"))
+                .dataInicio(request.dataInicio())
+                .dataFim(request.dataFim())
+                .turno(request.turno())
+                .status(request.status() != null ? request.status() : Status.PLANEJADA)
+                .urlPlanilha(request.urlPlanilha())
+                .build();
+
+        return turmaMapper.toResumo(turmaRepository.save(turma));
+    }
+
+    private Long coordenadorDaNovaTurma(Usuario usuario, Long coordenadorId) {
+        if (escopoService.acessoTotal(usuario)) {
+            return coordenadorId;
+        }
+        if (coordenadorId != null && !coordenadorId.equals(usuario.getId())) {
+            throw new ForaDoEscopoException();
+        }
+        return usuario.getId();
+    }
+
+    private Usuario carregarResponsavel(Long id, Role perfilEsperado, String papel) {
+        if (id == null) {
+            return null;
+        }
+        Usuario responsavel = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RequisicaoInvalidaException(
+                        "Usuário informado como " + papel + " não encontrado com o id: " + id));
+        if (responsavel.getRole() != perfilEsperado || !Boolean.TRUE.equals(responsavel.getAtivo())) {
+            throw new RegraDeNegocioException("O " + papel + " da turma precisa ser um usuário ativo com perfil "
+                    + perfilEsperado + ".");
+        }
+        return responsavel;
     }
 
     /**

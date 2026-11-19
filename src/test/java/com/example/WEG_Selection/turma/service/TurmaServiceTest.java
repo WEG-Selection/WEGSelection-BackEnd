@@ -9,7 +9,10 @@ import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.turma.model.enums.Turno;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
+import com.example.WEG_Selection.curso.repository.CursoRepository;
+import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
@@ -47,7 +50,8 @@ class TurmaServiceTest {
     void setUp() {
         turmaRepository = mock(TurmaRepository.class);
         escopoService = mock(EscopoService.class);
-        turmaService = new TurmaService(turmaRepository, new TurmaMapper(), escopoService);
+        turmaService = new TurmaService(turmaRepository, new TurmaMapper(), escopoService,
+                mock(CursoRepository.class), mock(UnidadeRepository.class), mock(UsuarioRepository.class));
     }
 
     @Test
