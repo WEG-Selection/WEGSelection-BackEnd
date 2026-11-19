@@ -131,21 +131,35 @@ public class EntrevistaService {
     }
 
     /**
-     * Atualiza os dados de agendamento. Os estados finais são registrados somente pelo
-     * fluxo de gravação do resultado.
+     * Atualiza os dados de agendamento (reagendamento, RF16-A2). Os estados finais são
+     * registrados somente pelo fluxo de gravação do resultado.
+     *
+     * <p>N-13: só entrevista {@code AGENDADA} pode ser reagendada, e a indicação da
+     * entrevista não pode ser trocada; antes, o {@code PUT} movia a entrevista (e o
+     * resultado já registrado) para outra indicação sem nenhuma conferência.</p>
      *
      * @param id      identificador da entrevista
      * @param request dados da entrevista
      * @return entrevista atualizada convertida em DTO
      * @throws RecursoNaoEncontradoException se a entrevista, a indicação ou o usuário não existir
+     * @throws RegraDeNegocioException se a entrevista não estiver {@code AGENDADA} ou se o
+     *                                 corpo trocar a indicação (422)
      */
     @Transactional
     public EntrevistaResponseDTO update(Long id, EntrevistaRequestDTO request) {
         Entrevista entrevista = entrevistaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Entrevista não encontrada com id: " + id));
 
+        if (entrevista.getStatus() != StatusEntrevista.AGENDADA) {
+            throw new RegraDeNegocioException("Só é possível reagendar entrevista AGENDADA.");
+        }
+
         Indicacao indicacao = indicacaoRepository.findById(request.indicacaoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Indicação não encontrada com id: " + request.indicacaoId()));
+
+        if (entrevista.getIndicacao() != null && !entrevista.getIndicacao().getId().equals(indicacao.getId())) {
+            throw new RegraDeNegocioException("A indicação de uma entrevista não pode ser trocada.");
+        }
 
         Usuario agendadoPor = null;
         if (request.agendadoPorId() != null) {
@@ -191,6 +205,7 @@ public class EntrevistaService {
         }
 
         String resultadoNormalizado = normalizarResultado(request.resultado());
+        exigirIndicacaoEmEntrevista(entrevista.getIndicacao(), resultadoNormalizado);
 
         Usuario registradoPor = null;
         if (request.registradoPorId() != null) {
@@ -306,6 +321,23 @@ public class EntrevistaService {
                 oportunidadeRepository.save(oportunidade);
             }
         });
+    }
+
+    /**
+     * Resultado final só muda indicação que está {@code EM_ENTREVISTA} (N-13): indicação
+     * retirada, cancelada ou já decidida não pode virar {@code APROVADA}/{@code REPROVADA}
+     * pelo registro do resultado. {@code PENDENTE} não altera a indicação e passa direto.
+     *
+     * @throws RegraDeNegocioException se a indicação não estiver {@code EM_ENTREVISTA} (422)
+     */
+    private void exigirIndicacaoEmEntrevista(Indicacao indicacao, String resultado) {
+        if ("PENDENTE".equals(resultado) || indicacao == null) {
+            return;
+        }
+        if (indicacao.getStatus() != StatusIndicacao.EM_ENTREVISTA) {
+            throw new RegraDeNegocioException(
+                    "A indicação está " + indicacao.getStatus() + " e não pode receber o resultado da entrevista.");
+        }
     }
 
     private void atualizarStatusIndicacao(Indicacao indicacao, String resultado) {

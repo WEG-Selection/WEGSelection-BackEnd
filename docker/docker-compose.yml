@@ -15,6 +15,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?defina SPRING_DATASOURCE_PASSWORD em docker/.env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
     networks:
       - weg-network
 

@@ -28,8 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URI;
-import java.net.URL;
 import java.util.*;
 
 /**
@@ -50,6 +48,7 @@ public class AprendizService {
     private final AprendizMapper aprendizMapper;
     private final ExcelImportService excelImportService;
     private final EscopoService escopoService;
+    private final LeitorPlanilhaRemota leitorPlanilhaRemota;
 
     /**
      * Lista aprendizes de forma paginada, respeitando o escopo do usuário: o coordenador
@@ -200,24 +199,26 @@ public class AprendizService {
      * {@code turma.urlPlanilha}. Aprendizes já existentes (mesma matrícula) têm a turma
      * e as notas atualizadas; a média global é recalculada a partir das notas lidas.
      *
+     * <p>Exige que a turma esteja no escopo do usuário (RF03-A4). O download passa pelo
+     * {@link LeitorPlanilhaRemota}: só {@code https} para host público, sem seguir
+     * redirecionamento, com timeout e limite de tamanho (N-05).</p>
+     *
      * @param turmaId identificador da turma
+     * @param usuario usuário autenticado
      * @return aprendizes importados convertidos para DTO
-     * @throws Exception se não for possível abrir ou ler a planilha
+     * @throws Exception se não for possível ler a planilha
      * @throws RecursoNaoEncontradoException se a turma não existir
+     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
+     * @throws RequisicaoInvalidaException se a turma não tiver URL, a URL não for permitida ou o download falhar
      */
     @Transactional
-    public List<AprendizResponseDTO> importarPlanilhaPorTurma(Long turmaId) throws Exception {
+    public List<AprendizResponseDTO> importarPlanilhaPorTurma(Long turmaId, Usuario usuario) throws Exception {
         Turma turma = turmaRepository.findById(turmaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Turma não encontrada com o id: " + turmaId));
-
-        if (turma.getUrlPlanilha() == null || turma.getUrlPlanilha().isBlank()) {
-            throw new IllegalArgumentException("A turma " + turma.getCodigo() + " não possui URL de planilha cadastrada.");
-        }
-
-        URL url = URI.create(turma.getUrlPlanilha()).toURL();
+        escopoService.exigirTurmaNoEscopo(usuario, turma);
 
         List<Aprendiz> aprendizesLidos;
-        try (InputStream inputStream = url.openStream()) {
+        try (InputStream inputStream = leitorPlanilhaRemota.baixar(turma.getUrlPlanilha())) {
             aprendizesLidos = excelImportService.importarPlanilha(inputStream);
         }
 
@@ -264,7 +265,7 @@ public class AprendizService {
      */
     @Transactional(readOnly = true)
     public List<AprendizResponseDTO> buscarRankingPorMediaGlobal(Usuario usuario) {
-        return noEscopo(aprendizRepository.findAllByOrderByMediaGlobalDesc(), usuario).stream()
+        return noEscopo(aprendizRepository.findAllOrdenadosPorMediaGlobal(), usuario).stream()
                 .map(aprendiz -> aprendizMapper.toResponseComScore(aprendiz, aprendiz.getMediaGlobal()))
                 .toList();
     }

@@ -38,6 +38,21 @@ public class AuthService {
     private final EscopoService escopoService;
 
     /**
+     * Hash usado quando o e-mail não existe, só para gastar o mesmo tempo do BCrypt (N-12).
+     * Gerado uma vez, na primeira tentativa com e-mail desconhecido.
+     */
+    private volatile String hashParaEmailInexistente;
+
+    private String hashParaEmailInexistente() {
+        String hash = hashParaEmailInexistente;
+        if (hash == null) {
+            hash = passwordEncoder.encode("email-inexistente-" + java.util.UUID.randomUUID());
+            hashParaEmailInexistente = hash;
+        }
+        return hash;
+    }
+
+    /**
      * Autentica as credenciais e devolve o token com perfil e permissões.
      *
      * @param request credenciais informadas no login
@@ -46,8 +61,14 @@ public class AuthService {
      */
     @Transactional(readOnly = true)
     public LoginResponse autenticar(LoginRequest request) {
-        Usuario usuario = usuarioRepository.findByEmail(request.email())
-                .orElseThrow(CredenciaisInvalidasException::new);
+        Usuario usuario = usuarioRepository.findByEmail(request.email()).orElse(null);
+
+        if (usuario == null) {
+            // N-12: sem esta comparação, e-mail inexistente respondia na hora e e-mail
+            // existente levava o tempo do BCrypt, o que revelava quais e-mails têm conta.
+            passwordEncoder.matches(request.senha(), hashParaEmailInexistente());
+            throw new CredenciaisInvalidasException();
+        }
 
         if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
             throw new CredenciaisInvalidasException();

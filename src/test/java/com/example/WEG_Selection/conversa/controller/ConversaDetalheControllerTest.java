@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.conversa.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
 import com.example.WEG_Selection.conversa.dto.ConversaResponseDTO;
@@ -25,9 +24,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Rota de detalhe de uma conversa do aprendiz. O controller já está mapeado em
- * {@code /api/v1/aprendizes/{id}/conversas} e o método repete
- * {@code /{aprendizId}/conversas/{conversaId}}, gerando um caminho duplicado (NC-10).
+ * Rota de detalhe de uma conversa do aprendiz. A rota do contrato é
+ * {@code /api/v1/aprendizes/{id}/conversas/{conversaId}} (NC-10, corrigida); o caminho
+ * antigo, com {@code /conversas} repetido, segue respondendo até o front migrar.
  */
 @WebMvcTest(ConversaController.class)
 @Import(SegurancaApiTestConfig.class)
@@ -48,12 +47,19 @@ class ConversaDetalheControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-10")
-    @DisplayName("CT-CON-01 · [NC-10] GET /api/v1/aprendizes/{id}/conversas/{conversaId} → 200")
+    @DisplayName("CT-CON-01 · GET /api/v1/aprendizes/{id}/conversas/{conversaId} → 200")
     void deveRetornar200QuandoDetalharConversaNaRotaDoContrato() throws Exception {
         mockMvc.perform(comToken(get("/api/v1/aprendizes/{id}/conversas/{conversaId}", 7L, 15L)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(15))
                 .andExpect(jsonPath("$.aprendizId").value(7));
+    }
+
+    @Test
+    @DisplayName("CT-CON-02 · caminho antigo /conversas/{aprendizId}/conversas/{conversaId} continua respondendo (transição)")
+    void caminhoAntigoContinuaRespondendo() throws Exception {
+        mockMvc.perform(comToken(get("/api/v1/aprendizes/{id}/conversas/{aprendizId}/conversas/{conversaId}", 7L, 7L, 15L)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(15));
     }
 }

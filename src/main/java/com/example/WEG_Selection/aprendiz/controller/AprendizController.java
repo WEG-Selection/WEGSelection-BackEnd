@@ -293,7 +293,9 @@ public class AprendizController {
             summary = "Importa aprendizes da planilha de uma turma",
             description = "Permissão exigida: APRENDIZ_EDITAR, a mesma do cadastro de aprendiz "
                     + "(a operação não consta do contrato). Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
-                    + "pela matrícula e recalcula a média global."
+                    + "pela matrícula e recalcula a média global. Turma fora do escopo → 403. A URL "
+                    + "precisa ser https para host público; sem URL, URL não permitida ou falha no "
+                    + "download → 400 (N-05)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -315,6 +317,12 @@ public class AprendizController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
+                    responseCode = "400",
+                    description = "Turma sem URL, URL não permitida (não https ou endereço interno) ou falha no download",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Turma não encontrada",
                     content = @Content(
@@ -323,8 +331,9 @@ public class AprendizController {
     })
     public ResponseEntity<List<AprendizResponseDTO>> importarPlanilhaPorTurma(
             @Parameter(description = "Id da turma", example = "1")
-            @PathVariable Long turmaId) throws Exception {
-        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId));
+            @PathVariable Long turmaId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) throws Exception {
+        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId, usuario));
     }
 
     /**

@@ -10,6 +10,7 @@ import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -21,6 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 /**
@@ -134,5 +139,21 @@ class AuthServiceTest {
         CredenciaisInvalidasException excecao = assertThrows(
                 CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais(senha)));
         return excecao.getMessage();
+    }
+
+    @Test
+    @DisplayName("CT-AUT-30 · e-mail inexistente também passa pelo BCrypt, para não revelar quais e-mails existem (N-12)")
+    void emailInexistenteTambemComparaSenhaNoBcrypt() {
+        // Dado
+        PasswordEncoder espiao = spy(new BCryptPasswordEncoder());
+        AuthService servico = new AuthService(usuarioRepository, espiao, new JwtService(SEGREDO, 60),
+                new MatrizPermissoes(), mock(EscopoService.class));
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
+
+        // Quando
+        assertThrows(CredenciaisInvalidasException.class, () -> servico.autenticar(credenciais(SENHA)));
+
+        // Então
+        verify(espiao).matches(eq(SENHA), anyString());
     }
 }

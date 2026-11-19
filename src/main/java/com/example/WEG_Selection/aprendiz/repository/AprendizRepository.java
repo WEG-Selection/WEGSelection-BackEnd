@@ -119,11 +119,14 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     boolean existsByCpfAndIdNot(String cpf, Long id);
 
     /**
-     * Lista todos os aprendizes pela média global decrescente (ranking técnico).
+     * Lista todos os aprendizes pela média global decrescente (ranking técnico). Aprendiz
+     * sem média vai para o fim: no PostgreSQL, {@code NULL} vem primeiro em {@code DESC}, e
+     * quem não tinha média aparecia no topo do ranking (N-06). Empate desfeito pelo nome.
      *
-     * @return aprendizes ordenados pela média global
+     * @return aprendizes ordenados pela média global, sem média por último
      */
-    List<Aprendiz> findAllByOrderByMediaGlobalDesc();
+    @Query("SELECT a FROM Aprendiz a ORDER BY a.mediaGlobal DESC NULLS LAST, a.nomeCompleto ASC")
+    List<Aprendiz> findAllOrdenadosPorMediaGlobal();
 
     /**
      * Lista aprendizes de turmas coordenadas pelo usuário cuja data de fim de curso
