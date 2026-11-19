@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.oportunidade.mapper;
 
 import com.example.WEG_Selection.disciplina.model.Disciplina;
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequisitoDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
@@ -67,6 +68,8 @@ public class OportunidadeMapper {
                 .statusOportunidade(entity.getStatusOportunidade())
                 .criadoEm(entity.getCriadoEm())
                 .atualizadoEm(entity.getAtualizadoEm())
+                .perfilPesos(PerfilPesos.deValorGravado(entity.getPerfilPesos()))
+                .requisitos(requisitosDTO)
                 .build();
     }
 
@@ -91,7 +94,8 @@ public class OportunidadeMapper {
                 entity.getTipo(),
                 entity.getObrigatorio(),
                 entity.getNotaMinima(),
-                disciplinasIds
+                disciplinasIds,
+                entity.getCompetenciaId()
         );
     }
 }

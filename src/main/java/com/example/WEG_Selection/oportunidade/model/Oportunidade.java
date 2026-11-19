@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.oportunidade.model;
 
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
 import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
 import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -58,6 +59,13 @@ public class Oportunidade {
     @Column(name = "prazo_indicacao")
     private LocalDate prazoIndicacao;
 
+    /**
+     * Perfil de pesos do matching (RF08-A4). Gravado como texto porque o banco pode ter
+     * valores antigos; use {@link PerfilPesos#deValorGravado(String)} para ler.
+     */
+    @Column(name = "perfil_pesos", length = 30)
+    private String perfilPesos;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "criado_por")
     private Usuario criadoPor;
@@ -99,6 +107,10 @@ public class Oportunidade {
 
         if (this.atualizadoEm == null) {
             this.atualizadoEm = agora;
+        }
+
+        if (this.perfilPesos == null) {
+            this.perfilPesos = PerfilPesos.PADRAO.name();
         }
     }
 

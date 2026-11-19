@@ -30,5 +30,8 @@ public record OportunidadeRequisitoDTO(
         BigDecimal notaMinima,
 
         @Schema(description = "Ids das disciplinas vinculadas ao requisito técnico.")
-        Set<Long> disciplinasIds
+        Set<Long> disciplinasIds,
+
+        @Schema(description = "Competência ligada ao requisito comportamental.", example = "3")
+        Long competenciaId
 ) {}
