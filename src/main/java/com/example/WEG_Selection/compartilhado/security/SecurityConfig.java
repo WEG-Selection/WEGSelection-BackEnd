@@ -18,7 +18,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 /**
  * Configuração do Spring Security para a API: stateless, sem sessão e com CSRF desativado.
  *
- * <p>Rotas públicas: apenas {@code POST /api/v1/auth/login} e a documentação OpenAPI/Swagger;
+ * <p>Rotas públicas: login e recuperação de senha em {@code /api/v1/auth}, além da documentação OpenAPI/Swagger;
  * todo o restante exige autenticação. Registra o {@link JwtAuthenticationFilter} e o
  * {@link PasswordEncoder} (BCrypt). Erros de autenticação e autorização respondem
  * {@code 401} e {@code 403} em {@code application/problem+json}.</p>
@@ -33,7 +33,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private static final String LOGIN = "/api/v1/auth/login";
+    private static final String[] AUTH_PUBLICA = {
+            "/api/v1/auth/login",
+            "/api/v1/auth/forgot-password",
+            "/api/v1/auth/reset-password"
+    };
 
     private static final String[] DOCUMENTACAO = {
             "/v3/api-docs/**",
@@ -80,7 +84,7 @@ public class SecurityConfig {
                 .sessionManagement(sessao ->
                         sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
-                        .requestMatchers(HttpMethod.POST, LOGIN).permitAll()
+                        .requestMatchers(HttpMethod.POST, AUTH_PUBLICA).permitAll()
                         .requestMatchers(DOCUMENTACAO).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())

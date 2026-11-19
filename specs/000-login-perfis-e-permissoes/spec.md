@@ -1,6 +1,6 @@
 # SPEC 000 — Login, perfis e permissões
 
-**RFs:** RF01, RF02 · **Telas:** Login, Configuração de Usuários, Permissões do usuário (somente leitura) · **Depende de:** constituição (regras 2 e 3)
+**RFs:** RF01, RF02, RF03 · **Telas:** Login, Recuperação de senha, Configuração de Usuários, Permissões do usuário (somente leitura) · **Depende de:** constituição (regras 2 e 3)
 
 ## 1. Objetivo
 Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode fazer (permissões do **perfil**) e ver (escopo por unidade e turmas).
@@ -29,6 +29,14 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 - **RF02-A6** Escopo do coordenador: a unidade do usuário (`usuario.unidade_id`) e suas turmas (`usuario_turma`); o curso é derivado das turmas. Sem turmas, não vê dados de aprendiz.
 - **RF02-A7** Não é possível rebaixar nem desativar o **último `ADMINISTRADOR` ativo** → `422`.
 - **RF02-A8** Sem permissão → `403`; fora do escopo → `403`.
+
+**RF03 — Recuperação de senha**
+- **RF03-A1** Solicitar recuperação por e-mail sempre responde `202` com mensagem genérica, sem revelar se a conta existe ou está ativa.
+- **RF03-A2** Para e-mail de usuário ativo, o backend cria código aleatório de seis dígitos, armazena somente o hash, com validade de 15 minutos e uso único, e publica evento interno para entrega por e-mail.
+- **RF03-A3** Solicitar novo código invalida qualquer código anterior ainda pendente para aquele usuário.
+- **RF03-A4** Código inexistente, incorreto, expirado ou já utilizado não altera a senha e responde `400` genérico.
+- **RF03-A5** Código válido e nova senha válida atualizam a senha usando BCrypt e invalidam o código na mesma transação.
+- **RF03-A6** Os endpoints de recuperação são públicos e não exigem token de autenticação.
 
 ## 4. Matriz perfil → permissões (padrão proposto **[CONFIRMAR]**)
 `ADMINISTRADOR` tem todas. Referência da tela de exemplo: a coordenadora tinha marcado só o bloco Aprendizes.
@@ -62,10 +70,10 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 | `USUARIO_GERENCIAR` | | | |
 
 ## 5. API
-`POST /auth/login` · `POST /auth/logout` · `GET /auth/me` · `GET|POST /usuarios` · `GET|PATCH /usuarios/{id}` · `PUT /usuarios/{id}/escopo` · `GET /usuarios/{id}/permissoes` · `GET /perfis` (perfis e suas permissões)
+`POST /auth/login` · `POST /auth/forgot-password` · `POST /auth/reset-password` · `POST /auth/logout` · `GET /auth/me` · `GET|POST /usuarios` · `GET|PATCH /usuarios/{id}` · `PUT /usuarios/{id}/escopo` · `GET /usuarios/{id}/permissoes` · `GET /perfis` (perfis e suas permissões)
 
 ## 6. Dados
-**No DER:** `usuario` (com `role` e `unidade_id`) e `usuario_turma`. A matriz de permissões fica no código, sem tabela.
+**No DER:** `usuario` (com `role` e `unidade_id`), `usuario_turma` e `recuperacao_senha` (um registro por usuário, contendo somente hash do código, expiração e data de uso). A matriz de permissões fica no código, sem tabela.
 **[DADOS]** não constam no DER: `usuario.foto_url`, `usuario.ultimo_acesso`.
 
 ## 7. Dúvidas **[CONFIRMAR]**
