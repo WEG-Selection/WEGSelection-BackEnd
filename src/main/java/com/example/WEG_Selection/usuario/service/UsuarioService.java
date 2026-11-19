@@ -10,6 +10,7 @@ import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioUpdateRequestDTO;
 import com.example.WEG_Selection.usuario.mapper.UsuarioMapper;
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -107,11 +108,16 @@ public class UsuarioService {
      * @param request campos a atualizar
      * @return o usuário atualizado
      * @throws RecursoNaoEncontradoException se o usuário ou a unidade informada não existirem
+     * @throws RegraDeNegocioException se rebaixar ou desativar o último administrador ativo (RF02-A7)
      */
     @Transactional
     public UsuarioResponseDTO partialUpdate(Long id, UsuarioUpdateRequestDTO request) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        garantirOutroAdministradorAtivo(usuario,
+                request.role() != null ? request.role() : usuario.getRole(),
+                request.ativo() != null ? request.ativo() : usuario.getAtivo());
 
         if (request.nome() != null) usuario.setNome(request.nome());
         if (request.email() != null) usuario.setEmail(request.email());
@@ -136,11 +142,14 @@ public class UsuarioService {
      * @param request dados completos do usuário
      * @return o usuário atualizado
      * @throws RecursoNaoEncontradoException se o usuário ou a unidade informada não existirem
+     * @throws RegraDeNegocioException se rebaixar ou desativar o último administrador ativo (RF02-A7)
      */
     @Transactional
     public UsuarioResponseDTO fullUpdate(Long id, UsuarioUpdateRequestDTO request) {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
+
+        garantirOutroAdministradorAtivo(usuario, request.role(), request.ativo());
 
         usuario.setNome(request.nome());
         usuario.setEmail(request.email());
@@ -161,7 +170,10 @@ public class UsuarioService {
     }
 
     /**
-     * Remove um colaborador pelo identificador, impedindo a exclusão do último administrador ativo.
+     * Desativa um colaborador em vez de excluí-lo: ele deixa de fazer login e o histórico
+     * fica preservado. O último administrador ativo não pode ser desativado.
+     *
+     * <p>Atende RF02-A3 e RF02-A7 (specs/000-login-perfis-e-permissoes); corrige a NC-17.</p>
      *
      * @param id identificador do usuário
      * @throws RecursoNaoEncontradoException se o usuário não existir
@@ -172,6 +184,28 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário não encontrado com id: " + id));
 
-        usuarioRepository.delete(usuario);
+        garantirOutroAdministradorAtivo(usuario, usuario.getRole(), false);
+        usuario.setAtivo(false);
+        usuarioRepository.save(usuario);
+    }
+
+    /**
+     * Impede que a alteração deixe o sistema sem administrador ativo (RF02-A7): recusa
+     * rebaixar ou desativar o usuário quando ele é o único {@code ADMINISTRADOR} ativo.
+     *
+     * @param usuario   usuário como está hoje
+     * @param novoRole  perfil que ele terá depois da alteração
+     * @param novoAtivo situação que ele terá depois da alteração
+     * @throws RegraDeNegocioException se ele for o último administrador ativo
+     */
+    private void garantirOutroAdministradorAtivo(Usuario usuario, Role novoRole, Boolean novoAtivo) {
+        boolean eraAdministradorAtivo = usuario.getRole() == Role.ADMINISTRADOR && Boolean.TRUE.equals(usuario.getAtivo());
+        boolean continuaAdministradorAtivo = novoRole == Role.ADMINISTRADOR && Boolean.TRUE.equals(novoAtivo);
+
+        if (eraAdministradorAtivo && !continuaAdministradorAtivo
+                && usuarioRepository.countByRoleAndAtivoTrue(Role.ADMINISTRADOR) <= 1) {
+            throw new RegraDeNegocioException(
+                    "Não é possível rebaixar nem desativar o último administrador ativo.");
+        }
     }
 }

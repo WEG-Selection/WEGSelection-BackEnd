@@ -10,9 +10,9 @@ services:
       - "8082:8082"
     environment:
       SERVER_PORT: 8082
-      SPRING_DATASOURCE_URL: "jdbc:postgresql://ep-spring-bar-b68ho1p9.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&currentSchema=weg_selection"
-      SPRING_DATASOURCE_USERNAME: "neondb_owner"
-      SPRING_DATASOURCE_PASSWORD: "npg_Sr5uCFwWf6zA"
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?defina SPRING_DATASOURCE_URL em docker/.env}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?defina SPRING_DATASOURCE_USERNAME em docker/.env}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?defina SPRING_DATASOURCE_PASSWORD em docker/.env}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET}
     networks:

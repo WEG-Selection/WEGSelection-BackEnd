@@ -187,7 +187,6 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-07")
     @DisplayName("CT-CUR-12 · [NC-07] POST /cursos com carga horária negativa → 400")
     void deveRetornar400QuandoCargaHorariaForNegativa() throws Exception {
         when(cursoService.create(any())).thenReturn(curso(7L, "Carga Negativa"));

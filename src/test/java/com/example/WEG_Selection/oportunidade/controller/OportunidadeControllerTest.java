@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.oportunidade.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
@@ -194,7 +193,6 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
 
     @ParameterizedTest(name = "CT-OPO-11 · [NC-07] POST /oportunidades com quantidadeVagas = {0} → 400 (RF08-A1: vagas ≥ 1)")
     @ValueSource(strings = {"0", "-1"})
-    @NaoConformidade("NC-07")
     void deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(String vagas) throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(13L, "Vaga Zero"));
 
@@ -223,7 +221,6 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = {"OPORTUNIDADE_VISUALIZAR", "INDICACAO_CRIAR"})
     @DisplayName("CT-OPO-14 · [NC-03] POST /oportunidades por Coordenador (sem OPORTUNIDADE_CRIAR) → 403")
     void deveRetornar403QuandoUsuarioNaoTiverPermissaoDeCriarOportunidade() throws Exception {

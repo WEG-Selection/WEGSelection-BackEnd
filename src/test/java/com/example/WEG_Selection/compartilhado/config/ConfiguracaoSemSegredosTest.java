@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.compartilhado.config;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,7 +33,6 @@ class ConfiguracaoSemSegredosTest {
 
     @ParameterizedTest(name = "CT-SEC-01 · [NC-02] {0} do application.yml vem de variável de ambiente")
     @ValueSource(strings = {"spring.datasource.username", "spring.datasource.password", "spring.mail.password"})
-    @NaoConformidade("NC-02")
     void deveLerCredenciaisDeVariaveisDeAmbiente(String chave) {
         Properties principal = carregar("application.yml");
 
@@ -44,7 +42,6 @@ class ConfiguracaoSemSegredosTest {
     }
 
     @Test
-    @NaoConformidade("NC-02")
     @DisplayName("CT-SEC-02 · [NC-02] e-mails pessoais da recepção não ficam fixos no application.yml")
     void naoDeveVersionarEmailsPessoais() {
         Properties principal = carregar("application.yml");

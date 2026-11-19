@@ -2,7 +2,6 @@ package com.example.WEG_Selection.indicacao.repository;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.curso.repository.CursoRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
@@ -100,7 +99,6 @@ class IndicacaoRepositoryTest {
     }
 
     @Test
-    @NaoConformidade("NC-04")
     @DisplayName("CT-REP-04 · [NC-04] banco rejeita 2ª indicação do mesmo aprendiz na mesma oportunidade (RF14-A3)")
     void deveRejeitarIndicacaoDuplicadaNoBanco() {
         Indicacao duplicada = indicacao(OPORTUNIDADE, aprendizIndicado, coordenador, StatusIndicacao.INDICADA);

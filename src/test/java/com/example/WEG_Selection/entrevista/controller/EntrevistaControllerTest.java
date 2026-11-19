@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.entrevista.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
@@ -200,7 +199,6 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = {"ENTREVISTA_VISUALIZAR"})
     @DisplayName("CT-ENT-14 · [NC-03] POST /entrevistas sem ENTREVISTA_CRIAR → 403")
     void deveRetornar403QuandoUsuarioNaoPuderAgendarEntrevista() throws Exception {
@@ -211,7 +209,6 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-03")
     @WithMockUser(authorities = {"ENTREVISTA_VISUALIZAR"})
     @DisplayName("CT-ENT-15 · [NC-03] POST /entrevistas/{id}/resultado sem RESULTADO_REGISTRAR → 403 (RF16-A4)")
     void deveRetornar403QuandoUsuarioNaoPuderRegistrarResultado() throws Exception {

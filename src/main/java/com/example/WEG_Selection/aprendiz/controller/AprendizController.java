@@ -56,6 +56,7 @@ public class AprendizController {
      * @return {@code 200} com a página de aprendizes
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('APRENDIZ_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista aprendizes (no escopo)",
@@ -98,6 +99,7 @@ public class AprendizController {
      * @return {@code 200} com o aprendiz
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('APRENDIZ_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha aprendiz (CPF mascarado)",
@@ -280,11 +282,12 @@ public class AprendizController {
      * @throws Exception se a leitura da planilha falhar
      */
     @PostMapping("/importar/turma/{turmaId}")
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Importa aprendizes da planilha de uma turma",
-            description = "Permissão exigida: não declarada no contrato (operação ausente). "
-                    + "Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
+            description = "Permissão exigida: APRENDIZ_EDITAR, a mesma do cadastro de aprendiz "
+                    + "(a operação não consta do contrato). Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
                     + "pela matrícula e recalcula a média global."
     )
     @ApiResponses({
