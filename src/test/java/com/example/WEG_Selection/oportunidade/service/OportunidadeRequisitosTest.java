@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.oportunidade.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
