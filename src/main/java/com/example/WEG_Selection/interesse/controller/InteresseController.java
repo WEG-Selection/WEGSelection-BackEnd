@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.interesse.controller;
 
+import jakarta.validation.Valid;
 import com.example.WEG_Selection.interesse.dto.InteresseRequestDTO;
 import com.example.WEG_Selection.interesse.dto.InteresseResponseDTO;
 import com.example.WEG_Selection.interesse.service.InteresseService;
@@ -72,7 +73,7 @@ public class InteresseController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<InteresseResponseDTO> criar (@RequestBody InteresseRequestDTO dto) {
+    public ResponseEntity<InteresseResponseDTO> criar (@Valid @RequestBody InteresseRequestDTO dto) {
         InteresseResponseDTO criado = service.criar(dto);
         return  ResponseEntity.status(HttpStatus.CREATED).body(criado);
     }
@@ -198,7 +199,7 @@ public class InteresseController {
     public ResponseEntity<InteresseResponseDTO> atualizar(
             @Parameter(description = "Id da área de interesse", example = "1")
             @PathVariable Long id,
-            @RequestBody InteresseRequestDTO dto) {
+            @Valid @RequestBody InteresseRequestDTO dto) {
         InteresseResponseDTO atualizado = service.atualizar(id, dto);
         return ResponseEntity.ok(atualizado);
     }

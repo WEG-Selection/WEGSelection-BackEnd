@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.usuario.repository;
 
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.model.enums.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -41,4 +42,13 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      */
     @EntityGraph(attributePaths = "unidade")
     Optional<Usuario> findById(Long id);
+
+    /**
+     * Conta os usuários ativos de um perfil. Usado para proteger o último administrador
+     * ativo (RF02-A7, specs/000-login-perfis-e-permissoes).
+     *
+     * @param role perfil a contar
+     * @return quantidade de usuários ativos com esse perfil
+     */
+    long countByRoleAndAtivoTrue(Role role);
 }

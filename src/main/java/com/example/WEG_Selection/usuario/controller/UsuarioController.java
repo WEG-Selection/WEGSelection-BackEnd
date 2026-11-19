@@ -28,10 +28,12 @@ import org.springframework.web.bind.annotation.*;
  * delega as regras ao {@link UsuarioService}, sem lógica de negócio própria.
  *
  * <p>Atende RF02-A1, RF02-A2, RF02-A3, RF02-A4 e RF02-A5
- * (specs/000-login-perfis-e-permissoes).</p>
+ * (specs/000-login-perfis-e-permissoes). Todas as rotas exigem {@code USUARIO_GERENCIAR}
+ * (RF02-A8; NC-03).</p>
  */
 @RestController
 @RequestMapping("/usuarios")
+@PreAuthorize("hasAuthority('USUARIO_GERENCIAR')")
 @RequiredArgsConstructor
 @Tag(name = "Acesso")
 public class UsuarioController {
@@ -342,23 +344,24 @@ public class UsuarioController {
     }
 
     /**
-     * Remove um colaborador pelo identificador.
+     * Desativa um colaborador (não apaga o registro), preservando o histórico.
      *
      * @param id identificador do usuário
-     * @return {@code 204} sem conteúdo quando removido
+     * @return {@code 204} sem conteúdo quando desativado
      */
     @DeleteMapping("/{id}")
     @Operation(
-            summary = "Remove colaborador",
+            summary = "Desativa colaborador",
             operationId = "delete_usuarios_id",
-            description = "Permissão exigida: USUARIO_GERENCIAR. Remove o colaborador informado. "
-                    + "Não é permitida a exclusão do último ADMINISTRADOR ativo (RF02-A7, resposta 422)."
+            description = "Permissão exigida: USUARIO_GERENCIAR. Desativa o colaborador informado: ele não "
+                    + "faz mais login e o histórico é preservado (RF02-A3). "
+                    + "Não é permitido desativar o último ADMINISTRADOR ativo (RF02-A7, resposta 422)."
     )
     @SecurityRequirement(name = "bearerAuth")
     @ApiResponses({
             @ApiResponse(
                     responseCode = "204",
-                    description = "Removido com sucesso"),
+                    description = "Desativado com sucesso"),
             @ApiResponse(
                     responseCode = "401",
                     description = "Não autenticado",

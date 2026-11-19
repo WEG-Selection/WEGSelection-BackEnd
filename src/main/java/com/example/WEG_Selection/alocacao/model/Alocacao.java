@@ -21,7 +21,10 @@ import java.time.OffsetDateTime;
  * <p>Atende RF17-A1 e RF17-A2 (specs/005-indicacoes-entrevistas-alocacao).</p>
  */
 @Entity
-@Table(name = "alocacao")
+@Table(name = "alocacao",
+        // Uma alocação por indicação (RF17-A1). Garante a regra no banco quando duas
+        // requisições simultâneas passam pela verificação do serviço (NC-05).
+        uniqueConstraints = @UniqueConstraint(name = "uk_alocacao_indicacao", columnNames = "indicacao_id"))
 @Getter
 @Setter
 @NoArgsConstructor

@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.usuario.dto;
 
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Email;
 import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,10 +26,12 @@ import java.time.LocalDateTime;
 @Schema(name = "UsuarioUpdateRequest", description = "Dados para edição de um usuário.")
 public record UsuarioUpdateRequestDTO(
 
-        @Schema(description = "Nome do usuário.", example = "Maria Souza")
+        @Schema(description = "Nome do usuário.", example = "Maria Fictícia", maxLength = 150)
+        @Size(max = 150, message = "O nome deve ter no máximo 150 caracteres")
         String nome,
 
-        @Schema(description = "E-mail do usuário.", example = "maria.souza@weg.net")
+        @Schema(description = "E-mail do usuário.", example = "maria.ficticia@ficticio.test")
+        @Email(message = "O e-mail deve ter um formato válido")
         String email,
 
         @Schema(description = "Matrícula do usuário.", example = "W123456")

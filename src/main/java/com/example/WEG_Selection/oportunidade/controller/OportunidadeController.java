@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -53,6 +54,7 @@ public class OportunidadeController {
      * @return {@code 200} com a página de oportunidades
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista oportunidades",
@@ -103,6 +105,7 @@ public class OportunidadeController {
      * @return {@code 200} com a oportunidade
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha oportunidade",
@@ -149,6 +152,7 @@ public class OportunidadeController {
      * @return {@code 201} com a oportunidade criada
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Cadastra oportunidade",
@@ -198,6 +202,7 @@ public class OportunidadeController {
      * @return {@code 200} com a oportunidade atualizada
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Edita oportunidade",

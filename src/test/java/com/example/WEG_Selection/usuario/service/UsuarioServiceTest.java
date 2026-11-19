@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.usuario.service;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.unidade.mapper.UnidadeMapper;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
@@ -111,7 +110,6 @@ class UsuarioServiceTest {
     }
 
     @Test
-    @NaoConformidade("NC-17")
     @DisplayName("CT-USU-15 · [NC-17] DELETE /usuarios/{id} do último ADMINISTRADOR ativo é recusado → 422 (RF02-A7)")
     void rf02_a7_nao_exclui_o_ultimo_administrador_ativo() {
         Usuario unicoAdministrador = usuarioAtivo(1L, Role.ADMINISTRADOR);
@@ -122,7 +120,6 @@ class UsuarioServiceTest {
     }
 
     @Test
-    @NaoConformidade("NC-17")
     @DisplayName("CT-USU-16 · [NC-17] DELETE /usuarios/{id} desativa o colaborador em vez de apagá-lo (RF02-A3)")
     void rf02_a3_exclusao_desativa_em_vez_de_apagar() {
         Usuario coordenador = usuarioAtivo(2L, Role.COORDENADOR);

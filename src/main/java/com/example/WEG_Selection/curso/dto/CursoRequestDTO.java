@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.curso.dto;
 
+import jakarta.validation.constraints.Positive;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -21,7 +22,8 @@ public record CursoRequestDTO(
         @Size(max = 200, message = "O nome deve ter no máximo 200 caracteres")
         String nome,
 
-        @Schema(description = "Carga horária total em horas.", example = "1200")
+        @Schema(description = "Carga horária total em horas (maior que zero).", example = "1200", minimum = "1")
+        @Positive(message = "A carga horária deve ser maior que zero")
         Integer cargaHorariaHoras,
 
         @Schema(description = "Indica se o curso está ativo; quando ausente assume true.", example = "true")

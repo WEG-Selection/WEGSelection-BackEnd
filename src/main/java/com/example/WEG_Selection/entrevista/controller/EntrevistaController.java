@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -50,6 +51,7 @@ public class EntrevistaController {
      * @return {@code 200} com a página de entrevistas
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('ENTREVISTA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista entrevistas",
@@ -89,6 +91,7 @@ public class EntrevistaController {
      * @return {@code 200} com a entrevista
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ENTREVISTA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha entrevista",
@@ -136,6 +139,7 @@ public class EntrevistaController {
      * @return {@code 201} com a entrevista criada
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('ENTREVISTA_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Agenda entrevista",
@@ -199,6 +203,7 @@ public class EntrevistaController {
      * @return {@code 200} com a entrevista atualizada
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ENTREVISTA_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Atualiza entrevista",
@@ -257,6 +262,7 @@ public class EntrevistaController {
      * @return {@code 200} com a entrevista atualizada
      */
     @PostMapping("/{id}/resultado")
+    @PreAuthorize("hasAuthority('RESULTADO_REGISTRAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Registra o retorno da entrevista",

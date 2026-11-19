@@ -185,7 +185,6 @@ class ControleDeAcessoIntegrationTest {
     @ParameterizedTest(name = "CT-SEG-03 · [NC-03] {0} {1} sem {3} → 403")
     @MethodSource("rotasQueDeveriamExigirPermissao")
     @WithMockUser(authorities = SOMENTE_LEITURA)
-    @NaoConformidade("NC-03")
     void deveNegarRotaSemPermissaoDeclaradaQuandoFaltarPermissao(HttpMethod metodo, String url, String corpo,
                                                                   String permissao) throws Exception {
         mockMvc.perform(requisicao(metodo, url, corpo))

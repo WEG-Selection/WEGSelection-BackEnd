@@ -3,7 +3,6 @@ package com.example.WEG_Selection.indicacao.service;
 import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
@@ -232,7 +231,6 @@ class IndicacaoServiceIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-04")
     @DisplayName("CT-TRX-05 · [NC-04] 2 indicações SIMULTÂNEAS do mesmo aprendiz → só 1 gravada, a outra rejeitada")
     void deveGravarApenasUmaIndicacaoQuandoRequisicoesForemSimultaneas() throws Exception {
         IndicacaoRequestDTO pedido = new IndicacaoRequestDTO(oportunidade.getId(), aprendiz.getId());
@@ -254,7 +252,6 @@ class IndicacaoServiceIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-05")
     @DisplayName("CT-TRX-06 · [NC-05] 2 alocações SIMULTÂNEAS da mesma indicação aprovada → só 1 gravada")
     void deveGravarApenasUmaAlocacaoQuandoRequisicoesForemSimultaneas() throws Exception {
         Indicacao aprovada = indicacaoRepository.save(
@@ -271,7 +268,6 @@ class IndicacaoServiceIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-06")
     @DisplayName("CT-TRX-07 · [NC-06] indicação repetida → ConflitoException (409), não regra de negócio (422) (RF14-A3)")
     void deveSinalizarConflitoQuandoIndicacaoForRepetida() {
         autenticarCoordenador();
@@ -282,7 +278,6 @@ class IndicacaoServiceIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-06")
     @DisplayName("CT-TRX-08 · [NC-06] indicação para oportunidade inexistente → RecursoNaoEncontrado (404) (RF14-A6)")
     void deveRejeitarIndicacaoParaOportunidadeInexistente() {
         autenticarCoordenador();

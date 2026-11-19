@@ -113,13 +113,19 @@ public class IndicacaoController {
                             schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
                     responseCode = "404",
-                    description = "Aprendiz não encontrado",
+                    description = "Aprendiz ou oportunidade não encontrados (RF14-A6)",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Oportunidade indisponível ou aprendiz já indicado (RF14-A2/A3)",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
                     responseCode = "422",
-                    description = "Regra de negócio violada (ex: aprendiz já indicado)",
+                    description = "Aprendiz fora do período de indicação (RF14-A4)",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))

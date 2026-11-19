@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.interesse.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
@@ -112,7 +111,6 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-07")
     @DisplayName("CT-INT-07 · [NC-07] POST /interesse com nome nulo → 400 (falta @Valid no controller)")
     void deveRetornar400QuandoNomeForNulo() throws Exception {
         when(interesseService.criar(any())).thenReturn(interesse(3L, null));
@@ -124,7 +122,6 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-07")
     @DisplayName("CT-INT-08 · [NC-07] PUT /interesse/{id} com nome de 121 caracteres (limite 120 + 1) → 400")
     void deveRetornar400QuandoNomeUltrapassar120Caracteres() throws Exception {
         when(interesseService.atualizar(eq(1L), any())).thenReturn(interesse(1L, texto(121)));
