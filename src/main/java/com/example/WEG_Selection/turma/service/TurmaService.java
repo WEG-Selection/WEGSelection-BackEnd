@@ -79,7 +79,7 @@ public class TurmaService {
         boolean acessoTotal = escopoService.acessoTotal(usuario);
         Long coordenadorId = usuario == null ? null : usuario.getId();
 
-        return turmaRepository.buscarNoEscopo(coordenadorId, acessoTotal, turno, dataDe, dataAte, pageable)
+        return turmaRepository.buscarNoEscopo(coordenadorId, coordenadorId, acessoTotal, turno, dataDe, dataAte, pageable)
                 .map(turmaMapper::toResumo);
     }
 

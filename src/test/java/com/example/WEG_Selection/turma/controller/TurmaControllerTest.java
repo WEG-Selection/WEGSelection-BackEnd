@@ -95,7 +95,7 @@ class TurmaControllerTest {
     @Test
     @NaoConformidade("NC-12")
     void rf04_a10_filtros_validos_retornam_200() throws Exception {
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), any(), any(), any(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), any(), any(), any(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         mockMvc.perform(get("/api/v1/turmas")

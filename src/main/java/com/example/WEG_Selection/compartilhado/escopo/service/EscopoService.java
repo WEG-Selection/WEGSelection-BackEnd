@@ -19,11 +19,10 @@ import java.util.List;
  * ler (constituição, regra 2).
  *
  * <p><strong>Fonte do escopo:</strong> as turmas em que o usuário é o
- * <em>coordenador</em> ({@code turma.coordenador_id}). O vínculo em
- * {@code usuario_turma} <strong>não</strong> define escopo: ele é apenas um
- * cadastro de vínculo. Como a fonte do escopo ainda está em decisão no
- * negócio, a regra fica isolada neste componente — trocá-la é uma alteração
- * local, sem espalhar comparações de escopo pelos serviços.</p>
+ * <em>coordenador</em> ({@code turma.coordenador_id}) ou gestor
+ * ({@code turma.gestor_id}). O vínculo em {@code usuario_turma} <strong>não</strong> define escopo: ele é apenas um
+ * cadastro de vínculo. A regra fica centralizada neste componente, sem espalhar
+ * verificações pelas funcionalidades.</p>
  *
  * <p>O {@code ADMINISTRADOR} tem acesso total (escopo de leitura amplo), mas o
  * endpoint continua exigindo o <em>código</em> da permissão: esta é uma regra
@@ -46,7 +45,7 @@ public class EscopoService {
      *
      * @param usuario     usuário autenticado
      * @param aprendizId  id do aprendiz acessado
-     * @return o aprendiz, com turma e coordenador carregados
+     * @return o aprendiz, com turma, coordenador e gestor carregados
      * @throws RecursoNaoEncontradoException se o aprendiz não existir
      * @throws ForaDoEscopoException se o aprendiz estiver fora do escopo do usuário
      */
@@ -80,16 +79,16 @@ public class EscopoService {
         }
 
         Turma turma = aprendiz.getTurma();
-        if (turma == null || turma.getCoordenador() == null) {
+        if (turma == null) {
             return false;
         }
 
-        return turma.getCoordenador().getId().equals(usuario.getId());
+        return usuarioResponsavelPelaTurma(usuario, turma);
     }
 
     /**
      * Exige que a turma esteja no escopo do usuário: administrador acessa qualquer
-     * turma; os demais acessam apenas as que coordenam.
+     * turma; os demais acessam as turmas que coordenam ou gerem.
      *
      * @param usuario usuário autenticado
      * @param turma   turma acessada
@@ -104,13 +103,13 @@ public class EscopoService {
             return;
         }
 
-        if (turma.getCoordenador() == null || !turma.getCoordenador().getId().equals(usuario.getId())) {
+        if (!usuarioResponsavelPelaTurma(usuario, turma)) {
             throw new ForaDoEscopoException();
         }
     }
 
     /**
-     * Lista as turmas que o usuário pode acessar: as que ele coordena, ou todas
+     * Lista as turmas que o usuário pode acessar: as que coordena ou gere, ou todas
      * quando o usuário tem acesso total.
      *
      * @param usuario usuário autenticado
@@ -122,9 +121,15 @@ public class EscopoService {
             return List.of();
         }
 
-        List<Turma> turmas = acessoTotal(usuario)
-                ? turmaRepository.findAll()
-                : turmaRepository.findAllByCoordenadorId(usuario.getId());
+        List<Turma> turmas;
+        if (acessoTotal(usuario)) {
+            turmas = turmaRepository.findAll();
+        } else {
+            java.util.Map<Long, Turma> turmasDoUsuario = new java.util.HashMap<>();
+            turmaRepository.findAllByCoordenadorId(usuario.getId()).forEach(t -> turmasDoUsuario.put(t.getId(), t));
+            turmaRepository.findAllByGestorId(usuario.getId()).forEach(t -> turmasDoUsuario.put(t.getId(), t));
+            turmas = List.copyOf(turmasDoUsuario.values());
+        }
 
         return turmas.stream()
                 .map(Turma::getId)
@@ -140,5 +145,14 @@ public class EscopoService {
      */
     public boolean acessoTotal(Usuario usuario) {
         return usuario != null && Role.ADMINISTRADOR.equals(usuario.getRole());
+    }
+
+    private boolean usuarioResponsavelPelaTurma(Usuario usuario, Turma turma) {
+        Long usuarioId = usuario.getId();
+        boolean coordenadorDaTurma = turma.getCoordenador() != null
+                && usuarioId.equals(turma.getCoordenador().getId());
+        boolean gestorDaTurma = turma.getGestor() != null
+                && usuarioId.equals(turma.getGestor().getId());
+        return coordenadorDaTurma || gestorDaTurma;
     }
 }
