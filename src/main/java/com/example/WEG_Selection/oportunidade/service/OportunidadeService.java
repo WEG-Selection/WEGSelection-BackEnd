@@ -52,6 +52,7 @@ public class OportunidadeService {
     private final AprendizRepository aprendizRepository;
     private final OportunidadeMapper oportunidadeMapper;
     private final AprendizMapper aprendizMapper;
+    private final CompetenciaTagRepository competenciaTagRepository;
     private final NotificacaoService notificacaoService;
 
     /**

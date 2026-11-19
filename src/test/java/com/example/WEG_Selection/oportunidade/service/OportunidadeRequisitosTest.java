@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.oportunidade.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
@@ -63,7 +64,7 @@ class OportunidadeRequisitosTest {
         competenciaTagRepository = mock(CompetenciaTagRepository.class);
         oportunidadeService = new OportunidadeService(oportunidadeRepository, mock(UsuarioRepository.class),
                 disciplinaRepository, mock(AprendizRepository.class), mock(OportunidadeMapper.class),
-                mock(AprendizMapper.class), competenciaTagRepository);
+                mock(AprendizMapper.class), competenciaTagRepository, mock(NotificacaoService.class));
         when(oportunidadeRepository.save(any(Oportunidade.class))).thenAnswer(chamada -> chamada.getArgument(0));
 
         Usuario autor = new Usuario();
