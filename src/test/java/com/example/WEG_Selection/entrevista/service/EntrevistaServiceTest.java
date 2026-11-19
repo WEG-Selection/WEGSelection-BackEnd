@@ -5,6 +5,7 @@ import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.mapper.EntrevistaMapper;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
@@ -14,6 +15,7 @@ import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -76,7 +78,7 @@ class EntrevistaServiceTest {
         return Entrevista.builder()
                 .id(ENTREVISTA_ID)
                 .indicacao(indicacao)
-                .status("AGENDADA")
+                .status(StatusEntrevista.AGENDADA)
                 .build();
     }
 
@@ -95,6 +97,9 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
 
         assertEquals(StatusIndicacao.APROVADA, indicacao.getStatus());
+        ArgumentCaptor<Entrevista> captor = ArgumentCaptor.forClass(Entrevista.class);
+        verify(entrevistaRepository).save(captor.capture());
+        assertEquals(StatusEntrevista.APROVADO, captor.getValue().getStatus());
         verify(notificacaoService).notificarAprendizAprovado(INDICACAO_ID);
         verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
     }
@@ -108,6 +113,9 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("REPROVADO", "Perfil incompatível.", null));
 
         assertEquals(StatusIndicacao.REPROVADA, indicacao.getStatus());
+        ArgumentCaptor<Entrevista> captor = ArgumentCaptor.forClass(Entrevista.class);
+        verify(entrevistaRepository).save(captor.capture());
+        assertEquals(StatusEntrevista.REPROVADO, captor.getValue().getStatus());
         verify(notificacaoService).notificarAprendizReprovado(INDICACAO_ID);
         verify(notificacaoService, never()).notificarAprendizAprovado(INDICACAO_ID);
     }
@@ -121,6 +129,9 @@ class EntrevistaServiceTest {
                 new ResultadoEntrevistaRequestDTO("PENDENTE", "Aguardando retorno.", null));
 
         assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+        ArgumentCaptor<Entrevista> captor = ArgumentCaptor.forClass(Entrevista.class);
+        verify(entrevistaRepository).save(captor.capture());
+        assertEquals(StatusEntrevista.AGENDADA, captor.getValue().getStatus());
         verify(notificacaoService, never()).notificarAprendizAprovado(INDICACAO_ID);
         verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
     }

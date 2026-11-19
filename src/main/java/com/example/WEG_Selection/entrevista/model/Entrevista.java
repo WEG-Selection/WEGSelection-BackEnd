@@ -2,6 +2,7 @@
 package com.example.WEG_Selection.entrevista.model;
 
 import com.example.WEG_Selection.indicacao.model.Indicacao;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import jakarta.persistence.*;
 import lombok.*;
@@ -45,8 +46,9 @@ public class Entrevista {
     @Column(columnDefinition = "TEXT")
     private String observacao;
 
+    @Enumerated(EnumType.STRING)
     @Column(length = 30)
-    private String status;
+    private StatusEntrevista status;
 
     @Column(name = "gestor")
     private String gestor;

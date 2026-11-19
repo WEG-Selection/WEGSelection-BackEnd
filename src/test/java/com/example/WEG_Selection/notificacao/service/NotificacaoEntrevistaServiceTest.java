@@ -2,6 +2,7 @@ package com.example.WEG_Selection.notificacao.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.notificacao.config.NotificacaoProperties;
@@ -74,7 +75,7 @@ class NotificacaoEntrevistaServiceTest {
                 .agendadoPor(Usuario.builder().nome("Autor Fictício").build())
                 .dataHora(OffsetDateTime.of(2026, 12, 1, 14, 30, 0, 0, ZoneOffset.ofHours(-3)))
                 .localEntrevista("Sala 10 - CentroWEG")
-                .status("AGENDADA")
+                .status(StatusEntrevista.AGENDADA)
                 .build();
     }
 

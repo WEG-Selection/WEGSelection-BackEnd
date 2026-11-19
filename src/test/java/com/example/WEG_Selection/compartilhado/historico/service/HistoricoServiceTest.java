@@ -7,6 +7,7 @@ import com.example.WEG_Selection.compartilhado.historico.model.Historico;
 import com.example.WEG_Selection.compartilhado.historico.repository.HistoricoRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /** Testa que o gestor consulta apenas eventos de oportunidade ligados às suas turmas.
@@ -30,6 +32,7 @@ class HistoricoServiceTest {
     private AprendizRepository aprendizRepository;
     private IndicacaoRepository indicacaoRepository;
     private OportunidadeRepository oportunidadeRepository;
+    private EntrevistaRepository entrevistaRepository;
     private EscopoService escopoService;
     private HistoricoService service;
 
@@ -39,9 +42,10 @@ class HistoricoServiceTest {
         aprendizRepository = mock(AprendizRepository.class);
         indicacaoRepository = mock(IndicacaoRepository.class);
         oportunidadeRepository = mock(OportunidadeRepository.class);
+        entrevistaRepository = mock(EntrevistaRepository.class);
         escopoService = mock(EscopoService.class);
         service = new HistoricoService(historicoRepository, aprendizRepository, indicacaoRepository,
-                oportunidadeRepository, escopoService, mock(ObjectMapper.class));
+                oportunidadeRepository, escopoService, mock(ObjectMapper.class), entrevistaRepository);
     }
 
     @Test
@@ -65,6 +69,28 @@ class HistoricoServiceTest {
 
         assertEquals(1, eventos.size());
         assertEquals(1L, eventos.getFirst().id());
+    }
+
+    @Test
+    void rf21_a11_historico_de_entrevistas_aplica_turmas_do_escopo() {
+        Usuario coordenador = new Usuario();
+        coordenador.setId(21L);
+        when(escopoService.turmaIdsNoEscopo(coordenador)).thenReturn(List.of(10L, 11L));
+
+        var itens = service.daCoordenacao("ENTREVISTAS", 10L, coordenador);
+
+        assertEquals(List.of(), itens);
+        verify(entrevistaRepository).buscarHistoricoCoordenacao(List.of(10L, 11L), 10L);
+    }
+
+    @Test
+    void rf21_a11_recusa_turma_fora_do_escopo() {
+        Usuario coordenador = new Usuario();
+        coordenador.setId(21L);
+        when(escopoService.turmaIdsNoEscopo(coordenador)).thenReturn(List.of(10L, 11L));
+
+        assertThrows(ForaDoEscopoException.class,
+                () -> service.daCoordenacao("APROVADOS", 99L, coordenador));
     }
 
     @Test

@@ -19,9 +19,11 @@ Garantir rastreabilidade de todas as mudanças relevantes e fornecer dados inici
 - **RF21-A8** Dados de demonstração: unidade(s), cursos, turmas (incluindo uma perto da formatura), ~20 aprendizes em situações variadas, áreas de interesse, disciplinas (Programação Back-End, Programação Front-end, Implantação de banco de dados) com notas, competências do catálogo, conversas com e sem tags (alguns aprendizes sem histórico), 3 oportunidades (uma indisponível, uma `PENDENTE_COMPLEMENTO`), um usuário por perfil.
 - **RF21-A9** Senhas do seed vêm de variável de ambiente; nunca ficam no repositório.
 - **RF21-A10** O seed de demonstração **não roda em produção** (profile).
+- **RF21-A11** `GET /historico-coordenacao` recebe `tipo` (`APROVADOS` ou `ENTREVISTAS`) e `turmaId` opcional, sem ordenação enviada pelo cliente. `APROVADOS` lista aprendiz e vaga; `ENTREVISTAS` lista entrevistas e resultados. A consulta inclui apenas turmas vinculadas ao usuário; turma solicitada fora do escopo → `403`. Os itens vêm mais recentes primeiro.
 
 ## 3. API
 `GET /oportunidades/{id}/historico` · `GET /indicacoes/{id}/historico` · `GET /aprendizes/{id}/historico`
+· `GET /historico-coordenacao`
 
 ## 4. Dados
 `historico_processo`, migrações em `db/migration`. Dados 100% **fictícios** (nomes, CPFs sintéticos válidos, matrículas únicas).

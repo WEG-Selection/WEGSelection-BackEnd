@@ -2065,6 +2065,7 @@ paths:
         in: query
         schema:
           type: string
+          enum: [AGENDADA, APROVADO, REPROVADO]
       - name: page
         in: query
         schema:
@@ -2161,7 +2162,7 @@ paths:
     patch:
       tags:
       - Indicações, entrevistas e alocação
-      summary: Reagenda, cancela ou marca não comparecimento
+      summary: Reagenda ou atualiza status da entrevista
       operationId: patch_entrevistas_id
       x-permission: ENTREVISTA_EDITAR
       x-spec: '005'
@@ -2185,6 +2186,7 @@ paths:
                   type: string
                 status:
                   type: string
+                  enum: [AGENDADA, APROVADO, REPROVADO]
       responses:
         '200':
           description: Sucesso
@@ -2608,6 +2610,55 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Sem permissão ou fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /historico-coordenacao:
+    get:
+      tags:
+      - Histórico
+      summary: Histórico funcional da coordenação
+      operationId: get_historico_coordenacao
+      x-permission: HISTORICO_VISUALIZAR
+      x-spec: '007'
+      parameters:
+      - name: tipo
+        in: query
+        required: true
+        description: Categoria do histórico.
+        schema:
+          type: string
+          enum: [APROVADOS, ENTREVISTAS]
+      - name: turmaId
+        in: query
+        description: Turma vinculada ao usuário autenticado.
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Registros mais recentes primeiro
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '422':
+          description: Filtro inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou turma fora do escopo
           content:
             application/problem+json:
               schema:

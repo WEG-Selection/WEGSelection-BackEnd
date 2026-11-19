@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import org.springframework.data.domain.Sort;
 
 /**
  * Repositório de {@link Indicacao}. Por ora expõe o CRUD básico necessário à alocação.
@@ -19,6 +20,18 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long> {
     List<Indicacao> findByOportunidadeId(Long oportunidadeId);
     List<Indicacao> findByAprendizId(Long aprendizId);
     boolean existsByOportunidadeIdAndAprendizId(Long oportunidadeId, Long aprendizId);
+
+    /** Busca indicações aprovadas somente nas turmas autorizadas, sem ordenação recebida do cliente.
+     * @param turmaIds ids de turmas dentro do escopo
+     * @param turmaId filtro opcional de turma
+     * @param sort ordenação cronológica definida pelo servidor
+     * @return indicações aprovadas no escopo
+     */
+    @Query("SELECT i FROM Indicacao i JOIN FETCH i.aprendiz a JOIN FETCH a.turma "
+            + "WHERE i.status = com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao.APROVADA "
+            + "AND a.turma.id IN :turmaIds AND (:turmaId IS NULL OR a.turma.id = :turmaId)")
+    List<Indicacao> buscarAprovadasNoEscopo(@Param("turmaIds") List<Long> turmaIds,
+            @Param("turmaId") Long turmaId, Sort sort);
 
     /** Lista indicações da oportunidade cujos aprendizes pertencem a turmas do gestor.
      * @param oportunidadeId identificador da oportunidade

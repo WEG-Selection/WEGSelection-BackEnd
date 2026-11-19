@@ -6,6 +6,7 @@ import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.curso.repository.CursoRepository;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
@@ -112,7 +113,7 @@ class EntrevistaConcorrenciaIntegrationTest {
         Entrevista entrevista = Entrevista.builder()
                 .indicacao(indicacaoSalva)
                 .localEntrevista("Sala Fictícia")
-                .status("AGENDADA")
+                .status(StatusEntrevista.AGENDADA)
                 .build();
         entrevistaId = entrevistaRepository.save(entrevista).getId();
     }

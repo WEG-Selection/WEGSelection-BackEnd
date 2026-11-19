@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.compartilhado.historico.controller;
 
 import com.example.WEG_Selection.compartilhado.historico.dto.HistoricoResponse;
+import com.example.WEG_Selection.compartilhado.historico.dto.HistoricoCoordenacaoItem;
 import com.example.WEG_Selection.compartilhado.historico.service.HistoricoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
@@ -28,6 +29,35 @@ import java.util.List;
 @SecurityRequirement(name = "bearerAuth")
 public class HistoricoController {
     private final HistoricoService historicoService;
+
+    /** Consulta aprovados/vagas ou entrevistas e resultados das turmas no escopo.
+     * @param tipo categoria explícita: APROVADOS ou ENTREVISTAS
+     * @param turmaId filtro opcional de turma
+     * @param usuario usuário autenticado
+     * @return itens do histórico em ordem cronológica, sem ordenação definida pelo cliente
+     */
+    @GetMapping("/historico-coordenacao")
+    @PreAuthorize("hasAuthority('HISTORICO_COORDENADOR')")
+    @Operation(summary = "Histórico da coordenação", operationId = "get_historico_coordenacao",
+            description = "Exige HISTORICO_VISUALIZAR. Filtros explícitos tipo e turmaId; respeita somente as turmas vinculadas ao usuário.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Itens do histórico",
+                    content = @Content(array = @io.swagger.v3.oas.annotations.media.ArraySchema(schema = @Schema(implementation = HistoricoCoordenacaoItem.class)))),
+            @ApiResponse(responseCode = "422", description = "Filtro inválido",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "401", description = "Não autenticado",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Turma fora do escopo ou sem permissão",
+                    content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public List<HistoricoCoordenacaoItem> coordenacao(
+            @Parameter(description = "Categoria do histórico: APROVADOS ou ENTREVISTAS", required = true, example = "ENTREVISTAS")
+            @RequestParam String tipo,
+            @Parameter(description = "Turma a filtrar; deve estar vinculada ao usuário", example = "12")
+            @RequestParam(required = false) Long turmaId,
+            @AuthenticationPrincipal Usuario usuario) {
+        return historicoService.daCoordenacao(tipo, turmaId, usuario);
+    }
 
     /** Retorna o histórico de uma oportunidade, mais recentes primeiro.
      * @param id id da oportunidade; @param usuario usuário autenticado
