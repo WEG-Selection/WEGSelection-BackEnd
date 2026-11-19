@@ -8,6 +8,7 @@ import com.example.WEG_Selection.auth.dto.ForgotPasswordResponse;
 import com.example.WEG_Selection.auth.dto.ResetPasswordRequest;
 import com.example.WEG_Selection.auth.service.AuthService;
 import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,7 +31,7 @@ import org.springframework.web.bind.annotation.*;
  * Endpoints públicos de autenticação e recuperação de senha, além do perfil autenticado.
  * As regras de negócio ficam no {@link AuthService}.
  *
- * <p>Atende RF01-A1, RF01-A2, RF01-A3, RF01-A5, RF01-A6 e RF03-A1 a RF03-A6
+ * <p>Atende RF01-A1, RF01-A2, RF01-A3, RF01-A4, RF01-A5, RF01-A6 e RF03-A1 a RF03-A6
  * (specs/000-login-perfis-e-permissoes).</p>
  */
 @RestController
@@ -41,6 +43,27 @@ public class AuthController {
 
     private final AuthService authService;
     private final RecuperacaoSenhaService recuperacaoSenhaService;
+    private final TokenRevogacaoService tokenRevogacaoService;
+
+    /**
+     * Encerra a sessão revogando o bearer token apresentado na requisição.
+     * @param cabecalhoAuthorization cabeçalho Bearer validado pelo filtro JWT
+     * @return status 204 sem conteúdo
+     */
+    @PostMapping("/logout")
+    @Operation(summary = "Encerra a sessão e revoga o token atual", operationId = "post_auth_logout",
+            description = "Permissão exigida: autenticado. Revoga imediatamente o bearer token desta chamada até sua expiração.")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Sessão encerrada e token revogado"),
+            @ApiResponse(responseCode = "401", description = "Não autenticado", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Sem permissão", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<Void> logout(@RequestHeader(HttpHeaders.AUTHORIZATION) String cabecalhoAuthorization) {
+        String token = cabecalhoAuthorization.substring("Bearer ".length()).trim();
+        tokenRevogacaoService.revogar(token);
+        return ResponseEntity.noContent().build();
+    }
 
     /**
      * Solicita a criação e entrega assíncrona de um código de recuperação.

@@ -2,6 +2,7 @@ package com.example.WEG_Selection.compartilhado.security;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +28,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  * código ({@code @PreAuthorize("hasAuthority('...')")}), nunca pelo nome do perfil
  * (constituição, regra 3).</p>
  *
- * <p>Atende RF01-A1, RF01-A2, RF01-A5, RF01-A6 e RF01-A8 (specs/000-login-perfis-e-permissoes).</p>
+ * <p>Atende RF01-A1, RF01-A2, RF01-A4, RF01-A5, RF01-A6 e RF01-A8 (specs/000-login-perfis-e-permissoes).</p>
  */
 @Configuration
 @EnableMethodSecurity
@@ -52,6 +53,7 @@ public class SecurityConfig {
      *
      * @param http configuração do Spring Security
      * @param jwtService serviço de leitura do token JWT
+     * @param tokenRevogacaoService verifica tokens revogados em cada chamada autenticada
      * @param usuarioRepository repositório usado para recarregar o usuário a cada requisição
      * @param matrizPermissoes matriz que traduz o perfil nas permissões do usuário
      * @param entryPoint tratamento de autenticação ausente ou inválida
@@ -63,13 +65,15 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             JwtService jwtService,
+            TokenRevogacaoService tokenRevogacaoService,
             UsuarioRepository usuarioRepository,
             MatrizPermissoes matrizPermissoes,
             AutenticacaoEntryPoint entryPoint,
             AcessoNegadoHandler acessoNegadoHandler) throws Exception {
 
         JwtAuthenticationFilter jwtAuthenticationFilter =
-                new JwtAuthenticationFilter(jwtService, usuarioRepository, matrizPermissoes, entryPoint);
+                new JwtAuthenticationFilter(
+                        jwtService, tokenRevogacaoService, usuarioRepository, matrizPermissoes, entryPoint);
 
         http
                 .cors(cors -> cors.configurationSource(request -> {

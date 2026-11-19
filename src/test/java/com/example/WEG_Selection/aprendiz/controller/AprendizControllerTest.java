@@ -5,6 +5,7 @@ import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.service.AprendizService;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
@@ -78,6 +79,9 @@ class AprendizControllerTest {
 
     @MockitoBean
     private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private TokenRevogacaoService tokenRevogacaoService;
 
     @MockitoBean
     private AprendizService aprendizService;

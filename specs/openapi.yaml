@@ -115,7 +115,8 @@ paths:
     post:
       tags:
       - Acesso
-      summary: Encerra a sessão
+      summary: Encerra a sessão e revoga o token atual
+      description: Permissão exigida: autenticado. Revoga o bearer token desta chamada imediatamente até sua expiração.
       operationId: post_auth_logout
       x-permission: autenticado
       x-spec: '000'

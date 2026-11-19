@@ -2,6 +2,7 @@ package com.example.WEG_Selection.conversa.controller;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandler;
 import com.example.WEG_Selection.compartilhado.security.AutenticacaoEntryPoint;
 import com.example.WEG_Selection.compartilhado.security.ProblemaJson;
@@ -55,6 +56,9 @@ class CompetenciaControllerTest {
 
     @MockitoBean
     private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private TokenRevogacaoService tokenRevogacaoService;
 
     @MockitoBean
     private CompetenciaService competenciaService;

@@ -3,6 +3,7 @@ package com.example.WEG_Selection.compartilhado.security;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.JwtService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import io.jsonwebtoken.JwtException;
@@ -27,6 +28,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 
+/** Valida bearer JWTs, recusa os revogados e carrega o usuário e suas permissões atuais. */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
@@ -38,25 +40,44 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 
     private final JwtService jwtService;
+    private final TokenRevogacaoService tokenRevogacaoService;
     private final UsuarioRepository usuarioRepository;
     private final MatrizPermissoes matrizPermissoes;
     private final AuthenticationEntryPoint entryPoint;
 
 
+    /**
+     * Cria o filtro com as portas de validação, revogação e consulta de usuário.
+     * @param jwtService leitor e validador de JWT
+     * @param tokenRevogacaoService consulta a lista de tokens revogados
+     * @param usuarioRepository repositório para carregar o usuário ativo
+     * @param matrizPermissoes matriz atual de permissões por perfil
+     * @param entryPoint resposta padronizada de autenticação recusada
+     */
     public JwtAuthenticationFilter(
             JwtService jwtService,
+            TokenRevogacaoService tokenRevogacaoService,
             UsuarioRepository usuarioRepository,
             MatrizPermissoes matrizPermissoes,
             AuthenticationEntryPoint entryPoint) {
 
 
         this.jwtService = jwtService;
+        this.tokenRevogacaoService = tokenRevogacaoService;
         this.usuarioRepository = usuarioRepository;
         this.matrizPermissoes = matrizPermissoes;
         this.entryPoint = entryPoint;
     }
 
 
+    /**
+     * Valida o bearer, rejeita tokens revogados e autentica a chamada com o usuário e as permissões atuais.
+     * @param request requisição HTTP de entrada
+     * @param response resposta HTTP a preencher se a autenticação falhar
+     * @param filterChain próximo filtro da cadeia
+     * @throws ServletException se um filtro subsequente falhar
+     * @throws IOException se houver falha de entrada ou saída HTTP
+     */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -88,6 +109,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             usuarioId = jwtService.extrairUsuarioId(token);
+
+            if (tokenRevogacaoService.estaRevogado(token)) {
+                log.warn("[JWT] Token revogado. URI: {}", uri);
+                entryPoint.commence(request, response, null);
+                return;
+            }
 
 
             log.info("[JWT] Token válido. Usuário extraído: {} | URI: {}",

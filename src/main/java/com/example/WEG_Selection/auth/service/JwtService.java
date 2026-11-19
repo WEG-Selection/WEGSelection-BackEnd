@@ -106,6 +106,16 @@ public class JwtService {
     }
 
     /**
+     * Extrai a expiração de um JWT assinado e ainda válido para persistir sua revogação pelo tempo restante.
+     * @param token JWT assinado
+     * @return instante UTC de expiração
+     * @throws JwtException se o token for inválido ou já estiver expirado
+     */
+    public Instant expiracaoDoToken(String token) {
+        return lerClaims(token).getPayload().getExpiration().toInstant();
+    }
+
+    /**
      * Instante em que o próximo token emitido expira, somando {@code app.jwt.expiration-minutes}
      * ao agora. Usado para informar a expiração na resposta de login sem expor a chave nem o
      * conteúdo do token (RF01-A1).
