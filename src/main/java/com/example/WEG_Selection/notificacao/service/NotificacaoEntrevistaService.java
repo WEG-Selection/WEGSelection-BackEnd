@@ -1,41 +1,59 @@
 package com.example.WEG_Selection.notificacao.service;
 
-
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
+import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.notificacao.config.NotificacaoProperties;
+import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
-
+/**
+ * Monta e envia o e-mail de entrevista agendada.
+ *
+ * <p>Destinatário principal: o aprendiz. Em cópia: o coordenador vinculado à turma do
+ * aprendiz (ou, na falta dele, o coordenador que fez a indicação) e os contatos da
+ * recepção do CentroWEG configurados em {@code weg-selection.notificacoes.recepcao}.</p>
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class NotificacaoEntrevistaService {
 
-
     private static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH'h'mm");
 
+    private static final String A_CONFIRMAR = "A confirmar";
+    private static final String VAGA_PADRAO = "Programa de Aprendizagem WEG";
 
     private final EntrevistaRepository entrevistaRepository;
+    private final OportunidadeRepository oportunidadeRepository;
     private final EmailService emailService;
     private final NotificacaoProperties propriedades;
-
 
     @Value("${weg-selection.notificacoes.email-contato:centroweg@weg.net}")
     private String emailContato;
 
-
+    /**
+     * Envia ao aprendiz os dados da entrevista, com cópia para o coordenador da turma e
+     * para a recepção do CentroWEG. Falhas de envio são registradas em log.
+     *
+     * @param entrevistaId identificador da entrevista
+     * @throws RecursoNaoEncontradoException se a entrevista não existir
+     */
     @Transactional(readOnly = true)
     public void notificarEntrevistaAgendada(Long entrevistaId) {
         Entrevista entrevista = entrevistaRepository.findById(entrevistaId)
@@ -43,72 +61,108 @@ public class NotificacaoEntrevistaService {
                         "Entrevista não encontrada: " + entrevistaId
                 ));
 
-
-        var aprendiz = entrevista.getIndicacao().getAprendiz();
-
-
+        Indicacao indicacao = entrevista.getIndicacao();
+        var aprendiz = indicacao.getAprendiz();
         String emailAprendiz = aprendiz.getEmail();
 
-
-        if (emailAprendiz == null || emailAprendiz.isBlank()) {
-            log.warn("Aprendiz {} sem e-mail cadastrado.", aprendiz.getId());
+        if (!temTexto(emailAprendiz)) {
+            log.warn("Aprendiz {} sem e-mail cadastrado; entrevista {} não notificada.",
+                    aprendiz.getId(), entrevistaId);
             return;
         }
 
-
         String dataHorario = entrevista.getDataHora() == null
-                ? "A confirmar"
+                ? A_CONFIRMAR
                 : entrevista.getDataHora().format(FORMATO_DATA);
 
-
         String entrevistador = entrevista.getAgendadoPor() == null
-                ? "A confirmar"
+                ? A_CONFIRMAR
                 : entrevista.getAgendadoPor().getNome();
 
-
         Map<String, ?> variaveis = Map.of(
-                "nomeAprendiz", aprendiz.getNomeCompleto(),
+                "nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz"),
+                "vaga", tituloDaVaga(indicacao),
                 "dataEntrevista", dataHorario,
-                "localEntrevista", valorOuPadrao(
-                        entrevista.getLocalEntrevista(), "A confirmar"
-                ),
-                "enderecoEntrevista", "Endereço a confirmar",
-                "entrevistador", valorOuPadrao(
-                        entrevistador, "A confirmar"
-                ),
-                "observacoes", valorOuPadrao(
-                        entrevista.getObservacao(),
-                        "Nenhuma observação adicional."
-                ),
+                "localEntrevista", valorOuPadrao(entrevista.getLocalEntrevista(), A_CONFIRMAR),
+                "enderecoEntrevista", "Em caso de dúvidas sobre o local, procure a recepção do CentroWEG.",
+                "entrevistador", valorOuPadrao(entrevistador, A_CONFIRMAR),
+                "observacoes", valorOuPadrao(entrevista.getObservacao(), "Nenhuma observação adicional."),
                 "emailContato", valorOuPadrao(emailContato, "centroweg@weg.net")
         );
 
-
-        List<String> emailsRecepcao = propriedades.recepcao() == null
-                ? List.of()
-                : propriedades.recepcao().stream()
-                .map(NotificacaoProperties.Contato::email)
-                .filter(email -> email != null && !email.isBlank())
-                .toList();
-
-
         try {
             emailService.enviarEmailHtml(
-                    List.of(emailAprendiz),
-                    emailsRecepcao,
+                    List.of(emailAprendiz.trim()),
+                    montarCopias(emailAprendiz, coordenadorResponsavel(indicacao)),
                     "Entrevista agendada - WEG Selection",
                     "entrevista-agendada.html",
                     variaveis
             );
         } catch (Exception exception) {
-            log.error(
-                    "Falha ao enviar notificação de entrevista {}.",
-                    entrevistaId,
-                    exception
-            );
+            log.error("Falha ao enviar notificação de entrevista {}.", entrevistaId, exception);
         }
     }
 
+    /**
+     * Título da oportunidade da indicação, ou um texto padrão quando não houver.
+     *
+     * @param indicacao indicação da entrevista
+     * @return título da vaga
+     */
+    private String tituloDaVaga(Indicacao indicacao) {
+        if (indicacao.getOportunidadeId() == null) {
+            return VAGA_PADRAO;
+        }
+        return oportunidadeRepository.findById(indicacao.getOportunidadeId())
+                .map(Oportunidade::getTitulo)
+                .filter(this::temTexto)
+                .orElse(VAGA_PADRAO);
+    }
+
+    /**
+     * Coordenador vinculado à turma do aprendiz; se a turma não tiver coordenador, usa o
+     * coordenador que registrou a indicação.
+     *
+     * @param indicacao indicação da entrevista
+     * @return coordenador responsável, ou {@code null}
+     */
+    private Usuario coordenadorResponsavel(Indicacao indicacao) {
+        var turma = indicacao.getAprendiz().getTurma();
+        if (turma != null && turma.getCoordenador() != null) {
+            return turma.getCoordenador();
+        }
+        return indicacao.getCoordenador();
+    }
+
+    /**
+     * Junta coordenador e recepção, sem repetir endereços e sem copiar o próprio aprendiz.
+     *
+     * @param emailAprendiz e-mail do destinatário principal
+     * @param coordenador   coordenador responsável, ou {@code null}
+     * @return lista de e-mails em cópia
+     */
+    private List<String> montarCopias(String emailAprendiz, Usuario coordenador) {
+        Set<String> copias = new LinkedHashSet<>();
+
+        if (coordenador != null && temTexto(coordenador.getEmail())) {
+            copias.add(coordenador.getEmail().trim());
+        }
+
+        if (propriedades.recepcao() != null) {
+            propriedades.recepcao().stream()
+                    .map(NotificacaoProperties.Contato::email)
+                    .filter(this::temTexto)
+                    .map(String::trim)
+                    .forEach(copias::add);
+        }
+
+        copias.removeIf(email -> email.equalsIgnoreCase(emailAprendiz.trim()));
+        return new ArrayList<>(copias);
+    }
+
+    private boolean temTexto(String valor) {
+        return valor != null && !valor.isBlank();
+    }
 
     private String valorOuPadrao(String valor, String padrao) {
         return valor == null || valor.isBlank() ? padrao : valor;

@@ -7,6 +7,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.example.WEG_Selection.usuario.model.enums.Role;
+
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -51,11 +54,11 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findById(Long id);
 
     /**
-     * Conta os usuários ativos de um perfil. Usado para proteger o último administrador
-     * ativo (RF02-A7, specs/000-login-perfis-e-permissoes).
+     * Lista os usuários ativos de um perfil. Usado para definir os destinatários das
+     * notificações por e-mail (ex.: todos os coordenadores ao cadastrar uma oportunidade).
      *
-     * @param role perfil a contar
-     * @return quantidade de usuários ativos com esse perfil
+     * @param role perfil procurado
+     * @return usuários ativos com o perfil informado
      */
-    long countByRoleAndAtivoTrue(Role role);
+    List<Usuario> findByRoleAndAtivoTrue(Role role);
 }

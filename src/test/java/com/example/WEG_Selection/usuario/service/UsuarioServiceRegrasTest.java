@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.usuario.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.unidade.dto.UnidadeResponseDTO;
 import com.example.WEG_Selection.unidade.model.Unidade;
@@ -48,7 +49,8 @@ class UsuarioServiceRegrasTest {
         unidadeRepository = mock(UnidadeRepository.class);
         usuarioMapper = mock(UsuarioMapper.class);
         passwordEncoder = mock(PasswordEncoder.class);
-        usuarioService = new UsuarioService(usuarioRepository, unidadeRepository, usuarioMapper, passwordEncoder);
+        usuarioService = new UsuarioService(usuarioRepository, unidadeRepository, usuarioMapper, passwordEncoder,
+                mock(NotificacaoService.class));
 
         usuario = new Usuario();
         usuario.setId(1L);

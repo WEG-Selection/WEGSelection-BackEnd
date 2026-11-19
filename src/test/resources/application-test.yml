@@ -34,7 +34,9 @@ JWT_SECRET: segredo-ficticio-somente-para-testes-automatizados-0001
 
 # Substitui os contatos reais da recepção por um contato fictício (LGPD).
 weg-selection:
+  frontend-url: http://frontend.ficticio.test
   notificacoes:
+    email-contato: contato@ficticio.test
     recepcao:
       - nome: "Recepção Fictícia"
         email: "recepcao@ficticio.test"

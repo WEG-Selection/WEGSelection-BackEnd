@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.oportunidade.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
@@ -59,7 +60,7 @@ class OportunidadeServiceTest {
                 mock(AprendizRepository.class),
                 oportunidadeMapper,
                 mock(AprendizMapper.class),
-                mock(CompetenciaTagRepository.class));
+                mock(NotificacaoService.class));
 
         resposta = OportunidadeResponseDTO.builder().id(1L).titulo("Vaga Fictícia").build();
         when(oportunidadeMapper.toResponse(any(Oportunidade.class))).thenReturn(resposta);
