@@ -1,6 +1,5 @@
 package com.example.WEG_Selection;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
 import com.example.WEG_Selection.entrevista.controller.EntrevistaController;
@@ -51,15 +50,14 @@ class CabecalhoLocationContratoTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-09")
-    @DisplayName("CT-HDR-01 · [NC-09] POST /oportunidades → 201 com Location")
+    @DisplayName("CT-HDR-01 · POST /api/v1/oportunidades → 201 com Location")
     void deveInformarLocationQuandoCriarOportunidade() throws Exception {
         // Dado
         when(oportunidadeService.create(any()))
                 .thenReturn(OportunidadeResponseDTO.builder().id(1L).titulo("Vaga Fictícia").build());
 
         // Quando / Então
-        mockMvc.perform(comJson(post("/oportunidades"), """
+        mockMvc.perform(comJson(post("/api/v1/oportunidades"), """
                         {"titulo": "Vaga Fictícia", "quantidadeVagas": 1}
                         """))
                 .andExpect(status().isCreated())
@@ -67,15 +65,14 @@ class CabecalhoLocationContratoTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-09")
-    @DisplayName("CT-HDR-02 · [NC-09] POST /usuarios → 201 com Location")
+    @DisplayName("CT-HDR-02 · POST /api/v1/usuarios → 201 com Location")
     void deveInformarLocationQuandoCriarUsuario() throws Exception {
         // Dado
         when(usuarioService.create(any()))
                 .thenReturn(UsuarioResponseDTO.builder().id(1L).nome("Usuário Fictício").build());
 
         // Quando / Então
-        mockMvc.perform(comJson(post("/usuarios"), """
+        mockMvc.perform(comJson(post("/api/v1/usuarios"), """
                         {"nome": "Usuário Fictício", "email": "usuario@ficticio.test",
                          "senha": "senha-ficticia", "matricula": "FIC-HDR",
                          "telefone": "47 90000-0000", "role": "COORDENADOR"}
@@ -85,15 +82,14 @@ class CabecalhoLocationContratoTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-09")
-    @DisplayName("CT-HDR-03 · [NC-09] POST /entrevistas → 201 com Location")
+    @DisplayName("CT-HDR-03 · POST /api/v1/entrevistas → 201 com Location")
     void deveInformarLocationQuandoCriarEntrevista() throws Exception {
         // Dado
         when(entrevistaService.create(any()))
                 .thenReturn(EntrevistaResponseDTO.builder().id(1L).indicacaoId(1L).build());
 
         // Quando / Então
-        mockMvc.perform(comJson(post("/entrevistas"), """
+        mockMvc.perform(comJson(post("/api/v1/entrevistas"), """
                         {"indicacaoId": 1, "localEntrevista": "Sala Fictícia"}
                         """))
                 .andExpect(status().isCreated())

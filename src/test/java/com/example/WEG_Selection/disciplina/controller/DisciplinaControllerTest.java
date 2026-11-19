@@ -39,10 +39,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(DisciplinaController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Disciplinas · /disciplinas")
+@DisplayName("Disciplinas · /api/v1/disciplinas")
 class DisciplinaControllerTest extends ApiWebMvcTestBase {
 
-    private static final String DISCIPLINAS = "/disciplinas";
+    private static final String DISCIPLINAS = "/api/v1/disciplinas";
 
     @MockitoBean
     private DisciplinaService disciplinaService;
@@ -67,7 +67,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-01 · GET /disciplinas → 200 com página JSON")
+    @DisplayName("CT-DIS-01 · GET /api/v1/disciplinas → 200 com página JSON")
     void deveRetornar200QuandoListarDisciplinas() throws Exception {
         when(disciplinaService.findAll(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(disciplina(1L, "Eletrônica Digital")), PageRequest.of(0, 20), 1));
@@ -79,7 +79,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-02 · GET /disciplinas/{id} existente → 200")
+    @DisplayName("CT-DIS-02 · GET /api/v1/disciplinas/{id} existente → 200")
     void deveRetornar200QuandoDisciplinaExistir() throws Exception {
         when(disciplinaService.findById(1L)).thenReturn(disciplina(1L, "Eletrônica Digital"));
 
@@ -89,7 +89,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-03 · GET /disciplinas/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-DIS-03 · GET /api/v1/disciplinas/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoDisciplinaNaoExistir() throws Exception {
         when(disciplinaService.findById(999L)).thenThrow(new RecursoNaoEncontradoException("Disciplina não encontrada"));
 
@@ -98,7 +98,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-04 · POST /disciplinas válido → 201")
+    @DisplayName("CT-DIS-04 · POST /api/v1/disciplinas válido → 201")
     void deveRetornar201QuandoDisciplinaForValida() throws Exception {
         when(disciplinaService.create(any())).thenReturn(disciplina(2L, "Comandos Elétricos"));
 
@@ -107,7 +107,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
                 .andExpect(jsonPath("$.id").value(2));
     }
 
-    @ParameterizedTest(name = "CT-DIS-05 · POST /disciplinas com nome = {0} → 400")
+    @ParameterizedTest(name = "CT-DIS-05 · POST /api/v1/disciplinas com nome = {0} → 400")
     @ValueSource(strings = {"null", "\"\"", "\"   \""})
     void deveRetornar400QuandoNomeForNuloOuVazio(String nomeInvalido) throws Exception {
         mockMvc.perform(comJson(post(DISCIPLINAS), corpoDisciplina(nomeInvalido)))
@@ -118,7 +118,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-06 · POST /disciplinas com nome de 150 caracteres (limite) → 201")
+    @DisplayName("CT-DIS-06 · POST /api/v1/disciplinas com nome de 150 caracteres (limite) → 201")
     void deveAceitarNomeNoLimiteDe150Caracteres() throws Exception {
         when(disciplinaService.create(any())).thenReturn(disciplina(3L, texto(150)));
 
@@ -127,7 +127,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-07 · POST /disciplinas com nome de 151 caracteres (limite + 1) → 400")
+    @DisplayName("CT-DIS-07 · POST /api/v1/disciplinas com nome de 151 caracteres (limite + 1) → 400")
     void deveRetornar400QuandoNomeUltrapassar150Caracteres() throws Exception {
         mockMvc.perform(comJson(post(DISCIPLINAS), corpoDisciplina("\"" + texto(151) + "\"")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST))
@@ -135,7 +135,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-08 · PUT /disciplinas/{id} válido → 200")
+    @DisplayName("CT-DIS-08 · PUT /api/v1/disciplinas/{id} válido → 200")
     void deveRetornar200QuandoAtualizarDisciplina() throws Exception {
         when(disciplinaService.update(eq(1L), any())).thenReturn(disciplina(1L, "Eletrônica Analógica"));
 
@@ -145,7 +145,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-09 · PUT /disciplinas/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-DIS-09 · PUT /api/v1/disciplinas/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoAtualizarDisciplinaInexistente() throws Exception {
         when(disciplinaService.update(eq(999L), any()))
                 .thenThrow(new RecursoNaoEncontradoException("Disciplina não encontrada"));
@@ -155,7 +155,7 @@ class DisciplinaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-DIS-10 · GET /disciplinas sem token → 401 problem+json")
+    @DisplayName("CT-DIS-10 · GET /api/v1/disciplinas sem token → 401 problem+json")
     void deveRetornar401QuandoNaoHouverToken() throws Exception {
         mockMvc.perform(get(DISCIPLINAS).accept(MediaType.APPLICATION_JSON))
                 .andExpect(problemaJson(HttpStatus.UNAUTHORIZED));

@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.curso.controller;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
@@ -43,10 +42,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(CursoController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Cursos · /cursos")
+@DisplayName("Cursos · /api/v1/cursos")
 class CursoControllerTest extends ApiWebMvcTestBase {
 
-    private static final String CURSOS = "/cursos";
+    private static final String CURSOS = "/api/v1/cursos";
 
     @MockitoBean
     private CursoService cursoService;
@@ -73,7 +72,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-01 · GET /cursos?page=0&size=20 → 200 com página JSON")
+    @DisplayName("CT-CUR-01 · GET /api/v1/cursos?page=0&size=20 → 200 com página JSON")
     void deveRetornar200ComPaginaQuandoListarCursos() throws Exception {
         // Dado
         when(cursoService.findAll(any(Pageable.class)))
@@ -89,7 +88,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-02 · GET /cursos/{id} existente → 200")
+    @DisplayName("CT-CUR-02 · GET /api/v1/cursos/{id} existente → 200")
     void deveRetornar200QuandoCursoExistir() throws Exception {
         when(cursoService.findById(1L)).thenReturn(curso(1L, "Mecatrônica"));
 
@@ -100,7 +99,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-03 · GET /cursos/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-CUR-03 · GET /api/v1/cursos/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoCursoNaoExistir() throws Exception {
         when(cursoService.findById(999L)).thenThrow(new RecursoNaoEncontradoException("Curso não encontrado"));
 
@@ -110,14 +109,14 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-04 · GET /cursos/abc (id não numérico) → 400 problem+json")
+    @DisplayName("CT-CUR-04 · GET /api/v1/cursos/abc (id não numérico) → 400 problem+json")
     void deveRetornar400QuandoIdNaoForNumerico() throws Exception {
         mockMvc.perform(comToken(get(CURSOS + "/abc")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST));
     }
 
     @Test
-    @DisplayName("CT-CUR-05 · POST /cursos válido → 201 com JSON criado")
+    @DisplayName("CT-CUR-05 · POST /api/v1/cursos válido → 201 com JSON criado")
     void deveRetornar201QuandoCursoForValido() throws Exception {
         when(cursoService.create(any())).thenReturn(curso(5L, "Eletroeletrônica"));
 
@@ -128,7 +127,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
                 .andExpect(jsonPath("$.nome").value("Eletroeletrônica"));
     }
 
-    @ParameterizedTest(name = "CT-CUR-06 · POST /cursos com nome = {0} → 400")
+    @ParameterizedTest(name = "CT-CUR-06 · POST /api/v1/cursos com nome = {0} → 400")
     @ValueSource(strings = {"null", "\"\"", "\"   \""})
     void deveRetornar400QuandoNomeForNuloOuVazio(String nomeInvalido) throws Exception {
         mockMvc.perform(comJson(post(CURSOS), corpoCurso(nomeInvalido, "1600")))
@@ -139,7 +138,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-07 · POST /cursos com nome de 200 caracteres (limite) → 201")
+    @DisplayName("CT-CUR-07 · POST /api/v1/cursos com nome de 200 caracteres (limite) → 201")
     void deveAceitarNomeNoLimiteDe200Caracteres() throws Exception {
         when(cursoService.create(any())).thenReturn(curso(6L, texto(200)));
 
@@ -148,7 +147,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-08 · POST /cursos com nome de 201 caracteres (limite + 1) → 400")
+    @DisplayName("CT-CUR-08 · POST /api/v1/cursos com nome de 201 caracteres (limite + 1) → 400")
     void deveRetornar400QuandoNomeUltrapassar200Caracteres() throws Exception {
         mockMvc.perform(comJson(post(CURSOS), corpoCurso("\"" + texto(201) + "\"", "1600")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST))
@@ -158,7 +157,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-09 · PUT /cursos/{id} válido → 200")
+    @DisplayName("CT-CUR-09 · PUT /api/v1/cursos/{id} válido → 200")
     void deveRetornar200QuandoAtualizarCursoExistente() throws Exception {
         when(cursoService.update(eq(1L), any())).thenReturn(curso(1L, "Mecatrônica Industrial"));
 
@@ -168,7 +167,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-10 · PUT /cursos/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-CUR-10 · PUT /api/v1/cursos/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoAtualizarCursoInexistente() throws Exception {
         when(cursoService.update(eq(999L), any())).thenThrow(new RecursoNaoEncontradoException("Curso não encontrado"));
 
@@ -177,7 +176,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-11 · POST /cursos sem token → 401 problem+json")
+    @DisplayName("CT-CUR-11 · POST /api/v1/cursos sem token → 401 problem+json")
     void deveRetornar401QuandoNaoHouverToken() throws Exception {
         mockMvc.perform(post(CURSOS).contentType(MediaType.APPLICATION_JSON)
                         .content(corpoCurso("\"Sem Token\"", "1600")))
@@ -187,7 +186,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-CUR-12 · [NC-07] POST /cursos com carga horária negativa → 400")
+    @DisplayName("CT-CUR-12 · [NC-07] POST /api/v1/cursos com carga horária negativa → 400")
     void deveRetornar400QuandoCargaHorariaForNegativa() throws Exception {
         when(cursoService.create(any())).thenReturn(curso(7L, "Carga Negativa"));
 
@@ -196,8 +195,7 @@ class CursoControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-09")
-    @DisplayName("CT-CUR-13 · [NC-09] POST /cursos → 201 deve informar o cabeçalho Location (RFC 9110 §15.3.2)")
+    @DisplayName("CT-CUR-13 · POST /api/v1/cursos → 201 deve informar o cabeçalho Location (RFC 9110 §15.3.2)")
     void deveInformarLocationQuandoCriarCurso() throws Exception {
         when(cursoService.create(any())).thenReturn(curso(8L, "Com Location"));
 

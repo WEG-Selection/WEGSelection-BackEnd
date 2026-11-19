@@ -5,6 +5,7 @@ import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.conversa.model.CompetenciaTag;
 import com.example.WEG_Selection.conversa.repository.CompetenciaTagRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
 import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
@@ -63,7 +64,7 @@ class OportunidadeRequisitosTest {
         competenciaTagRepository = mock(CompetenciaTagRepository.class);
         oportunidadeService = new OportunidadeService(oportunidadeRepository, mock(UsuarioRepository.class),
                 disciplinaRepository, mock(AprendizRepository.class), mock(OportunidadeMapper.class),
-                mock(AprendizMapper.class), competenciaTagRepository);
+                mock(AprendizMapper.class), competenciaTagRepository, mock(NotificacaoService.class));
         when(oportunidadeRepository.save(any(Oportunidade.class))).thenAnswer(chamada -> chamada.getArgument(0));
 
         Usuario autor = new Usuario();

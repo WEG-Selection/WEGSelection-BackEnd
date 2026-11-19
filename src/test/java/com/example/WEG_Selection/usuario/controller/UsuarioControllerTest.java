@@ -49,10 +49,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(UsuarioController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Usuários · /usuarios")
+@DisplayName("Usuários · /api/v1/usuarios")
 class UsuarioControllerTest extends ApiWebMvcTestBase {
 
-    private static final String USUARIOS = "/usuarios";
+    private static final String USUARIOS = "/api/v1/usuarios";
     private static final String GERENCIAR = "USUARIO_GERENCIAR";
     /** Permissões de um Coordenador: não inclui USUARIO_GERENCIAR. */
     private static final String SEM_GERENCIAR = "APRENDIZ_VISUALIZAR";
@@ -91,7 +91,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-01 · GET /usuarios?page=0&size=10 → 200 sem expor senha (RF01-A5)")
+    @DisplayName("CT-USU-01 · GET /api/v1/usuarios?page=0&size=10 → 200 sem expor senha (RF01-A5)")
     void deveRetornar200SemSenhaQuandoListarUsuarios() throws Exception {
         when(usuarioService.findAll(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(usuario(1L, Role.COORDENADOR)), PageRequest.of(0, 10), 1));
@@ -105,7 +105,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-02 · GET /usuarios/{id} existente → 200 sem senha")
+    @DisplayName("CT-USU-02 · GET /api/v1/usuarios/{id} existente → 200 sem senha")
     void deveRetornar200QuandoUsuarioExistir() throws Exception {
         when(usuarioService.findById(1L)).thenReturn(usuario(1L, Role.COORDENADOR));
 
@@ -117,7 +117,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-03 · GET /usuarios/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-USU-03 · GET /api/v1/usuarios/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoUsuarioNaoExistir() throws Exception {
         when(usuarioService.findById(999L)).thenThrow(new RecursoNaoEncontradoException("Usuário não encontrado"));
 
@@ -127,7 +127,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-04 · GET /usuarios/{id}/permissoes → 200 com perfil e escopo (RF02-A4)")
+    @DisplayName("CT-USU-04 · GET /api/v1/usuarios/{id}/permissoes → 200 com perfil e escopo (RF02-A4)")
     void deveRetornar200QuandoConsultarPermissoesDoUsuario() throws Exception {
         when(usuarioService.findPermissoesByUsuarioId(1L))
                 .thenReturn(new UsuarioPermissoesResponseDTO(1L, "Colaborador Fictício", Role.COORDENADOR, 3L, Set.of(10L)));
@@ -141,7 +141,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-05 · POST /usuarios válido por quem tem USUARIO_GERENCIAR → 201 sem senha (RF02-A2)")
+    @DisplayName("CT-USU-05 · POST /api/v1/usuarios válido por quem tem USUARIO_GERENCIAR → 201 sem senha (RF02-A2)")
     void deveRetornar201QuandoUsuarioForValido() throws Exception {
         when(usuarioService.create(any())).thenReturn(usuario(42L, Role.COORDENADOR));
 
@@ -153,7 +153,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-06 · POST /usuarios com e-mail em formato inválido → 400")
+    @DisplayName("CT-USU-06 · POST /api/v1/usuarios com e-mail em formato inválido → 400")
     void deveRetornar400QuandoEmailForInvalido() throws Exception {
         Map<String, Object> campos = camposValidos();
         campos.put("email", "email-sem-arroba");
@@ -164,7 +164,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
         verify(usuarioService, never()).create(any());
     }
 
-    @ParameterizedTest(name = "CT-USU-07 · POST /usuarios sem o campo obrigatório {0} → 400")
+    @ParameterizedTest(name = "CT-USU-07 · POST /api/v1/usuarios sem o campo obrigatório {0} → 400")
     @ValueSource(strings = {"nome", "email", "senha", "matricula", "telefone", "role"})
     @WithMockUser(authorities = GERENCIAR)
     void deveRetornar400QuandoCampoObrigatorioForNulo(String campoObrigatorio) throws Exception {
@@ -179,7 +179,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-08 · POST /usuarios com role inexistente (SUPERUSUARIO) → 400")
+    @DisplayName("CT-USU-08 · POST /api/v1/usuarios com role inexistente (SUPERUSUARIO) → 400")
     void deveRetornar400QuandoPerfilNaoExistir() throws Exception {
         Map<String, Object> campos = camposValidos();
         campos.put("role", "SUPERUSUARIO");
@@ -192,7 +192,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-09 · DELETE /usuarios/{id} por quem tem USUARIO_GERENCIAR → 204 sem corpo")
+    @DisplayName("CT-USU-09 · DELETE /api/v1/usuarios/{id} por quem tem USUARIO_GERENCIAR → 204 sem corpo")
     void deveRetornar204QuandoExcluirUsuario() throws Exception {
         mockMvc.perform(delete(USUARIOS + "/{id}", 7L))
                 .andExpect(status().isNoContent())
@@ -203,7 +203,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = SEM_GERENCIAR)
-    @DisplayName("CT-USU-10 · [NC-03] POST /usuarios criando ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A8)")
+    @DisplayName("CT-USU-10 · [NC-03] POST /api/v1/usuarios criando ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A8)")
     void deveRetornar403QuandoUsuarioSemPermissaoCriarAdministrador() throws Exception {
         Map<String, Object> campos = camposValidos();
         campos.put("role", "ADMINISTRADOR");
@@ -215,7 +215,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = SEM_GERENCIAR)
-    @DisplayName("CT-USU-11 · [NC-03] PATCH /usuarios/{id} promovendo a ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A5)")
+    @DisplayName("CT-USU-11 · [NC-03] PATCH /api/v1/usuarios/{id} promovendo a ADMINISTRADOR sem USUARIO_GERENCIAR → 403 (RF02-A5)")
     void deveRetornar403QuandoUsuarioSemPermissaoAlterarPerfil() throws Exception {
         when(usuarioService.partialUpdate(eq(1000L), any())).thenReturn(usuario(1000L, Role.ADMINISTRADOR));
 
@@ -226,7 +226,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = SEM_GERENCIAR)
-    @DisplayName("CT-USU-12 · [NC-03] DELETE /usuarios/{id} sem USUARIO_GERENCIAR → 403")
+    @DisplayName("CT-USU-12 · [NC-03] DELETE /api/v1/usuarios/{id} sem USUARIO_GERENCIAR → 403")
     void deveRetornar403QuandoUsuarioSemPermissaoExcluir() throws Exception {
         mockMvc.perform(delete(USUARIOS + "/{id}", 7L))
                 .andExpect(problemaJson(HttpStatus.FORBIDDEN));
@@ -234,7 +234,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = GERENCIAR)
-    @DisplayName("CT-USU-13 · [NC-07] PUT /usuarios/{id} com e-mail em formato inválido → 400")
+    @DisplayName("CT-USU-13 · [NC-07] PUT /api/v1/usuarios/{id} com e-mail em formato inválido → 400")
     void deveRetornar400QuandoAtualizarComEmailInvalido() throws Exception {
         when(usuarioService.fullUpdate(eq(1L), any())).thenReturn(usuario(1L, Role.COORDENADOR));
 
@@ -244,7 +244,7 @@ class UsuarioControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-USU-14 · GET /usuarios sem token → 401 problem+json")
+    @DisplayName("CT-USU-14 · GET /api/v1/usuarios sem token → 401 problem+json")
     void deveRetornar401QuandoNaoHouverToken() throws Exception {
         mockMvc.perform(get(USUARIOS))
                 .andExpect(problemaJson(HttpStatus.UNAUTHORIZED));

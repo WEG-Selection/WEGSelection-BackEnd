@@ -40,10 +40,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(EntrevistaController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Entrevistas · /entrevistas")
+@DisplayName("Entrevistas · /api/v1/entrevistas")
 class EntrevistaControllerTest extends ApiWebMvcTestBase {
 
-    private static final String ENTREVISTAS = "/entrevistas";
+    private static final String ENTREVISTAS = "/api/v1/entrevistas";
 
     @MockitoBean
     private EntrevistaService entrevistaService;
@@ -75,7 +75,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-01 · GET /entrevistas → 200 com página JSON")
+    @DisplayName("CT-ENT-01 · GET /api/v1/entrevistas → 200 com página JSON")
     void deveRetornar200QuandoListarEntrevistas() throws Exception {
         when(entrevistaService.findAll(any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(entrevista(1L)), PageRequest.of(0, 20), 1));
@@ -86,7 +86,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-02 · GET /entrevistas/{id} existente → 200")
+    @DisplayName("CT-ENT-02 · GET /api/v1/entrevistas/{id} existente → 200")
     void deveRetornar200QuandoEntrevistaExistir() throws Exception {
         when(entrevistaService.findById(1L)).thenReturn(entrevista(1L));
 
@@ -97,7 +97,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-03 · GET /entrevistas/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-ENT-03 · GET /api/v1/entrevistas/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoEntrevistaNaoExistir() throws Exception {
         when(entrevistaService.findById(999L)).thenThrow(new RecursoNaoEncontradoException("Entrevista não encontrada"));
 
@@ -106,7 +106,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-04 · POST /entrevistas válido → 201 (RF16-A1)")
+    @DisplayName("CT-ENT-04 · POST /api/v1/entrevistas válido → 201 (RF16-A1)")
     void deveRetornar201QuandoEntrevistaForValida() throws Exception {
         when(entrevistaService.create(any())).thenReturn(entrevista(5L));
 
@@ -116,7 +116,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-05 · POST /entrevistas sem indicacaoId → 400")
+    @DisplayName("CT-ENT-05 · POST /api/v1/entrevistas sem indicacaoId → 400")
     void deveRetornar400QuandoIndicacaoForNula() throws Exception {
         mockMvc.perform(comJson(post(ENTREVISTAS), corpoEntrevista("null", "\"Sala\"", "\"2026-12-01T14:00:00-03:00\"")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST))
@@ -126,7 +126,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-06 · POST /entrevistas com local de 255 caracteres (limite) → 201")
+    @DisplayName("CT-ENT-06 · POST /api/v1/entrevistas com local de 255 caracteres (limite) → 201")
     void deveAceitarLocalNoLimiteDe255Caracteres() throws Exception {
         when(entrevistaService.create(any())).thenReturn(entrevista(6L));
 
@@ -135,7 +135,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-07 · POST /entrevistas com local de 256 caracteres (limite + 1) → 400")
+    @DisplayName("CT-ENT-07 · POST /api/v1/entrevistas com local de 256 caracteres (limite + 1) → 400")
     void deveRetornar400QuandoLocalUltrapassar255Caracteres() throws Exception {
         mockMvc.perform(comJson(post(ENTREVISTAS), corpoEntrevista("3", "\"" + texto(256) + "\"", "\"2026-12-01T14:00:00-03:00\"")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST));
@@ -144,7 +144,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-08 · POST /entrevistas com dataHora em formato inválido → 400")
+    @DisplayName("CT-ENT-08 · POST /api/v1/entrevistas com dataHora em formato inválido → 400")
     void deveRetornar400QuandoDataHoraForInvalida() throws Exception {
         mockMvc.perform(comJson(post(ENTREVISTAS), corpoEntrevista("3", "\"Sala\"", "\"amanhã às 14h\"")))
                 .andExpect(status().isBadRequest());
@@ -153,7 +153,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-09 · PUT /entrevistas/{id} válido → 200 (RF16-A2)")
+    @DisplayName("CT-ENT-09 · PUT /api/v1/entrevistas/{id} válido → 200 (RF16-A2)")
     void deveRetornar200QuandoAtualizarEntrevista() throws Exception {
         when(entrevistaService.update(eq(1L), any())).thenReturn(entrevista(1L));
 
@@ -162,7 +162,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-10 · POST /entrevistas/{id}/resultado válido → 200 (RF16-A3)")
+    @DisplayName("CT-ENT-10 · POST /api/v1/entrevistas/{id}/resultado válido → 200 (RF16-A3)")
     void deveRetornar200QuandoRegistrarResultado() throws Exception {
         when(entrevistaService.registrarResultado(eq(1L), any())).thenReturn(entrevista(1L));
 
@@ -171,7 +171,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-11 · POST /entrevistas/{id}/resultado com resultado vazio → 400")
+    @DisplayName("CT-ENT-11 · POST /api/v1/entrevistas/{id}/resultado com resultado vazio → 400")
     void deveRetornar400QuandoResultadoForVazio() throws Exception {
         mockMvc.perform(comJson(post(ENTREVISTAS + "/{id}/resultado", 1L), "{\"resultado\": \"\"}"))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST))
@@ -181,14 +181,14 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-ENT-12 · POST /entrevistas/{id}/resultado com 31 caracteres (limite 30 + 1) → 400")
+    @DisplayName("CT-ENT-12 · POST /api/v1/entrevistas/{id}/resultado com 31 caracteres (limite 30 + 1) → 400")
     void deveRetornar400QuandoResultadoUltrapassar30Caracteres() throws Exception {
         mockMvc.perform(comJson(post(ENTREVISTAS + "/{id}/resultado", 1L), "{\"resultado\": \"" + texto(31) + "\"}"))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST));
     }
 
     @Test
-    @DisplayName("CT-ENT-13 · POST /entrevistas/{id}/resultado em entrevista não realizada → 422 (RF16-A5)")
+    @DisplayName("CT-ENT-13 · POST /api/v1/entrevistas/{id}/resultado em entrevista não realizada → 422 (RF16-A5)")
     void deveRetornar422QuandoEntrevistaNaoEstiverRealizada() throws Exception {
         when(entrevistaService.registrarResultado(eq(1L), any()))
                 .thenThrow(new RegraDeNegocioException("Resultado só pode ser registrado em entrevista REALIZADA."));
@@ -200,7 +200,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = {"ENTREVISTA_VISUALIZAR"})
-    @DisplayName("CT-ENT-14 · [NC-03] POST /entrevistas sem ENTREVISTA_CRIAR → 403")
+    @DisplayName("CT-ENT-14 · [NC-03] POST /api/v1/entrevistas sem ENTREVISTA_CRIAR → 403")
     void deveRetornar403QuandoUsuarioNaoPuderAgendarEntrevista() throws Exception {
         when(entrevistaService.create(any())).thenReturn(entrevista(7L));
 
@@ -210,7 +210,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = {"ENTREVISTA_VISUALIZAR"})
-    @DisplayName("CT-ENT-15 · [NC-03] POST /entrevistas/{id}/resultado sem RESULTADO_REGISTRAR → 403 (RF16-A4)")
+    @DisplayName("CT-ENT-15 · [NC-03] POST /api/v1/entrevistas/{id}/resultado sem RESULTADO_REGISTRAR → 403 (RF16-A4)")
     void deveRetornar403QuandoUsuarioNaoPuderRegistrarResultado() throws Exception {
         when(entrevistaService.registrarResultado(eq(1L), any())).thenReturn(entrevista(1L));
 

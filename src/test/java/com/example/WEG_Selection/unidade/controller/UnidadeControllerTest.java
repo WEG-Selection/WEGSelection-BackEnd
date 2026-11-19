@@ -26,11 +26,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Contrato HTTP de {@code GET /v1/unidades} para um usuário autenticado.
+ * Contrato HTTP de {@code GET /api/v1/unidades} para um usuário autenticado.
  */
 @WebMvcTest(UnidadeController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Unidades · /v1/unidades")
+@DisplayName("Unidades · /api/v1/unidades")
 class UnidadeControllerTest extends ApiWebMvcTestBase {
 
     @MockitoBean
@@ -42,7 +42,7 @@ class UnidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-UNI-01 · GET /v1/unidades autenticado → 200 com página JSON")
+    @DisplayName("CT-UNI-01 · GET /api/v1/unidades autenticado → 200 com página JSON")
     void deveRetornar200ComPaginaQuandoListarUnidades() throws Exception {
         // Dado
         UnidadeResponseDTO unidade = UnidadeResponseDTO.builder()
@@ -55,7 +55,7 @@ class UnidadeControllerTest extends ApiWebMvcTestBase {
                 .thenReturn(new PageImpl<>(List.of(unidade), PageRequest.of(0, 20), 1));
 
         // Quando / Então
-        mockMvc.perform(comToken(get("/v1/unidades").param("page", "0").param("size", "20")))
+        mockMvc.perform(comToken(get("/api/v1/unidades").param("page", "0").param("size", "20")))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.content[0].id").value(1))

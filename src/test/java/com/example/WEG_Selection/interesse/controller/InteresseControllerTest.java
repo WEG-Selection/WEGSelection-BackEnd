@@ -34,10 +34,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(InteresseController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Áreas de interesse · /interesse")
+@DisplayName("Áreas de interesse · /api/v1/areas-interesse")
 class InteresseControllerTest extends ApiWebMvcTestBase {
 
-    private static final String INTERESSE = "/interesse";
+    private static final String INTERESSE = "/api/v1/areas-interesse";
 
     @MockitoBean
     private InteresseService interesseService;
@@ -52,7 +52,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-01 · GET /interesse → 200 com lista JSON")
+    @DisplayName("CT-INT-01 · GET /api/v1/areas-interesse → 200 com lista JSON")
     void deveRetornar200QuandoListarInteresses() throws Exception {
         when(interesseService.listar()).thenReturn(List.of(interesse(1L, "Robótica")));
 
@@ -63,7 +63,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-02 · GET /interesse/{id} existente → 200")
+    @DisplayName("CT-INT-02 · GET /api/v1/areas-interesse/{id} existente → 200")
     void deveRetornar200QuandoInteresseExistir() throws Exception {
         when(interesseService.buscarPorId(1L)).thenReturn(interesse(1L, "Robótica"));
 
@@ -73,7 +73,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-03 · GET /interesse/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-INT-03 · GET /api/v1/areas-interesse/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoInteresseNaoExistir() throws Exception {
         when(interesseService.buscarPorId(999L)).thenThrow(new RecursoNaoEncontradoException("Interesse não encontrado"));
 
@@ -82,7 +82,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-04 · POST /interesse válido → 201")
+    @DisplayName("CT-INT-04 · POST /api/v1/areas-interesse válido → 201")
     void deveRetornar201QuandoInteresseForValido() throws Exception {
         when(interesseService.criar(any())).thenReturn(interesse(2L, "Automação"));
 
@@ -92,7 +92,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-05 · PUT /interesse/{id} válido → 200")
+    @DisplayName("CT-INT-05 · PUT /api/v1/areas-interesse/{id} válido → 200")
     void deveRetornar200QuandoAtualizarInteresse() throws Exception {
         when(interesseService.atualizar(eq(1L), any())).thenReturn(interesse(1L, "Robótica Industrial"));
 
@@ -102,7 +102,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-06 · DELETE /interesse/{id} → 204")
+    @DisplayName("CT-INT-06 · DELETE /api/v1/areas-interesse/{id} → 204")
     void deveRetornar204QuandoExcluirInteresse() throws Exception {
         mockMvc.perform(comToken(delete(INTERESSE + "/{id}", 1L)))
                 .andExpect(status().isNoContent());
@@ -111,7 +111,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-07 · [NC-07] POST /interesse com nome nulo → 400 (falta @Valid no controller)")
+    @DisplayName("CT-INT-07 · [NC-07] POST /api/v1/areas-interesse com nome nulo → 400 (falta @Valid no controller)")
     void deveRetornar400QuandoNomeForNulo() throws Exception {
         when(interesseService.criar(any())).thenReturn(interesse(3L, null));
 
@@ -122,7 +122,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-08 · [NC-07] PUT /interesse/{id} com nome de 121 caracteres (limite 120 + 1) → 400")
+    @DisplayName("CT-INT-08 · [NC-07] PUT /api/v1/areas-interesse/{id} com nome de 121 caracteres (limite 120 + 1) → 400")
     void deveRetornar400QuandoNomeUltrapassar120Caracteres() throws Exception {
         when(interesseService.atualizar(eq(1L), any())).thenReturn(interesse(1L, texto(121)));
 
@@ -131,7 +131,7 @@ class InteresseControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-INT-09 · GET /interesse sem token → 401 problem+json")
+    @DisplayName("CT-INT-09 · GET /api/v1/areas-interesse sem token → 401 problem+json")
     void deveRetornar401QuandoNaoHouverToken() throws Exception {
         mockMvc.perform(get(INTERESSE))
                 .andExpect(problemaJson(HttpStatus.UNAUTHORIZED));

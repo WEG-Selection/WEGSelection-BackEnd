@@ -91,7 +91,7 @@ class TurmaContratoControllerTest extends ApiWebMvcTestBase {
 
         // Quando / Então
         mockMvc.perform(comJson(patch(TURMA, 1L), """
-                        {"codigo": "FIC-81", "status": "ATIVA"}
+                        {"status": "ATIVA", "dataFim": "2027-12-18"}
                         """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.codigo").value("FIC-81"));

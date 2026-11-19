@@ -22,14 +22,13 @@ import java.util.List;
 /**
  * Manutenção das áreas de interesse ({@code area_interesse}).
  *
- * <p>Expõe o cadastro e a consulta usados na spec 002. A rota implementada aqui
- * ({@code /interesse}) não corresponde ao contrato de {@code specs/openapi.yaml},
- * que prevê {@code GET /areas-interesse} e {@code PUT /aprendizes/{id}/interesses};
- * a divergência foi registrada e o código foi apenas documentado, sem alteração
- * de rota (Atende RF05-A7, specs/002-conversas-e-interesses).</p>
+ * <p>Expõe o cadastro e a consulta usados na spec 002 em {@code /api/v1/areas-interesse},
+ * o caminho do contrato ({@code specs/openapi.yaml}, base {@code /api/v1}; antes era
+ * {@code /interesse}, NC-09). O contrato só prevê o {@code GET}; as demais operações
+ * seguem documentadas como implementadas (Atende RF05-A7, specs/002-conversas-e-interesses).</p>
  */
 @RestController
-@RequestMapping("/interesse")
+@RequestMapping("/api/v1/areas-interesse")
 @Tag(name = "Conversas e interesses")
 public class InteresseController {
 

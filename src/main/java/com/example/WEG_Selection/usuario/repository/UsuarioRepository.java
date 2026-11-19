@@ -61,4 +61,13 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
      * @return usuários ativos com o perfil informado
      */
     List<Usuario> findByRoleAndAtivoTrue(Role role);
+
+    /**
+     * Conta os usuários ativos de um perfil. Usado para proteger o último administrador
+     * ativo (RF02-A7, specs/000-login-perfis-e-permissoes; NC-17).
+     *
+     * @param role perfil a contar
+     * @return quantidade de usuários ativos com esse perfil
+     */
+    long countByRoleAndAtivoTrue(Role role);
 }
