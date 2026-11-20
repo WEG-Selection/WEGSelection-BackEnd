@@ -17,7 +17,8 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 - **RF01-A2** Senha errada, e-mail inexistente ou usuário inativo → `401` com a **mesma** mensagem genérica.
 - **RF01-A3** `GET /auth/me` devolve usuário, perfil, permissões e escopo; o front monta menu e botões a partir dele.
 - **RF01-A4** Logout autenticado revoga imediatamente o token usado na chamada; até sua expiração, esse token não autentica novas requisições.
-- **RF01-A5** Senha guardada só como hash (BCrypt); nunca aparece em resposta ou log.
+- **RF01-A5** Senha guardada só como hash (BCrypt); nunca aparece em resposta, log ou e-mail (o e-mail de boas-vindas orienta a criar a senha pelo "Esqueci minha senha", N-17).
+- **RF01-A7** Depois de 5 falhas seguidas em 15 minutos para o mesmo e-mail, o login responde `429` com `Retry-After` até a janela vencer, sem conferir a senha (NC-19). Valores configuráveis por `LOGIN_MAX_TENTATIVAS` e `LOGIN_JANELA_MINUTOS`.
 - **RF01-A6** O token leva só o id do usuário; perfil e permissões são lidos do banco a cada requisição, então a troca de perfil vale imediatamente.
 
 **RF02 — Gerenciamento de usuários**

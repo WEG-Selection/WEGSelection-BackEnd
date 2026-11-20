@@ -114,7 +114,9 @@ public class AuthController {
             operationId = "post_auth_login",
             description = "Endpoint público. Credenciais válidas de usuário ativo devolvem o token "
                     + "com expiração, perfil e permissões. E-mail inexistente, senha incorreta ou "
-                    + "usuário inativo respondem 401 com a mesma mensagem genérica."
+                    + "usuário inativo respondem 401 com a mesma mensagem genérica. Depois de 5 "
+                    + "falhas seguidas em 15 minutos para o mesmo e-mail, o login responde 429 com "
+                    + "Retry-After até a janela vencer (NC-19)."
     )
     @SecurityRequirements
     @ApiResponses({
@@ -133,6 +135,12 @@ public class AuthController {
             @ApiResponse(
                     responseCode = "401",
                     description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "429",
+                    description = "Muitas tentativas; tente de novo após Retry-After segundos",
                     content = @Content(
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))

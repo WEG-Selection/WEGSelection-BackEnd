@@ -5,6 +5,7 @@ import com.example.WEG_Selection.auth.dto.LoginRequest;
 import com.example.WEG_Selection.auth.dto.LoginResponse;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.CredenciaisInvalidasException;
+import com.example.WEG_Selection.compartilhado.exception.MuitasTentativasException;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -15,6 +16,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
+import java.time.Duration;
+import java.time.Clock;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,6 +48,7 @@ class AuthServiceTest {
     private UsuarioRepository usuarioRepository;
     private PasswordEncoder passwordEncoder;
     private AuthService authService;
+    private LimiteTentativasLogin limite;
 
     @BeforeEach
     void setUp() {
@@ -52,8 +56,9 @@ class AuthServiceTest {
         passwordEncoder = new BCryptPasswordEncoder();
         JwtService jwtService = new JwtService(SEGREDO, 60);
         EscopoService escopoService = mock(EscopoService.class);
+        limite = new LimiteTentativasLogin(3, Duration.ofMinutes(15), Clock.systemUTC());
         authService = new AuthService(
-                usuarioRepository, passwordEncoder, jwtService, new MatrizPermissoes(), escopoService);
+                usuarioRepository, passwordEncoder, jwtService, new MatrizPermissoes(), escopoService, limite);
     }
 
     private Usuario usuario(String senha, boolean ativo) {
@@ -147,7 +152,7 @@ class AuthServiceTest {
         // Dado
         PasswordEncoder espiao = spy(new BCryptPasswordEncoder());
         AuthService servico = new AuthService(usuarioRepository, espiao, new JwtService(SEGREDO, 60),
-                new MatrizPermissoes(), mock(EscopoService.class));
+                new MatrizPermissoes(), mock(EscopoService.class), new LimiteTentativasLogin(5, Duration.ofMinutes(15), Clock.systemUTC()));
         when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
         // Quando
@@ -155,5 +160,33 @@ class AuthServiceTest {
 
         // Então
         verify(espiao).matches(eq(SENHA), anyString());
+    }
+
+    @Test
+    @DisplayName("CT-AUT-31 · após 3 falhas, a 4ª tentativa é barrada com 429 mesmo com a senha certa (NC-19)")
+    void bloqueiaDepoisDoLimiteDeFalhas() {
+        // Dado
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.of(usuario(SENHA, true)));
+        for (int i = 0; i < 3; i++) {
+            assertThrows(CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais("senha-errada")));
+        }
+
+        // Quando / Então
+        assertThrows(MuitasTentativasException.class, () -> authService.autenticar(credenciais(SENHA)));
+    }
+
+    @Test
+    @DisplayName("CT-AUT-32 · login com sucesso zera o contador de falhas (NC-19)")
+    void sucessoZeraContador() {
+        // Dado
+        when(usuarioRepository.findByEmail(EMAIL)).thenReturn(Optional.of(usuario(SENHA, true)));
+        assertThrows(CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais("senha-errada")));
+        assertThrows(CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais("senha-errada")));
+        assertNotNull(authService.autenticar(credenciais(SENHA)));
+
+        // Quando / Então: mais 2 falhas não bloqueiam, porque o contador recomeçou
+        assertThrows(CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais("senha-errada")));
+        assertThrows(CredenciaisInvalidasException.class, () -> authService.autenticar(credenciais("senha-errada")));
+        assertNotNull(authService.autenticar(credenciais(SENHA)));
     }
 }

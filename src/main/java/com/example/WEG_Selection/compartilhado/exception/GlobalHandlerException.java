@@ -238,6 +238,24 @@ public class GlobalHandlerException {
     }
 
     /**
+     * Converte excesso de tentativas de login em {@code 429 Too Many Requests}, com o
+     * cabeçalho {@code Retry-After} em segundos (NC-19).
+     *
+     * @param excecao bloqueio temporário do login
+     * @return resposta {@code 429 application/problem+json}
+     */
+    @ExceptionHandler(MuitasTentativasException.class)
+    public ResponseEntity<ProblemDetail> tratarMuitasTentativas(MuitasTentativasException excecao) {
+        ProblemDetail problema = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, excecao.getMessage());
+        problema.setTitle("Muitas tentativas");
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header("Retry-After", String.valueOf(excecao.getSegundosParaLiberar()))
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problema);
+    }
+
+    /**
      * Última barreira (NC-08): exceção não prevista vira {@code 500 application/problem+json}
      * com mensagem genérica; o detalhe vai só para o log do servidor, nunca para a resposta
      * (constituição: erro sem detalhe interno).

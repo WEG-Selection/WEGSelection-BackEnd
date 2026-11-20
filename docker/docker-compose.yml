@@ -16,6 +16,7 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
+      SWAGGER_HABILITADO: ${SWAGGER_HABILITADO:-false}
     networks:
       - weg-network
 

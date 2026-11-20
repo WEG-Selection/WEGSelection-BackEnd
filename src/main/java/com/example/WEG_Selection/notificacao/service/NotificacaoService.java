@@ -39,11 +39,11 @@ public interface NotificacaoService {
     void notificarNovaOportunidade(Long oportunidadeId);
 
     /**
-     * Envia ao novo usuário o e-mail de apresentação do WEG Selection com o login e a
-     * senha pré-cadastrada.
+     * Envia o e-mail de boas-vindas ao usuário recém-cadastrado, com o login e a orientação
+     * para criar a própria senha pelo "Esqueci minha senha". A senha <strong>não</strong> vai
+     * no e-mail (N-17): antes ela era enviada em texto puro.
      *
-     * @param usuarioId    identificador do usuário cadastrado
-     * @param senhaInicial senha informada no cadastro, em texto puro (não é gravada)
+     * @param usuarioId identificador do usuário cadastrado
      */
-    void notificarUsuarioCadastrado(Long usuarioId, String senhaInicial);
+    void notificarUsuarioCadastrado(Long usuarioId);
 }

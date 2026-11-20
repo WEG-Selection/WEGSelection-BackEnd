@@ -40,7 +40,7 @@ class NotificacaoUsuarioServiceTest {
     }
 
     @Test
-    @DisplayName("CT-NOT-40 · envia login, senha pré-cadastrada e link da tela de login")
+    @DisplayName("CT-NOT-40 · envia login e link da tela de login, sem a senha (N-17)")
     @SuppressWarnings("unchecked")
     void enviaDadosDeAcesso() throws Exception {
         // Dado
@@ -48,7 +48,7 @@ class NotificacaoUsuarioServiceTest {
                 Usuario.builder().id(1L).nome("Usuária Fictícia").email("usuaria@ficticio.test").build()));
 
         // Quando
-        servico.notificarUsuarioCadastrado(1L, "Senha@Ficticia1");
+        servico.notificarUsuarioCadastrado(1L);
 
         // Então
         ArgumentCaptor<Map<String, Object>> variaveis = ArgumentCaptor.forClass(Map.class);
@@ -57,12 +57,13 @@ class NotificacaoUsuarioServiceTest {
         assertThat(variaveis.getValue())
                 .containsEntry("nomeDestinatario", "Usuária Fictícia")
                 .containsEntry("emailLogin", "usuaria@ficticio.test")
-                .containsEntry("senhaInicial", "Senha@Ficticia1")
+                .doesNotContainKey("senhaInicial")
                 .containsEntry("urlLogin", "http://frontend.ficticio.test/login");
 
         String html = new EmailTemplateService().renderizar("apresentacao-weg-selection.html", variaveis.getValue());
         assertThat(html)
-                .contains("Senha@Ficticia1")
+                .doesNotContain("Senha@Ficticia1")
+                .doesNotContain("Senha pré-cadastrada")
                 .contains("Esqueci minha senha")
                 .contains("http://frontend.ficticio.test/login")
                 .doesNotContain("{{");
