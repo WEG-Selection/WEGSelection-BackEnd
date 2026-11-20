@@ -120,6 +120,17 @@ public class EscopoService {
     }
 
     /**
+     * Indica se o usuário só enxerga as oportunidades que ele mesmo cadastrou nos
+     * indicadores: o {@code AUTOR_PROCESSO} (RF18-A5, specs/006-indicadores).
+     *
+     * @param usuario usuário autenticado
+     * @return {@code true} para o autor do processo
+     */
+    public boolean veApenasOportunidadesProprias(Usuario usuario) {
+        return usuario != null && usuario.getRole() == Role.AUTOR_PROCESSO;
+    }
+
+    /**
      * Lista os cursos no escopo do usuário: os cursos das turmas que ele coordena ou
      * gere. O curso é derivado das turmas (RF02-A6); sem turmas, o conjunto é vazio e o
      * usuário não vê dados de aprendiz.

@@ -67,6 +67,10 @@ app:
 weg-selection:
   # Endereço do front-end usado nos links dos e-mails (ex.: botão "Acessar o WEG Selection").
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  login:
+    # Limite contra força bruta (NC-19): falhas seguidas por e-mail e janela de bloqueio.
+    max-tentativas: ${LOGIN_MAX_TENTATIVAS:5}
+    janela-minutos: ${LOGIN_JANELA_MINUTOS:15}
   cors:
     # Origens que o navegador pode usar para chamar a API, separadas por vírgula (NC-14).
     origens: ${CORS_ORIGENS:http://localhost:3000}
@@ -79,3 +83,11 @@ weg-selection:
         email: ${RECEPCAO_EMAIL_1:}
       - nome: ${RECEPCAO_NOME_2:Recepção}
         email: ${RECEPCAO_EMAIL_2:}
+
+# Documentação OpenAPI/Swagger (NC-20): ligada por padrão para desenvolvimento; a stack de
+# produção (docker/docker-compose.yml) desliga com SWAGGER_HABILITADO=false.
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_HABILITADO:true}
+  swagger-ui:
+    enabled: ${SWAGGER_HABILITADO:true}

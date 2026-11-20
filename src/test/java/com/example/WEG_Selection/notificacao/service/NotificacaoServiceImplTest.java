@@ -84,14 +84,14 @@ class NotificacaoServiceImplTest {
     void transacaoDesfeita_naoEnvia() {
         // Dado
         TransactionSynchronizationManager.initSynchronization();
-        notificacaoService.notificarUsuarioCadastrado(3L, "Senha@Ficticia1");
+        notificacaoService.notificarUsuarioCadastrado(3L);
 
         // Quando: rollback (só afterCompletion, sem afterCommit)
         TransactionSynchronizationManager.getSynchronizations()
                 .forEach(sincronizacao -> sincronizacao.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
 
         // Então
-        verify(usuarioService, never()).notificarUsuarioCadastrado(3L, "Senha@Ficticia1");
+        verify(usuarioService, never()).notificarUsuarioCadastrado(3L);
     }
 
     @Test

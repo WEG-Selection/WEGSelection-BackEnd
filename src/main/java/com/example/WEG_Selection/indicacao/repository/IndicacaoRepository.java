@@ -3,6 +3,7 @@ package com.example.WEG_Selection.indicacao.repository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,7 +17,7 @@ import org.springframework.data.domain.Sort;
  * <p>Atende RF17-A1 (specs/005-indicacoes-entrevistas-alocacao).</p>
  */
 @Repository
-public interface IndicacaoRepository extends JpaRepository<Indicacao, Long> {
+public interface IndicacaoRepository extends JpaRepository<Indicacao, Long>, JpaSpecificationExecutor<Indicacao> {
     List<Indicacao> findByOportunidadeId(Long oportunidadeId);
     List<Indicacao> findByAprendizId(Long aprendizId);
 
@@ -65,4 +66,25 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long> {
      */
     boolean existsByOportunidadeIdAndAprendizIdAndStatusNot(Long oportunidadeId, Long aprendizId,
                                                             StatusIndicacao status);
+
+    /**
+     * Indicações no status informado, com aprendiz, turma e curso carregados (lista de
+     * aprovados, RF15-A4).
+     *
+     * @param status status da indicação
+     * @return indicações no status
+     */
+    @Query("SELECT i FROM Indicacao i JOIN FETCH i.aprendiz a LEFT JOIN FETCH a.turma t "
+            + "LEFT JOIN FETCH t.curso WHERE i.status = :status")
+    List<Indicacao> findComAprendizPorStatus(@Param("status") StatusIndicacao status);
+
+    /**
+     * Aprendizes com alguma indicação em um dos status; com {@code INDICADA},
+     * {@code EM_ENTREVISTA} e {@code APROVADA}, são os "em processo" do painel (spec 006).
+     *
+     * @param status status considerados
+     * @return ids dos aprendizes
+     */
+    @Query("SELECT DISTINCT i.aprendiz.id FROM Indicacao i WHERE i.status IN :status")
+    java.util.Set<Long> findAprendizIdsComStatus(@Param("status") java.util.Collection<StatusIndicacao> status);
 }

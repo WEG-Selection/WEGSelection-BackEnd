@@ -373,4 +373,14 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     List<ComparativoTurmaDTO> findComparativoPorTurma(
             @Param("unidade") String unidade
     );
+
+    /**
+     * Pares (id do aprendiz, id da turma) das turmas informadas, para o painel de
+     * indicadores (spec 006).
+     *
+     * @param turmaIds turmas consideradas
+     * @return linhas {@code [aprendizId, turmaId]}
+     */
+    @Query("SELECT a.id, a.turma.id FROM Aprendiz a WHERE a.turma.id IN :turmaIds")
+    List<Object[]> findIdsETurmaPorTurmas(@Param("turmaIds") Collection<Long> turmaIds);
 }
