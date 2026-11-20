@@ -68,6 +68,29 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long>, Jpa
                                                             StatusIndicacao status);
 
     /**
+     * Verifica se o aprendiz tem alguma indicação no status informado, em qualquer
+     * oportunidade. Usado para a regra "um aprendiz só pode ter uma vaga": aprendiz com
+     * indicação {@code APROVADA} não pode ser indicado nem entrevistado para outra vaga.
+     *
+     * @param aprendizId id do aprendiz
+     * @param status     status procurado
+     * @return {@code true} se existir indicação do aprendiz nesse status
+     */
+    boolean existsByAprendizIdAndStatus(Long aprendizId, StatusIndicacao status);
+
+    /**
+     * Verifica se o aprendiz tem outra indicação (diferente da informada) no status pedido.
+     * Usado para a regra "uma entrevista por vez": com outra indicação
+     * {@code EM_ENTREVISTA}, ainda sem resultado, não se agenda nova entrevista.
+     *
+     * @param aprendizId  id do aprendiz
+     * @param status      status procurado
+     * @param indicacaoId indicação a desconsiderar (a que está sendo agendada)
+     * @return {@code true} se existir outra indicação do aprendiz nesse status
+     */
+    boolean existsByAprendizIdAndStatusAndIdNot(Long aprendizId, StatusIndicacao status, Long indicacaoId);
+
+    /**
      * Indicações no status informado, com aprendiz, turma e curso carregados (lista de
      * aprovados, RF15-A4).
      *

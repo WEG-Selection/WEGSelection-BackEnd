@@ -1,5 +1,6 @@
 package com.example.WEG_Selection.entrevista.service;
 
+import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
@@ -98,6 +99,8 @@ public class EntrevistaService {
             throw new RegraDeNegocioException("Esta indicação já possui uma entrevista.");
         }
 
+        exigirAprendizLivreParaEntrevista(indicacao);
+
         Usuario agendadoPor = null;
         if (request.agendadoPorId() != null) {
             agendadoPor = usuarioRepository.findById(request.agendadoPorId())
@@ -128,6 +131,38 @@ public class EntrevistaService {
         }
 
         return entrevistaMapper.toResponse(entrevista);
+    }
+
+    /**
+     * Regras entre oportunidades para agendar uma entrevista:
+     * <ul>
+     *   <li>um aprendiz só pode ter uma vaga: já aprovado em outra oportunidade, não é
+     *       entrevistado de novo;</li>
+     *   <li>uma entrevista por vez: com outra indicação {@code EM_ENTREVISTA} (entrevista
+     *       ainda sem resultado), a nova só pode ser agendada depois do resultado.</li>
+     * </ul>
+     * Ser indicado para várias oportunidades ao mesmo tempo continua permitido.
+     *
+     * @param indicacao indicação que está recebendo a entrevista
+     * @throws ConflitoException se alguma das regras for violada (409)
+     */
+    private void exigirAprendizLivreParaEntrevista(Indicacao indicacao) {
+        if (indicacao.getAprendiz() == null || indicacao.getAprendiz().getId() == null) {
+            return;
+        }
+        Long aprendizId = indicacao.getAprendiz().getId();
+        String nome = indicacao.getAprendiz().getNomeCompleto();
+
+        if (indicacaoRepository.existsByAprendizIdAndStatus(aprendizId, StatusIndicacao.APROVADA)) {
+            throw new ConflitoException(
+                    "O aprendiz " + nome + " já foi aprovado em outra vaga e não pode ter nova entrevista.");
+        }
+        if (indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(
+                aprendizId, StatusIndicacao.EM_ENTREVISTA, indicacao.getId())) {
+            throw new ConflitoException(
+                    "O aprendiz " + nome + " tem uma entrevista de outra vaga aguardando resultado. "
+                            + "Agende esta entrevista depois do resultado.");
+        }
     }
 
     /**
