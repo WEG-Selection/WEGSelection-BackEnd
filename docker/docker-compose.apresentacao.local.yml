@@ -18,7 +18,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weg_local}
     volumes:
       - weg_apresentacao_db:/var/lib/postgresql
-      - ../database/backup/weg_selection.backup:/backup/weg_selection.backup:ro
+      # Backup novo do Neon (atualizar-banco-local.cmd) ou, sem ele, o do repositório.
+      - ${BACKUP_LOCAL:-../database/backup/weg_selection.backup}:/backup/weg_selection.backup:ro
       - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U weg -d weg_selection"]

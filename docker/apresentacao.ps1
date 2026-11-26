@@ -18,17 +18,25 @@
 .PARAMETER Atualizar
     Baixa a develop do front de novo e reconstrói as imagens (use depois de um merge).
 
+.PARAMETER FrontRamo
+    Branch do front no GitHub a usar (padrão: develop). Ex.: -FrontRamo main
+
 .PARAMETER FrontLocal
     Usa a pasta do front como ela está (branch atual), em vez de exportar a develop.
 
 .PARAMETER Parar
     Para e remove os containers (os dados do banco local e as fotos são mantidos).
+
+.PARAMETER SoConstruir
+    Só constrói as imagens, sem subir nada (usado pelo gerar-pacote-apresentacao.cmd).
 #>
 param(
     [switch]$BancoLocal,
     [switch]$Atualizar,
+    [string]$FrontRamo = 'develop',
     [switch]$FrontLocal,
-    [switch]$Parar
+    [switch]$Parar,
+    [switch]$SoConstruir
 )
 
 # Continue: no Windows PowerShell 5.1, a saida de erro de comandos nativos (docker, git)
@@ -117,7 +125,12 @@ if ($BancoLocal) { $obrigatorias += 'DEV_ADMIN_PASSWORD' }
 else { $obrigatorias += @('SPRING_DATASOURCE_URL', 'SPRING_DATASOURCE_USERNAME', 'SPRING_DATASOURCE_PASSWORD') }
 $faltando = $obrigatorias | Where-Object { -not $variaveis[$_] }
 if ($faltando) { Falha "Preencha em docker/.env: $($faltando -join ', ')" }
-if ($BancoLocal) { Write-Host '    Banco: PostgreSQL local (backup).' } else { Write-Host '    Banco: Neon (o mesmo do IntelliJ). Precisa de internet.' }
+$backupNovo = Join-Path $pastaBuild 'backup\weg_selection.backup'
+if (Test-Path $backupNovo) { $env:BACKUP_LOCAL = $backupNovo } else { Remove-Item Env:BACKUP_LOCAL -ErrorAction SilentlyContinue }
+if ($BancoLocal) {
+    if (Test-Path $backupNovo) { Write-Host "    Banco: PostgreSQL local, backup do Neon de $((Get-Item $backupNovo).LastWriteTime.ToString('dd/MM/yyyy HH:mm'))." }
+    else { Write-Host '    Banco: PostgreSQL local, backup antigo do repositório (rode atualizar-banco-local.cmd para os dados de hoje).' }
+} else { Write-Host '    Banco: Neon (o mesmo do IntelliJ). Precisa de internet.' }
 
 # ------------------------------------------------------------------ 3. Código
 Etapa 'Preparando o código'
@@ -134,28 +147,39 @@ if ($FrontLocal) {
     Write-Host "    Front: pasta local, branch $ramoFront."
 } else {
     Remove-Item Env:FRONTEND_DIR -ErrorAction SilentlyContinue
-    $precisaExportar = $Atualizar -or -not (Test-Path (Join-Path $frontExportado 'Dockerfile'))
+    # .ramo guarda de qual branch veio o front exportado: trocar de branch exporta de novo.
+    $arquivoRamo = Join-Path $pastaBuild 'frontend.ramo'
+    $ramoExportado = if (Test-Path $arquivoRamo) { (Get-Content $arquivoRamo -Raw).Trim() } else { '' }
+    $precisaExportar = $Atualizar -or ($ramoExportado -ne $FrontRamo) -or -not (Test-Path (Join-Path $frontExportado 'Dockerfile'))
     if ($precisaExportar) {
         if (-not (Test-Path $raizFront)) { Falha "Não achei o front em $raizFront (as pastas do back e do front precisam ficar lado a lado)." }
-        Write-Host '    Baixando a develop do front...'
-        & git -C $raizFront fetch origin develop --quiet
+        Write-Host "    Baixando a branch $FrontRamo do front..."
+        & git -C $raizFront fetch origin $FrontRamo --quiet
         if ($LASTEXITCODE -ne 0) {
             if (Test-Path (Join-Path $frontExportado 'Dockerfile')) { Aviso 'Sem acesso ao GitHub: usando o front exportado da última vez.'; $precisaExportar = $false }
-            else { Falha 'Não consegui baixar a develop do front (internet ou login do GitHub).' }
+            else { Falha "Não consegui baixar a branch $FrontRamo do front (nome certo? internet? login do GitHub?)." }
         }
     }
     if ($precisaExportar) {
         New-Item -ItemType Directory -Force -Path $pastaBuild | Out-Null
         $zip = Join-Path $pastaBuild 'frontend.zip'
-        & git -C $raizFront archive --format=zip -o $zip 'origin/develop:weg-selection-frontend'
-        if ($LASTEXITCODE -ne 0) { Falha 'Não consegui exportar o front da develop.' }
+        & git -C $raizFront archive --format=zip -o $zip "origin/$($FrontRamo):weg-selection-frontend"
+        if ($LASTEXITCODE -ne 0) { Falha "Não consegui exportar o front da branch $FrontRamo." }
         if (Test-Path $frontExportado) { Remove-Item -Recurse -Force $frontExportado -ErrorAction Stop }
         Expand-Archive -Path $zip -DestinationPath $frontExportado -Force -ErrorAction Stop
         Remove-Item $zip -Force
+        Set-Content -Path $arquivoRamo -Value $FrontRamo -Encoding ASCII
         $Atualizar = $true
     }
-    $commitFront = (& git -C $raizFront log -1 --format='%h %s' origin/develop 2>$null)
-    Write-Host "    Front: develop ($commitFront)."
+    $commitFront = (& git -C $raizFront log -1 --format='%h %cs %s' "origin/$FrontRamo" 2>$null)
+    Write-Host "    Front: $FrontRamo ($commitFront)."
+}
+
+if ($SoConstruir) {
+    Etapa 'Construindo as imagens'
+    Compose @('build')
+    Write-Host "`nImagens prontas." -ForegroundColor Green
+    exit 0
 }
 
 # ------------------------------------------------------------------ 4. Liberar portas
