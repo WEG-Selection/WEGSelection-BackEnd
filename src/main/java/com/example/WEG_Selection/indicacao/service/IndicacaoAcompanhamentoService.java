@@ -2,6 +2,7 @@ package com.example.WEG_Selection.indicacao.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
@@ -122,6 +123,8 @@ public class IndicacaoAcompanhamentoService {
                     "A indicação tem entrevista agendada: registre o resultado pela entrevista.");
         }
 
+        exigirRegrasEntreOportunidades(indicacao, novo);
+
         indicacao.setStatus(novo);
         indicacao = indicacaoRepository.save(indicacao);
         registrarMudanca(indicacao, anterior, usuario, Map.of());
@@ -184,6 +187,35 @@ public class IndicacaoAcompanhamentoService {
         historicoService.registrar("INDICACAO", indicacao.getId(), "STATUS_ALTERADO", usuario, de, para, dados);
         historicoService.registrar("APRENDIZ", indicacao.getAprendiz().getId(), "INDICACAO_STATUS_ALTERADO",
                 usuario, de, para, Map.of("indicacaoId", indicacao.getId()));
+    }
+
+    /**
+     * Mesmas regras do agendamento de entrevista, para a troca de status manual:
+     * um aprendiz só pode ter uma vaga (não vai para {@code EM_ENTREVISTA} nem
+     * {@code APROVADA} se já foi aprovado em outra) e uma entrevista por vez (não vai
+     * para {@code EM_ENTREVISTA} com outra entrevista ainda sem resultado).
+     *
+     * @param indicacao indicação que vai mudar de status
+     * @param novo      status pedido
+     * @throws ConflitoException se alguma regra for violada (409)
+     */
+    private void exigirRegrasEntreOportunidades(Indicacao indicacao, StatusIndicacao novo) {
+        if ((novo != EM_ENTREVISTA && novo != APROVADA)
+                || indicacao.getAprendiz() == null || indicacao.getAprendiz().getId() == null) {
+            return;
+        }
+        Long aprendizId = indicacao.getAprendiz().getId();
+        String nome = indicacao.getAprendiz().getNomeCompleto();
+
+        if (indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(aprendizId, APROVADA, indicacao.getId())) {
+            throw new ConflitoException(
+                    "O aprendiz " + nome + " já foi aprovado em outra vaga. Um aprendiz só pode ter uma vaga.");
+        }
+        if (novo == EM_ENTREVISTA
+                && indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(aprendizId, EM_ENTREVISTA, indicacao.getId())) {
+            throw new ConflitoException(
+                    "O aprendiz " + nome + " tem uma entrevista de outra vaga aguardando resultado.");
+        }
     }
 
     /** RF17-A3: vagas aprovadas iguais à quantidade de vagas finalizam a oportunidade. */

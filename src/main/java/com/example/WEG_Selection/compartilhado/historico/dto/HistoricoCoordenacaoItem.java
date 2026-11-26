@@ -17,5 +17,6 @@ public record HistoricoCoordenacaoItem(
         @Schema(description = "Título da oportunidade.", example = "Aprendiz de Desenvolvimento") String vaga,
         @Schema(description = "Identificador da entrevista, quando aplicável.", example = "19") Long entrevistaId,
         @Schema(description = "Data/hora da entrevista ou do resultado.", example = "2026-11-19T14:00:00-03:00") OffsetDateTime dataHora,
-        @Schema(description = "Resultado/status da entrevista, quando aplicável.", example = "APROVADO") String resultado
+        @Schema(description = "Resultado/status da entrevista, quando aplicável.", example = "APROVADO") String resultado,
+        @Schema(description = "Quem conduziu a entrevista (gestor da fábrica), quando aplicável.", example = "Carlos Souza") String entrevistador
 ) {}

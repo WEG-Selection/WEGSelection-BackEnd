@@ -129,7 +129,7 @@ public class HistoricoService {
                         return new HistoricoCoordenacaoItem("APROVADO", aprendiz.getTurma().getId(),
                                 aprendiz.getTurma().getCodigo(), aprendiz.getId(), aprendiz.getNomeCompleto(),
                                 indicacao.getOportunidadeId(), vaga == null ? null : vaga.getTitulo(), null,
-                                indicacao.getAtualizadoEm(), "APROVADA");
+                                indicacao.getAtualizadoEm(), "APROVADA", null);
                     }).toList();
         }
         if ("ENTREVISTAS".equals(tipo)) {
@@ -144,7 +144,8 @@ public class HistoricoService {
                                         .map(vaga -> vaga.getTitulo()).orElse(null), entrevista.getId(),
                                 resultado != null && resultado.getRegistradoEm() != null
                                         ? resultado.getRegistradoEm() : entrevista.getDataHora(),
-                                resultado == null ? null : resultado.getResultado());
+                                resultado == null ? null : resultado.getResultado(),
+                                entrevista.getGestor());
                     }).toList();
         }
         throw new RegraDeNegocioException("Categoria inválida. Use APROVADOS ou ENTREVISTAS.");

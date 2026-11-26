@@ -262,6 +262,13 @@ public class IndicacaoService {
                     "O aprendiz " + aprendiz.getNomeCompleto() + " não está ativo e não pode ser indicado.");
         }
 
+        // Um aprendiz só pode ter uma vaga: aprovado em qualquer oportunidade não pode ser
+        // indicado para outra. Vale para a indicação individual e para o lote.
+        if (indicacaoRepository.existsByAprendizIdAndStatus(aprendiz.getId(), StatusIndicacao.APROVADA)) {
+            throw new ConflitoException(
+                    "O aprendiz " + aprendiz.getNomeCompleto() + " já foi aprovado em outra vaga e não pode ser indicado.");
+        }
+
         LocalDate hoje = LocalDate.now();
         LocalDate dataLimite = hoje.plusDays(120);
 
