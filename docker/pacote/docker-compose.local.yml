@@ -1,0 +1,35 @@
+# Camada "sem internet" do pacote: troca o Neon por um PostgreSQL local, restaurado do
+# backup na primeira vez. Use INICIAR-SEM-INTERNET.cmd.
+services:
+  db:
+    image: postgres:18
+    container_name: weg_apresentacao_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: weg_selection
+      POSTGRES_USER: weg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-weg_local}
+    volumes:
+      - weg_apresentacao_db:/var/lib/postgresql
+      - ./banco/weg_selection.backup:/backup/weg_selection.backup:ro
+      - ./banco/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weg -d weg_selection"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/weg_selection?currentSchema=weg_selection
+      SPRING_DATASOURCE_USERNAME: weg
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-weg_local}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: dev
+      DEV_ADMIN_PASSWORD: ${DEV_ADMIN_PASSWORD:?falta DEV_ADMIN_PASSWORD no arquivo .env}
+
+volumes:
+  weg_apresentacao_db:
