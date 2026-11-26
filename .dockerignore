@@ -1,0 +1,19 @@
+# O build da imagem só precisa do pom.xml e de src/. O resto fica fora do contexto,
+# para o envio ser rápido e para não levar segredos nem dados pessoais para a imagem.
+.git
+.github
+.idea
+.vscode
+.mvn
+target
+uploads
+database
+docker
+docs
+specs
+evidencias-*
+*.md
+*.cmd
+mvnw
+.env
+**/.env
