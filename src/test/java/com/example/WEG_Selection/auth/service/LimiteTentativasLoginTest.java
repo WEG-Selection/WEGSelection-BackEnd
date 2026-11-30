@@ -108,4 +108,21 @@ class LimiteTentativasLoginTest {
         limite.registrarSucesso(EMAIL);
         assertThatCode(() -> limite.exigirLiberado(EMAIL)).doesNotThrowAnyException();
     }
+
+    @Test
+    @DisplayName("CT-LIM-06 · situacoes lista e-mails com falha (mais falhas primeiro) e marca o bloqueado")
+    void situacoesParaODashboard() {
+        limite.registrarFalha("um@ficticio.test");
+        for (int i = 0; i < 3; i++) {
+            limite.registrarFalha(EMAIL);
+        }
+
+        assertThat(limite.situacoes()).extracting(LimiteTentativasLogin.SituacaoLogin::email)
+                .containsExactly(EMAIL, "um@ficticio.test");
+        assertThat(limite.situacoes().getFirst().bloqueado()).isTrue();
+        assertThat(limite.situacoes().get(1).bloqueado()).isFalse();
+
+        relogio.avancar(Duration.ofMinutes(15));
+        assertThat(limite.situacoes()).isEmpty();
+    }
 }

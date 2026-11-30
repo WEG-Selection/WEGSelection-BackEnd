@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Continue'
 $pasta = Split-Path -Parent $MyInvocation.MyCommand.Path
 $urlFront = 'http://localhost:3000'
 $urlApi = 'http://localhost:8080/v3/api-docs'
-$imagens = @('weg-selection-backend:apresentacao', 'weg-selection-frontend:apresentacao', 'postgres:18')
+$imagens = @('miguelsebastiana/weg-backend:latest', 'miguelsebastiana/weg-frontend:latest')
 
 function Etapa([string]$texto) { Write-Host "`n==> $texto" -ForegroundColor Cyan }
 function Aviso([string]$texto) { Write-Host "    $texto" -ForegroundColor Yellow }
@@ -90,31 +90,32 @@ if (-not (Test-Path (Join-Path $pasta '.env'))) {
 }
 
 # ------------------------------------------------------------------ 3. Imagens
-Etapa 'Conferindo as imagens do sistema'
-$faltando = @()
-foreach ($imagem in $imagens) {
-    & docker image inspect $imagem *> $null
-    if ($LASTEXITCODE -ne 0) { $faltando += $imagem }
+Etapa 'Baixando a versão mais nova do sistema (Docker Hub)'
+$servicos = @('backend', 'frontend')
+if ($SemInternet) { $servicos += 'db' }
+$arquivos = @('-f', 'docker-compose.yml')
+if ($SemInternet) { $arquivos += @('-f', 'docker-compose.local.yml') }
+Push-Location $pasta
+try {
+    & docker compose @arquivos pull @servicos
+    $baixou = $LASTEXITCODE -eq 0
+} finally {
+    Pop-Location
 }
-# versao.txt guarda o id de cada imagem do pacote: pacote novo (código atualizado) recarrega.
-$arquivoVersao = Join-Path $pasta 'versao.txt'
-if (-not $faltando -and (Test-Path $arquivoVersao)) {
-    foreach ($linha in Get-Content $arquivoVersao) {
-        $partes = $linha -split '\s+', 2
-        if ($partes.Count -lt 2) { continue }
-        $idLocal = (& docker image inspect -f '{{.Id}}' $partes[0] 2>$null)
-        if ($idLocal -ne $partes[1]) { $faltando += $partes[0] }
-    }
-    if ($faltando) { Aviso 'Este pacote é mais novo do que as imagens deste computador.' }
-}
-if ($faltando) {
-    $tar = Join-Path $pasta 'imagens.tar'
-    if (-not (Test-Path $tar)) { Falha 'Falta o arquivo imagens.tar nesta pasta. Descompacte o .zip inteiro.' }
-    Aviso 'Primeira vez neste computador: carregando as imagens (1 a 3 minutos)...'
-    & docker load -i $tar
-    if ($LASTEXITCODE -ne 0) { Falha 'Não consegui carregar o imagens.tar.' }
+if ($baixou) {
+    Write-Host '    Imagens atualizadas.'
 } else {
-    Write-Host '    Imagens já carregadas.'
+    $faltando = @()
+    $necessarias = $imagens
+    if ($SemInternet) { $necessarias += 'postgres:18' }
+    foreach ($imagem in $necessarias) {
+        & docker image inspect $imagem *> $null
+        if ($LASTEXITCODE -ne 0) { $faltando += $imagem }
+    }
+    if ($faltando) {
+        Falha "Não consegui baixar o sistema do Docker Hub (sem internet?). Faltam: $($faltando -join ', '). Conecte na internet e rode de novo."
+    }
+    Aviso 'Sem acesso ao Docker Hub: usando a versão já baixada neste computador.'
 }
 
 # ------------------------------------------------------------------ 4. Liberar portas

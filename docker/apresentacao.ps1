@@ -67,6 +67,53 @@ function Compose {
     }
 }
 
+# Cria o docker/.env num PC novo (ele não vai para o Git porque tem senhas). Gera os segredos
+# locais sozinho e pergunta só a conexão do Neon; sem ela, o sistema usa o banco local.
+function Criar-EnvDocker([string]$arquivoEnv) {
+    Aviso 'Primeira vez neste PC: falta o docker/.env. Vou criar agora.'
+    function Aleatorio([int]$tamanho) {
+        $letras = [char[]]'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+        $bytes = New-Object byte[] $tamanho
+        [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+        return -join ($bytes | ForEach-Object { $letras[$_ % $letras.Length] })
+    }
+    $url = ''; $usuario = ''; $senha = ''
+    Write-Host ''
+    Write-Host '    Cole a "connection string" do Neon (painel do Neon > Connect, começa com postgresql://).' -ForegroundColor White
+    Write-Host '    O texto fica escondido enquanto você cola. Sem internet ou sem a senha? Só aperte Enter.' -ForegroundColor White
+    $seguro = Read-Host '    Connection string' -AsSecureString
+    $texto = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($seguro))
+    if ($texto -and $texto.Trim()) {
+        $texto = $texto.Trim().Trim('"', "'")
+        if ($texto -match '^postgres(?:ql)?://([^:/@]+):([^@]+)@([^/?]+)/([^?]+)') {
+            $usuario = [Uri]::UnescapeDataString($Matches[1])
+            $senha = [Uri]::UnescapeDataString($Matches[2])
+            $url = "jdbc:postgresql://$($Matches[3])/$($Matches[4])?sslmode=require&currentSchema=weg_selection"
+            Write-Host '    Conexão do Neon recebida.'
+        } else {
+            Aviso 'Não reconheci a connection string. Vou seguir só com o banco local (dá para editar o docker/.env depois).'
+        }
+    } else {
+        Aviso 'Sem Neon: o sistema vai usar o banco local (dados do backup).'
+    }
+    $adminLocal = Aleatorio 12
+    $conteudo = @(
+        '# Criado automaticamente pelo apresentacao.ps1. Tem senhas: nao versionar.',
+        "JWT_SECRET=$(Aleatorio 48)",
+        "DEV_ADMIN_PASSWORD=$adminLocal",
+        "POSTGRES_PASSWORD=$(Aleatorio 16)",
+        "SPRING_DATASOURCE_URL=$url",
+        "SPRING_DATASOURCE_USERNAME=$usuario",
+        "SPRING_DATASOURCE_PASSWORD=$senha",
+        'MAIL_USERNAME=',
+        'MAIL_PASSWORD=',
+        'CORS_ORIGENS=http://localhost:3000',
+        'SWAGGER_HABILITADO=true'
+    )
+    Set-Content -Path $arquivoEnv -Value $conteudo -Encoding ASCII
+    Write-Host "    docker/.env criado. Login do banco local: admin.dev@weg.net / $adminLocal" -ForegroundColor Green
+}
+
 function DockerPronto {
     & docker info *> $null
     return $LASTEXITCODE -eq 0
@@ -114,15 +161,20 @@ if ($Parar) {
 Etapa 'Conferindo docker/.env'
 $arquivoEnv = Join-Path $pastaDocker '.env'
 if (-not (Test-Path $arquivoEnv)) {
-    Falha "Falta o arquivo docker/.env. Copie docker/.env.example para docker/.env e preencha os valores."
+    Criar-EnvDocker $arquivoEnv
 }
 $variaveis = @{}
 foreach ($linha in Get-Content $arquivoEnv) {
     if ($linha -match '^\s*([A-Z0-9_]+)\s*=\s*(.*)$') { $variaveis[$Matches[1]] = $Matches[2].Trim() }
 }
+$temNeon = $variaveis['SPRING_DATASOURCE_URL'] -and $variaveis['SPRING_DATASOURCE_USERNAME'] -and $variaveis['SPRING_DATASOURCE_PASSWORD']
+if (-not $BancoLocal -and -not $SoConstruir -and -not $temNeon) {
+    Aviso 'O docker/.env não tem a conexão do Neon: usando o banco local.'
+    $BancoLocal = $true
+}
 $obrigatorias = @('JWT_SECRET')
 if ($BancoLocal) { $obrigatorias += 'DEV_ADMIN_PASSWORD' }
-else { $obrigatorias += @('SPRING_DATASOURCE_URL', 'SPRING_DATASOURCE_USERNAME', 'SPRING_DATASOURCE_PASSWORD') }
+elseif (-not $SoConstruir) { $obrigatorias += @('SPRING_DATASOURCE_URL', 'SPRING_DATASOURCE_USERNAME', 'SPRING_DATASOURCE_PASSWORD') }
 $faltando = $obrigatorias | Where-Object { -not $variaveis[$_] }
 if ($faltando) { Falha "Preencha em docker/.env: $($faltando -join ', ')" }
 $backupNovo = Join-Path $pastaBuild 'backup\weg_selection.backup'
@@ -150,11 +202,19 @@ if ($FrontLocal) {
     # .ramo guarda de qual branch veio o front exportado: trocar de branch exporta de novo.
     $arquivoRamo = Join-Path $pastaBuild 'frontend.ramo'
     $ramoExportado = if (Test-Path $arquivoRamo) { (Get-Content $arquivoRamo -Raw).Trim() } else { '' }
+    # -FrontRamo aceita branch (usa origin/<branch>) ou commit/tag (ex.: 093ad19).
+    $refFront = "origin/$FrontRamo"
+    & git -C $raizFront rev-parse --verify --quiet "$refFront^{commit}" *> $null
+    if ($LASTEXITCODE -ne 0) { $refFront = $FrontRamo }
     $precisaExportar = $Atualizar -or ($ramoExportado -ne $FrontRamo) -or -not (Test-Path (Join-Path $frontExportado 'Dockerfile'))
     if ($precisaExportar) {
-        if (-not (Test-Path $raizFront)) { Falha "Não achei o front em $raizFront (as pastas do back e do front precisam ficar lado a lado)." }
+        if (-not (Test-Path $raizFront)) {
+            Aviso "Não achei o front em $raizFront. Baixando do GitHub (pode pedir o login do GitHub)..."
+            & git clone --quiet https://github.com/WEG-Selection/WEGSelection-Frontend.git $raizFront
+            if ($LASTEXITCODE -ne 0) { Falha 'Não consegui baixar o front do GitHub (internet? acesso ao repositório da organização?).' }
+        }
         Write-Host "    Baixando a branch $FrontRamo do front..."
-        & git -C $raizFront fetch origin $FrontRamo --quiet
+        & git -C $raizFront fetch origin --quiet
         if ($LASTEXITCODE -ne 0) {
             if (Test-Path (Join-Path $frontExportado 'Dockerfile')) { Aviso 'Sem acesso ao GitHub: usando o front exportado da última vez.'; $precisaExportar = $false }
             else { Falha "Não consegui baixar a branch $FrontRamo do front (nome certo? internet? login do GitHub?)." }
@@ -163,7 +223,7 @@ if ($FrontLocal) {
     if ($precisaExportar) {
         New-Item -ItemType Directory -Force -Path $pastaBuild | Out-Null
         $zip = Join-Path $pastaBuild 'frontend.zip'
-        & git -C $raizFront archive --format=zip -o $zip "origin/$($FrontRamo):weg-selection-frontend"
+        & git -C $raizFront archive --format=zip -o $zip "$($refFront):weg-selection-frontend"
         if ($LASTEXITCODE -ne 0) { Falha "Não consegui exportar o front da branch $FrontRamo." }
         if (Test-Path $frontExportado) { Remove-Item -Recurse -Force $frontExportado -ErrorAction Stop }
         Expand-Archive -Path $zip -DestinationPath $frontExportado -Force -ErrorAction Stop
@@ -171,7 +231,7 @@ if ($FrontLocal) {
         Set-Content -Path $arquivoRamo -Value $FrontRamo -Encoding ASCII
         $Atualizar = $true
     }
-    $commitFront = (& git -C $raizFront log -1 --format='%h %cs %s' "origin/$FrontRamo" 2>$null)
+    $commitFront = (& git -C $raizFront log -1 --format='%h %cs %s' $refFront 2>$null)
     Write-Host "    Front: $FrontRamo ($commitFront)."
 }
 
