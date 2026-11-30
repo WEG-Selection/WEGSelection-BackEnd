@@ -94,4 +94,24 @@ class EmailServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
         verify(mailSender, never()).send(any(MimeMessage.class));
     }
+
+    @Test
+    @DisplayName("CT-ADM-03 · falha de envio fica registrada para o dashboard e a exceção continua subindo")
+    void falhaDeEnvioFicaRegistrada() {
+        // Dado
+        RegistroFalhasEmail registro = new RegistroFalhasEmail();
+        emailService.setRegistroFalhas(registro);
+        org.mockito.Mockito.doThrow(new org.springframework.mail.MailSendException("SMTP fora do ar"))
+                .when(mailSender).send(any(MimeMessage.class));
+
+        // Quando / Então
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> emailService.enviarEmailHtml(
+                        List.of("aprendiz@ficticio.test"), List.of(), "Assunto fictício", TEMPLATE, Map.of()))
+                .isInstanceOf(org.springframework.mail.MailSendException.class);
+        assertThat(registro.listar()).singleElement()
+                .satisfies(f -> {
+                    assertThat(f.destinatarios()).containsExactly("aprendiz@ficticio.test");
+                    assertThat(f.template()).isEqualTo(TEMPLATE);
+                });
+    }
 }

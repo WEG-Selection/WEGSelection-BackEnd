@@ -1,10 +1,10 @@
-# WEG Selection: pacote da apresentação (imagens prontas, sem código-fonte).
-# Não rode à mão: use INICIAR.cmd. As imagens vêm do arquivo imagens.tar.
+# WEG Selection: pacote da apresentação (sem código-fonte).
+# Não rode à mão: use INICIAR.cmd. As imagens vêm do Docker Hub (miguelsebastiana/weg-*).
 name: weg-selection-apresentacao
 
 services:
   backend:
-    image: weg-selection-backend:apresentacao
+    image: miguelsebastiana/weg-backend:latest
     container_name: weg_apresentacao_api
     restart: unless-stopped
     environment:
@@ -24,7 +24,7 @@ services:
       - weg_apresentacao_uploads:/app/uploads
 
   frontend:
-    image: weg-selection-frontend:apresentacao
+    image: miguelsebastiana/weg-frontend:latest
     container_name: weg_apresentacao_front
     restart: unless-stopped
     depends_on:

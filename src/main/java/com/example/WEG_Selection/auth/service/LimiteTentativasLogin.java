@@ -33,6 +33,7 @@ public class LimiteTentativasLogin {
     private final Duration janela;
     private final Clock relogio;
     private final Map<String, Registro> registros = new ConcurrentHashMap<>();
+    private final Instant monitoradoDesde;
 
     /**
      * Construtor usado pelo Spring, com o relógio do sistema.
@@ -58,6 +59,44 @@ public class LimiteTentativasLogin {
         this.maxTentativas = maxTentativas;
         this.janela = janela;
         this.relogio = relogio;
+        this.monitoradoDesde = relogio.instant();
+    }
+
+    /**
+     * Situação de um e-mail com falhas de login dentro da janela atual.
+     *
+     * @param email           e-mail normalizado (minúsculas, sem espaços)
+     * @param falhas          falhas seguidas na janela
+     * @param primeiraFalhaEm início da janela
+     * @param bloqueado       {@code true} se o login está barrado com 429
+     * @param liberaEm        quando a janela vence e o e-mail volta a poder tentar
+     */
+    public record SituacaoLogin(String email, int falhas, Instant primeiraFalhaEm, boolean bloqueado,
+                                Instant liberaEm) {
+    }
+
+    /**
+     * Lista os e-mails com falhas dentro da janela, mais falhas primeiro (dashboard do
+     * administrador). Janelas vencidas não aparecem.
+     *
+     * @return situação de cada e-mail com falha
+     */
+    public java.util.List<SituacaoLogin> situacoes() {
+        Instant agora = relogio.instant();
+        return registros.entrySet().stream()
+                .filter(e -> !e.getValue().vencido(agora, janela))
+                .map(e -> new SituacaoLogin(e.getKey(), e.getValue().falhas(), e.getValue().inicio(),
+                        e.getValue().falhas() >= maxTentativas, e.getValue().inicio().plus(janela)))
+                .sorted(java.util.Comparator.comparingInt(SituacaoLogin::falhas).reversed()
+                        .thenComparing(SituacaoLogin::email))
+                .toList();
+    }
+
+    /**
+     * @return quando a API começou a contar (os contadores ficam em memória)
+     */
+    public Instant monitoradoDesde() {
+        return monitoradoDesde;
     }
 
     /**
