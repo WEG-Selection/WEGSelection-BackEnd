@@ -78,9 +78,9 @@ public class NotificacaoServiceImpl implements NotificacaoService {
     }
 
     @Override
-    public void notificarUsuarioCadastrado(Long usuarioId, String senhaInicial) {
+    public void notificarUsuarioCadastrado(Long usuarioId) {
         executarAposCommit("cadastro do usuário " + usuarioId,
-                () -> usuarioService.notificarUsuarioCadastrado(usuarioId, senhaInicial));
+                () -> usuarioService.notificarUsuarioCadastrado(usuarioId));
     }
 
     /**

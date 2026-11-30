@@ -1,0 +1,24 @@
+WEG Selection - pacote da apresentação
+======================================
+
+O QUE PRECISA NO COMPUTADOR
+  Só o Docker Desktop instalado (https://www.docker.com/products/docker-desktop/)
+  e internet na primeira vez (o sistema é baixado do Docker Hub).
+  Não precisa de IntelliJ, Git, Java nem Node.
+
+COMO USAR
+  1. Descompacte o .zip inteiro numa pasta (não rode de dentro do .zip).
+  2. Dê dois cliques em INICIAR.cmd.
+     O navegador abre sozinho em http://localhost:3000 quando estiver pronto.
+     Na primeira vez neste computador leva alguns minutos (baixa o sistema).
+     Nas próximas, ele confere no Docker Hub e baixa só o que mudou.
+  3. No fim, dê dois cliques em PARAR.cmd.
+
+SEM INTERNET?
+  Use INICIAR-SEM-INTERNET.cmd. Ele usa um banco local com os dados do backup
+  (precisa ter rodado ao menos uma vez com internet neste computador).
+  Login: admin.dev@weg.net com a senha DEV_ADMIN_PASSWORD do arquivo .env.
+
+ATENÇÃO
+  O arquivo .env tem senhas (banco Neon, JWT). Não compartilhe este pacote
+  e apague-o do computador da apresentação depois de usar.

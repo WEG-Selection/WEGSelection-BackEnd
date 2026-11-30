@@ -1,6 +1,7 @@
 package com.example.WEG_Selection.entrevista.dto;
 
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
@@ -24,6 +25,10 @@ public record EntrevistaResponseDTO(
         @Schema(description = "Usuário que agendou a entrevista.")
         UsuarioResponseDTO agendadoPor,
 
+        @Schema(description = "Nome de quem conduz a entrevista (gestor). Sem valor no agendamento, "
+                + "assume o responsável cadastrado na oportunidade.", example = "Gestor Fictício")
+        String gestor,
+
         @Schema(description = "Data e hora da entrevista (ISO-8601 com offset).", example = "2026-03-10T14:00:00-03:00")
         OffsetDateTime dataHora,
 
@@ -33,8 +38,9 @@ public record EntrevistaResponseDTO(
         @Schema(description = "Observações sobre a entrevista.", example = "Levar currículo impresso.")
         String observacao,
 
-        @Schema(description = "Status atual da entrevista.", example = "AGENDADA")
-        String status,
+        @Schema(description = "Status atual da entrevista.", example = "AGENDADA",
+                allowableValues = {"AGENDADA", "APROVADO", "REPROVADO"})
+        StatusEntrevista status,
 
         @Schema(description = "Data/hora de criação (ISO-8601 com offset).", example = "2026-03-01T10:00:00-03:00")
         OffsetDateTime criadoEm,

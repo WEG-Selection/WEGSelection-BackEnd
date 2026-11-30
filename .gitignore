@@ -32,3 +32,9 @@ build/
 ### VS Code ###
 .vscode/
 .env
+
+### Uploads (fotos de usuários: dado pessoal, LGPD) ###
+uploads/
+
+### Apresentação com Docker: código do front exportado pelo apresentar.cmd ###
+docker/.build/

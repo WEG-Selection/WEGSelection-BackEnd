@@ -2,6 +2,7 @@ package com.example.WEG_Selection.notificacao.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
+import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
 import com.example.WEG_Selection.entrevista.repository.EntrevistaRepository;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.notificacao.config.NotificacaoProperties;
@@ -74,7 +75,7 @@ class NotificacaoEntrevistaServiceTest {
                 .agendadoPor(Usuario.builder().nome("Autor Fictício").build())
                 .dataHora(OffsetDateTime.of(2026, 12, 1, 14, 30, 0, 0, ZoneOffset.ofHours(-3)))
                 .localEntrevista("Sala 10 - CentroWEG")
-                .status("AGENDADA")
+                .status(StatusEntrevista.AGENDADA)
                 .build();
     }
 
@@ -106,6 +107,32 @@ class NotificacaoEntrevistaServiceTest {
 
         // O template precisa ter todas as variáveis preenchidas
         new EmailTemplateService().renderizar("entrevista-agendada.html", variaveis.getValue());
+    }
+
+    @Test
+    @DisplayName("CT-NOT-13 · mostra o gestor da vaga e o entrevistador informado no agendamento")
+    @SuppressWarnings("unchecked")
+    void mostraGestorDaVagaEEntrevistador() throws Exception {
+        // Dado
+        Entrevista entrevista = entrevista(null, null, EMAIL_APRENDIZ);
+        entrevista.setGestor("Entrevistador Fictício");
+        when(entrevistaRepository.findById(5L)).thenReturn(Optional.of(entrevista));
+        when(oportunidadeRepository.findById(4L)).thenReturn(Optional.of(Oportunidade.builder()
+                .titulo("Técnico Fictício").responsavelNome("Gestor da Vaga Fictício").build()));
+
+        // Quando
+        servico.notificarEntrevistaAgendada(5L);
+
+        // Então
+        ArgumentCaptor<Map<String, Object>> variaveis = ArgumentCaptor.forClass(Map.class);
+        verify(emailService).enviarEmailHtml(anyList(), anyList(), anyString(),
+                eq("entrevista-agendada.html"), variaveis.capture());
+        assertThat(variaveis.getValue())
+                .containsEntry("gestorVaga", "Gestor da Vaga Fictício")
+                .containsEntry("entrevistador", "Entrevistador Fictício");
+
+        String html = new EmailTemplateService().renderizar("entrevista-agendada.html", variaveis.getValue());
+        assertThat(html).contains("Gestor da Vaga Fictício").doesNotContain("{{");
     }
 
     @Test

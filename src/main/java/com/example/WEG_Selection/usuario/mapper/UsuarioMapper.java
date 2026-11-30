@@ -89,7 +89,8 @@ public class UsuarioMapper {
     public UsuarioPermissoesResponseDTO toResponsePermission(Usuario usuario) {
         if (usuario == null) return null;
 
-        Long unidadeId = usuario.getUnidade().getId();
+        // Usuário sem unidade (ex.: administrador do seed) não pode virar 500 (N-07).
+        Long unidadeId = usuario.getUnidade() != null ? usuario.getUnidade().getId() : null;
 
         Set<Long> turmasIds = new HashSet<>();
         if (usuario.getTurmas() != null) {

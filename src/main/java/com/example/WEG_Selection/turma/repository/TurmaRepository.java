@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Acesso a dados das turmas, incluindo a consulta filtrada de GET /turmas e a
@@ -36,6 +37,25 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
      */
     List<Turma> findAllByCoordenadorId(Long coordenadorId);
 
+    /** Lista as turmas geridas pelo usuário informado.
+     * @param gestorId id do usuário gestor
+     * @return turmas atribuídas ao gestor
+     */
+    List<Turma> findAllByGestorId(Long gestorId);
+
+    /**
+     * Lista os cursos das turmas que o usuário coordena ou gere. É deste conjunto que sai
+     * o escopo de aprendizes do coordenador: "o curso é derivado das turmas" (RF02-A6).
+     *
+     * @param usuarioId id do usuário autenticado
+     * @return ids distintos dos cursos dessas turmas
+     */
+    @Query("""
+        SELECT DISTINCT t.curso.id FROM Turma t
+        WHERE t.coordenador.id = :usuarioId OR t.gestor.id = :usuarioId
+        """)
+    Set<Long> findCursoIdsDoResponsavel(@Param("usuarioId") Long usuarioId);
+
     /**
      * Indica se já existe turma com o código, sem diferenciar maiúsculas, para a regra de
      * código único no cadastro manual.
@@ -47,12 +67,13 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
 
     /**
      * Lista turmas com os filtros opcionais combinados com E, respeitando o escopo do
-     * usuário: administrador lê todas; os demais leem apenas as turmas que coordenam.
+     * usuário: administrador lê todas; os demais leem as turmas que coordenam ou gerem.
      * O período considera a turma em andamento em algum momento
      * ({@code data_inicio <= dataAte} e {@code data_fim >= dataDe}); turma sem data é
      * tratada como aberta.
      *
-     * @param coordenadorId id do usuário autenticado quando não tem acesso total
+     * @param coordenadorId id do usuário autenticado, usado para turmas coordenadas
+     * @param gestorId id do usuário autenticado, usado para turmas geridas
      * @param acessoTotal   {@code true} para administrador, que lê todas as turmas
      * @param turno         turno da turma ou {@code null} para qualquer turno
      * @param dataDe        início do período ou {@code null}
@@ -63,12 +84,13 @@ public interface TurmaRepository extends JpaRepository<Turma, Long> {
     @EntityGraph(attributePaths = {"curso", "unidade", "coordenador", "gestor"})
     @Query("""
         SELECT t FROM Turma t
-        WHERE (:acessoTotal = true OR t.coordenador.id = :coordenadorId)
+        WHERE (:acessoTotal = true OR t.coordenador.id = :coordenadorId OR t.gestor.id = :gestorId)
           AND (CAST(:turno AS string) IS NULL OR t.turno = :turno)
           AND (CAST(:dataDe AS date) IS NULL OR t.dataFim IS NULL OR t.dataFim >= :dataDe)
           AND (CAST(:dataAte AS date) IS NULL OR t.dataInicio IS NULL OR t.dataInicio <= :dataAte)
         """)
     Page<Turma> buscarNoEscopo(@Param("coordenadorId") Long coordenadorId,
+                               @Param("gestorId") Long gestorId,
                                @Param("acessoTotal") boolean acessoTotal,
                                @Param("turno") Turno turno,
                                @Param("dataDe") LocalDate dataDe,

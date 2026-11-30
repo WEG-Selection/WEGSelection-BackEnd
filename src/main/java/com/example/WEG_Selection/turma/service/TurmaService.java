@@ -79,7 +79,7 @@ public class TurmaService {
         boolean acessoTotal = escopoService.acessoTotal(usuario);
         Long coordenadorId = usuario == null ? null : usuario.getId();
 
-        return turmaRepository.buscarNoEscopo(coordenadorId, acessoTotal, turno, dataDe, dataAte, pageable)
+        return turmaRepository.buscarNoEscopo(coordenadorId, coordenadorId, acessoTotal, turno, dataDe, dataAte, pageable)
                 .map(turmaMapper::toResumo);
     }
 
@@ -219,15 +219,24 @@ public class TurmaService {
     }
 
     /**
-     * Atualiza parcialmente uma turma. Não altera coordenador e gestor
-     * (troca de responsáveis é RF04-A7, ainda não implementada).
+     * Atualiza parcialmente uma turma: só os campos informados mudam. Aceita trocar datas,
+     * status, coordenador e gestor; código, curso, unidade e aprendizes não são editados
+     * por aqui.
+     *
+     * <p>Atende RF04-A5 e RF04-A7 (specs/001-aprendizes-e-turmas). Corrige o N-03: antes os
+     * campos ausentes eram gravados como {@code null} e a lista de aprendizes era trocada
+     * pelas entidades vindas do JSON.</p>
      *
      * @param usuario usuário autenticado
      * @param id      identificador da turma
      * @param request campos a atualizar
      * @return turma atualizada
      * @throws RecursoNaoEncontradoException se a turma não existir
-     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário
+     * @throws ForaDoEscopoException se a turma estiver fora do escopo do usuário, ou se um
+     *                               coordenador sem acesso total passar a turma para outro coordenador
+     * @throws RequisicaoInvalidaException se a data de fim ficar antes da de início, ou se o
+     *                                     responsável informado não existir
+     * @throws RegraDeNegocioException se o responsável estiver inativo ou com perfil errado (RF04-A7)
      */
     @Transactional
     public TurmaResumo partialUpdate(Usuario usuario, Long id, TurmaUpdateRequestDTO request) {
@@ -236,15 +245,24 @@ public class TurmaService {
 
         escopoService.exigirTurmaNoEscopo(usuario, turma);
 
-        turma.setCodigo(request.codigo());
-        turma.setAprendizes(request.aprendizes());
-        turma.setCurso(request.curso());
-        turma.setUnidade(request.unidade());
-        turma.setStatus(request.status());
+        LocalDate inicio = request.dataInicio() != null ? request.dataInicio() : turma.getDataInicio();
+        LocalDate fim = request.dataFim() != null ? request.dataFim() : turma.getDataFim();
+        if (inicio != null && fim != null && fim.isBefore(inicio)) {
+            throw new RequisicaoInvalidaException("A data de fim não pode ser anterior à data de início.");
+        }
 
-        return turmaMapper.toResumo(
-                turmaRepository.save(turma)
-        );
+        if (request.coordenadorId() != null) {
+            Long coordenadorId = coordenadorDaNovaTurma(usuario, request.coordenadorId());
+            turma.setCoordenador(carregarResponsavel(coordenadorId, Role.COORDENADOR, "coordenador"));
+        }
+        if (request.gestorId() != null) {
+            turma.setGestor(carregarResponsavel(request.gestorId(), Role.GESTAO_CTW, "gestor"));
+        }
+        if (request.dataInicio() != null) turma.setDataInicio(request.dataInicio());
+        if (request.dataFim() != null) turma.setDataFim(request.dataFim());
+        if (request.status() != null) turma.setStatus(request.status());
+
+        return turmaMapper.toResumo(turmaRepository.save(turma));
     }
 
 }

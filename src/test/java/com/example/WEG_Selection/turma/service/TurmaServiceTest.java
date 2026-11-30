@@ -68,13 +68,13 @@ class TurmaServiceTest {
     @Test
     void rf04_a13_data_de_igual_data_ate_nao_retorna_erro() {
         LocalDate data = LocalDate.parse("2026-02-01");
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(null, null, data, data, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class));
+                .buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class));
     }
 
     @Test
@@ -82,26 +82,26 @@ class TurmaServiceTest {
         Turno turno = Turno.PRIMEIRO_TURNO;
         LocalDate dataDe = LocalDate.parse("2026-02-01");
         LocalDate dataAte = LocalDate.parse("2026-12-15");
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(null, turno, dataDe, dataAte, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class));
+                .buscarNoEscopo(isNull(), isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class));
     }
 
     @Test
     void rf04_a10_escopo_do_coordenador_e_encaminhado_ao_repositorio() {
         Usuario coordenador = Usuario.builder().id(42L).nome("Coordenador").build();
         when(escopoService.acessoTotal(coordenador)).thenReturn(false);
-        when(turmaRepository.buscarNoEscopo(eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(eq(42L), eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(coordenador, null, null, null, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class));
+                .buscarNoEscopo(eq(42L), eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class));
     }
 
     @Test
@@ -122,7 +122,7 @@ class TurmaServiceTest {
                 .ano(2026)
                 .turno(Turno.SEGUNDO_TURNO)
                 .build();
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(turma)));
 
         var pagina = turmaService.findAll(null, null, null, null, Pageable.unpaged());

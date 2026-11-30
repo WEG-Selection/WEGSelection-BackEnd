@@ -64,6 +64,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     /**
      * Conta os usuários ativos de um perfil. Usado para proteger o último administrador
+     * ativo (RF02-A7, specs/000-login-perfis-e-permissoes; NC-17).
      * ativo (RF02-A7, specs/000-login-perfis-e-permissoes).
      *
      * @param role perfil a contar

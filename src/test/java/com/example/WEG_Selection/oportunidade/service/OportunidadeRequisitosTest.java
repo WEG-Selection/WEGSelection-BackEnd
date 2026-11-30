@@ -6,6 +6,7 @@ import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.conversa.model.CompetenciaTag;
 import com.example.WEG_Selection.conversa.repository.CompetenciaTagRepository;
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.disciplina.model.Disciplina;
 import com.example.WEG_Selection.disciplina.repository.DisciplinaRepository;
 import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
@@ -80,7 +81,7 @@ class OportunidadeRequisitosTest {
     private static OportunidadeRequestDTO request(PerfilPesos perfil, OportunidadeRequisitoRequestDTO... requisitos) {
         return new OportunidadeRequestDTO("Vaga Fictícia", null, 1, "Desenvolvimento", "Parque Fictício",
                 TurnoOportunidade.PRIMEIRO_TURNO, LocalDate.now(), LocalDate.now().plusDays(10), null, null,
-                perfil, List.of(requisitos));
+                perfil, List.of(requisitos), null, null);
     }
 
     private Oportunidade salva() {

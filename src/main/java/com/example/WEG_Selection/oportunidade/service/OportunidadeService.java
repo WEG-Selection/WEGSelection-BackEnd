@@ -161,6 +161,8 @@ public class OportunidadeService {
         oportunidade.setDataRecebimento(request.dataRecebimento());
         oportunidade.setPrazoIndicacao(request.prazoIndicacao());
         oportunidade.setPerfilPesos((request.perfilPesos() != null ? request.perfilPesos() : PerfilPesos.PADRAO).name());
+        oportunidade.setResponsavelNome(textoOuNulo(request.responsavelNome()));
+        oportunidade.setResponsavelEmail(textoOuNulo(request.responsavelEmail()));
 
         if (request.requisitos() != null) {
             for (OportunidadeRequisitoRequestDTO dto : request.requisitos()) {
@@ -218,5 +220,18 @@ public class OportunidadeService {
             );
         }
         return usuario;
+    }
+
+    /**
+     * Remove espaços nas pontas; texto vazio vira {@code null}.
+     *
+     * @param valor texto informado
+     * @return texto aparado ou {@code null}
+     */
+    private static String textoOuNulo(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        return valor.strip();
     }
 }

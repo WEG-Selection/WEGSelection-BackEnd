@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,7 +52,7 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     List<Aprendiz> findByStatus(String status);
 
     /**
-     * Busca um aprendiz carregando a turma e o coordenador dela.
+     * Busca um aprendiz carregando a turma e seus responsáveis.
      *
      * @param id identificador do aprendiz
      * @return aprendiz com turma e coordenador carregados, se existir
@@ -60,9 +61,20 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
         SELECT a FROM Aprendiz a
         JOIN FETCH a.turma t
         LEFT JOIN FETCH t.coordenador
+        LEFT JOIN FETCH t.gestor
         WHERE a.id = :id
     """)
     Optional<Aprendiz> findComTurmaECoordenador(@Param("id") Long id);
+
+    /**
+     * Lista, paginado, os aprendizes cujas turmas pertencem a um dos cursos informados.
+     * Usado para aplicar o escopo do coordenador na listagem (RF02-A6, RF04-A3).
+     *
+     * @param cursoIds cursos no escopo do usuário; não pode ser vazio
+     * @param pageable paginação e ordenação
+     * @return página de aprendizes desses cursos
+     */
+    Page<Aprendiz> findByTurmaCursoIdIn(Collection<Long> cursoIds, Pageable pageable);
 
     /**
      * Busca um aprendiz pela matrícula única.
@@ -107,11 +119,14 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     boolean existsByCpfAndIdNot(String cpf, Long id);
 
     /**
-     * Lista todos os aprendizes pela média global decrescente (ranking técnico).
+     * Lista todos os aprendizes pela média global decrescente (ranking técnico). Aprendiz
+     * sem média vai para o fim: no PostgreSQL, {@code NULL} vem primeiro em {@code DESC}, e
+     * quem não tinha média aparecia no topo do ranking (N-06). Empate desfeito pelo nome.
      *
-     * @return aprendizes ordenados pela média global
+     * @return aprendizes ordenados pela média global, sem média por último
      */
-    List<Aprendiz> findAllByOrderByMediaGlobalDesc();
+    @Query("SELECT a FROM Aprendiz a ORDER BY a.mediaGlobal DESC NULLS LAST, a.nomeCompleto ASC")
+    List<Aprendiz> findAllOrdenadosPorMediaGlobal();
 
     /**
      * Lista aprendizes de turmas coordenadas pelo usuário cuja data de fim de curso
@@ -358,4 +373,14 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
     List<ComparativoTurmaDTO> findComparativoPorTurma(
             @Param("unidade") String unidade
     );
+
+    /**
+     * Pares (id do aprendiz, id da turma) das turmas informadas, para o painel de
+     * indicadores (spec 006).
+     *
+     * @param turmaIds turmas consideradas
+     * @return linhas {@code [aprendizId, turmaId]}
+     */
+    @Query("SELECT a.id, a.turma.id FROM Aprendiz a WHERE a.turma.id IN :turmaIds")
+    List<Object[]> findIdsETurmaPorTurmas(@Param("turmaIds") Collection<Long> turmaIds);
 }

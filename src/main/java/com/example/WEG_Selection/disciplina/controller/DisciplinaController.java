@@ -29,7 +29,7 @@ import org.springframework.web.bind.annotation.*;
  * <p>Atende RF08-A1 e RF08-A2 (specs/003-oportunidades-e-requisitos).</p>
  */
 @RestController
-@RequestMapping("/disciplinas")
+@RequestMapping("/api/v1/disciplinas")
 @RequiredArgsConstructor
 @Tag(name = "Aprendizes e turmas")
 public class DisciplinaController {

@@ -1,6 +1,5 @@
 package com.example.WEG_Selection.compartilhado.security;
 
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.unidade.model.Unidade;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -103,31 +102,31 @@ class ControleDeAcessoIntegrationTest {
                 Arguments.of(HttpMethod.GET, "/api/v1/aprendizes/1/ranking"),
                 Arguments.of(HttpMethod.GET, "/api/v1/perfis-pesos"),
                 Arguments.of(HttpMethod.PATCH, "/api/v1/alocacoes/1"),
-                Arguments.of(HttpMethod.GET, "/cursos"),
-                Arguments.of(HttpMethod.POST, "/cursos"),
-                Arguments.of(HttpMethod.PUT, "/cursos/1"),
-                Arguments.of(HttpMethod.GET, "/disciplinas"),
-                Arguments.of(HttpMethod.POST, "/disciplinas"),
-                Arguments.of(HttpMethod.GET, "/entrevistas"),
-                Arguments.of(HttpMethod.POST, "/entrevistas"),
-                Arguments.of(HttpMethod.POST, "/entrevistas/1/resultado"),
-                Arguments.of(HttpMethod.GET, "/interesse"),
-                Arguments.of(HttpMethod.POST, "/interesse"),
-                Arguments.of(HttpMethod.DELETE, "/interesse/1"),
-                Arguments.of(HttpMethod.GET, "/oportunidades"),
-                Arguments.of(HttpMethod.POST, "/oportunidades"),
-                Arguments.of(HttpMethod.PUT, "/oportunidades/1"),
+                Arguments.of(HttpMethod.GET, "/api/v1/cursos"),
+                Arguments.of(HttpMethod.POST, "/api/v1/cursos"),
+                Arguments.of(HttpMethod.PUT, "/api/v1/cursos/1"),
+                Arguments.of(HttpMethod.GET, "/api/v1/disciplinas"),
+                Arguments.of(HttpMethod.POST, "/api/v1/disciplinas"),
+                Arguments.of(HttpMethod.GET, "/api/v1/entrevistas"),
+                Arguments.of(HttpMethod.POST, "/api/v1/entrevistas"),
+                Arguments.of(HttpMethod.POST, "/api/v1/entrevistas/1/resultado"),
+                Arguments.of(HttpMethod.GET, "/api/v1/areas-interesse"),
+                Arguments.of(HttpMethod.POST, "/api/v1/areas-interesse"),
+                Arguments.of(HttpMethod.DELETE, "/api/v1/areas-interesse/1"),
+                Arguments.of(HttpMethod.GET, "/api/v1/oportunidades"),
+                Arguments.of(HttpMethod.POST, "/api/v1/oportunidades"),
+                Arguments.of(HttpMethod.PUT, "/api/v1/oportunidades/1"),
                 Arguments.of(HttpMethod.GET, "/api/v1/turmas"),
                 Arguments.of(HttpMethod.POST, "/api/v1/turmas"),
                 Arguments.of(HttpMethod.PATCH, "/api/v1/turmas/1"),
                 Arguments.of(HttpMethod.GET, "/api/v1/turmas/1/aprendizes"),
                 Arguments.of(HttpMethod.GET, "/api/v1/turnos"),
-                Arguments.of(HttpMethod.GET, "/v1/unidades"),
-                Arguments.of(HttpMethod.GET, "/usuarios"),
-                Arguments.of(HttpMethod.POST, "/usuarios"),
-                Arguments.of(HttpMethod.PATCH, "/usuarios/1"),
-                Arguments.of(HttpMethod.DELETE, "/usuarios/1"),
-                Arguments.of(HttpMethod.POST, "/usuarios/1/foto"));
+                Arguments.of(HttpMethod.GET, "/api/v1/unidades"),
+                Arguments.of(HttpMethod.GET, "/api/v1/usuarios"),
+                Arguments.of(HttpMethod.POST, "/api/v1/usuarios"),
+                Arguments.of(HttpMethod.PATCH, "/api/v1/usuarios/1"),
+                Arguments.of(HttpMethod.DELETE, "/api/v1/usuarios/1"),
+                Arguments.of(HttpMethod.POST, "/api/v1/usuarios/1/foto"));
     }
 
     @ParameterizedTest(name = "CT-SEG-01 · {0} {1} sem token → 401 problem+json")
@@ -174,15 +173,15 @@ class ControleDeAcessoIntegrationTest {
 
     static Stream<Arguments> rotasQueDeveriamExigirPermissao() {
         return Stream.of(
-                Arguments.of(HttpMethod.GET, "/usuarios", null, "USUARIO_GERENCIAR"),
-                Arguments.of(HttpMethod.POST, "/usuarios", USUARIO, "USUARIO_GERENCIAR"),
-                Arguments.of(HttpMethod.PATCH, "/usuarios/1", "{\"role\": \"ADMINISTRADOR\"}", "USUARIO_GERENCIAR"),
-                Arguments.of(HttpMethod.DELETE, "/usuarios/1", null, "USUARIO_GERENCIAR"),
-                Arguments.of(HttpMethod.POST, "/oportunidades", OPORTUNIDADE, "OPORTUNIDADE_CRIAR"),
-                Arguments.of(HttpMethod.PUT, "/oportunidades/1", OPORTUNIDADE, "OPORTUNIDADE_EDITAR"),
-                Arguments.of(HttpMethod.POST, "/entrevistas", ENTREVISTA, "ENTREVISTA_CRIAR"),
-                Arguments.of(HttpMethod.PUT, "/entrevistas/1", ENTREVISTA, "ENTREVISTA_EDITAR"),
-                Arguments.of(HttpMethod.POST, "/entrevistas/1/resultado", "{\"resultado\": \"APROVADO\"}", "RESULTADO_REGISTRAR"),
+                Arguments.of(HttpMethod.GET, "/api/v1/usuarios", null, "USUARIO_GERENCIAR"),
+                Arguments.of(HttpMethod.POST, "/api/v1/usuarios", USUARIO, "USUARIO_GERENCIAR"),
+                Arguments.of(HttpMethod.PATCH, "/api/v1/usuarios/1", "{\"role\": \"ADMINISTRADOR\"}", "USUARIO_GERENCIAR"),
+                Arguments.of(HttpMethod.DELETE, "/api/v1/usuarios/1", null, "USUARIO_GERENCIAR"),
+                Arguments.of(HttpMethod.POST, "/api/v1/oportunidades", OPORTUNIDADE, "OPORTUNIDADE_CRIAR"),
+                Arguments.of(HttpMethod.PUT, "/api/v1/oportunidades/1", OPORTUNIDADE, "OPORTUNIDADE_EDITAR"),
+                Arguments.of(HttpMethod.POST, "/api/v1/entrevistas", ENTREVISTA, "ENTREVISTA_CRIAR"),
+                Arguments.of(HttpMethod.PUT, "/api/v1/entrevistas/1", ENTREVISTA, "ENTREVISTA_EDITAR"),
+                Arguments.of(HttpMethod.POST, "/api/v1/entrevistas/1/resultado", "{\"resultado\": \"APROVADO\"}", "RESULTADO_REGISTRAR"),
                 Arguments.of(HttpMethod.GET, "/api/v1/aprendizes/1/conversas/1/conversas/1", null, "CONVERSA_VISUALIZAR"));
     }
 
@@ -290,8 +289,7 @@ class ControleDeAcessoIntegrationTest {
     // ------------------------------------------------------------------ CORS (NC-14)
 
     @Test
-    @NaoConformidade("NC-14")
-    @DisplayName("CT-SEG-10 · [NC-14] preflight de origem desconhecida não recebe Access-Control-Allow-Origin")
+    @DisplayName("CT-SEG-10 · preflight de origem desconhecida não recebe Access-Control-Allow-Origin")
     void naoDeveLiberarCorsParaOrigemDesconhecida() throws Exception {
         mockMvc.perform(options("/api/v1/indicacoes")
                         .header(HttpHeaders.ORIGIN, "https://site-malicioso.test")
@@ -300,8 +298,7 @@ class ControleDeAcessoIntegrationTest {
     }
 
     @Test
-    @NaoConformidade("NC-14")
-    @DisplayName("CT-SEG-11 · [NC-14] preflight de PATCH do front-end é aceito (rotas PATCH existem na API)")
+    @DisplayName("CT-SEG-11 · preflight de PATCH do front-end é aceito (rotas PATCH existem na API)")
     void deveLiberarPatchNoPreflightDoFrontEnd() throws Exception {
         mockMvc.perform(options("/api/v1/alocacoes/1")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")

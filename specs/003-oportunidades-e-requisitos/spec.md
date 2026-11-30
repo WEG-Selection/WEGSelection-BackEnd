@@ -42,7 +42,9 @@ PENDENTE_COMPLEMENTO → ABERTA → EM_ANALISE → EM_ENTREVISTA → FINALIZADA
 
 ## 5. Dados
 `oportunidade` (+ `perfil_pesos`), `oportunidade_requisito` (+ `obrigatorio`, `nota_minima`, `competencia_id`), `requisito_disciplina`, `oportunidade_coordenador`, `vw_oportunidade_disponivel`.
-**[DADOS]** não constam no DER: colunas novas em `oportunidade`: `setor`, `unidade_id`, `carga_horaria_horas`, `tipo`, `modalidade`, `data_prevista_inicio`, `local_alocacao`, `origem`, responsável (nome, e-mail, telefone); empresa e estabelecimento (CNPJ).
+**[DADOS]** não constam no DER: colunas novas em `oportunidade`: `setor`, `unidade_id`, `carga_horaria_horas`, `tipo`, `modalidade`, `data_prevista_inicio`, `local_alocacao`, `origem`, telefone do responsável; empresa e estabelecimento (CNPJ).
+
+**Responsável pela vaga (gestor da fábrica):** `oportunidade.responsavel_nome` (até 150) e `oportunidade.responsavel_email` (até 254), opcionais e em texto livre, porque o gestor da fábrica normalmente não é usuário do sistema. Script: `docs/sql/oportunidade_responsavel.sql`. O nome aparece no e-mail de entrevista agendada e, quando o agendamento não informa quem conduz a entrevista, é gravado em `entrevista.gestor`.
 
 ## 6. Dúvidas **[CONFIRMAR]**
 Lista de campos obrigatórios; quem pode cancelar; exigir ao menos um requisito por vaga.

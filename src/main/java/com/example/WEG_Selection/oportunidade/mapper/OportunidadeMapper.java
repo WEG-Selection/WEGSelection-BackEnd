@@ -70,6 +70,8 @@ public class OportunidadeMapper {
                 .atualizadoEm(entity.getAtualizadoEm())
                 .perfilPesos(PerfilPesos.deValorGravado(entity.getPerfilPesos()))
                 .requisitos(requisitosDTO)
+                .responsavelNome(entity.getResponsavelNome())
+                .responsavelEmail(entity.getResponsavelEmail())
                 .build();
     }
 

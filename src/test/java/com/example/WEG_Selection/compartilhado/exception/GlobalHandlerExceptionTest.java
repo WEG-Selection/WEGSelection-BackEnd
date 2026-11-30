@@ -1,7 +1,6 @@
 package com.example.WEG_Selection.compartilhado.exception;
 
 import com.example.WEG_Selection.alocacao.model.enums.StatusAlocacao;
-import com.example.WEG_Selection.compartilhado.NaoConformidade;
 import com.example.WEG_Selection.compartilhado.security.ApiWebMvcTestBase;
 import com.example.WEG_Selection.compartilhado.security.SegurancaApiTestConfig;
 import com.example.WEG_Selection.usuario.model.enums.Role;
@@ -193,16 +192,14 @@ class GlobalHandlerExceptionTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-08")
-    @DisplayName("CT-ERR-10 · [NC-08] JSON malformado → 400 em application/problem+json")
+    @DisplayName("CT-ERR-10 · JSON malformado → 400 em application/problem+json")
     void deveResponderProblemJsonQuandoJsonForMalformado() throws Exception {
         mockMvc.perform(comJson(post(ERROS + "/corpo"), "{\"nome\": \"Sem fechar chave\""))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST));
     }
 
     @Test
-    @NaoConformidade("NC-08")
-    @DisplayName("CT-ERR-11 · [NC-08] exceção inesperada → 500 problem+json genérico, sem detalhe interno")
+    @DisplayName("CT-ERR-11 · exceção inesperada → 500 problem+json genérico, sem detalhe interno")
     void deveResponder500GenericoQuandoOcorrerExcecaoInesperada() throws Exception {
         mockMvc.perform(comToken(get(ERROS + "/inesperado")))
                 .andExpect(problemaJson(HttpStatus.INTERNAL_SERVER_ERROR))
@@ -210,8 +207,7 @@ class GlobalHandlerExceptionTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @NaoConformidade("NC-08")
-    @DisplayName("CT-ERR-12 · [NC-08] conflito de versão otimista (JPA) → 409 problem+json")
+    @DisplayName("CT-ERR-12 · conflito de versão otimista (JPA) → 409 problem+json")
     void deveResponder409QuandoHouverConflitoDeConcorrencia() throws Exception {
         mockMvc.perform(comToken(get(ERROS + "/concorrencia")))
                 .andExpect(problemaJson(HttpStatus.CONFLICT));

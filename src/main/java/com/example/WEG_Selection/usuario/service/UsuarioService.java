@@ -90,7 +90,8 @@ public class UsuarioService {
 
         usuario = usuarioRepository.save(usuario);
 
-        notificacaoService.notificarUsuarioCadastrado(usuario.getId(), request.senha());
+        // N-17: a senha não vai mais no e-mail; o usuário cria a dele pelo "Esqueci minha senha".
+        notificacaoService.notificarUsuarioCadastrado(usuario.getId());
 
         return usuarioMapper.toResponse(usuario);
     }

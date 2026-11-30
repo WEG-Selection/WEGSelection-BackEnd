@@ -62,8 +62,10 @@ public class AprendizController {
             summary = "Lista aprendizes (no escopo)",
             operationId = "get_aprendizes",
             description = "Permissão exigida: APRENDIZ_VISUALIZAR. Lista aprendizes de forma "
-                    + "paginada. No código atual os filtros do contrato (nome, turmaId, cursoId, "
-                    + "situacao e status) ainda não são aplicados."
+                    + "paginada. Escopo: coordenador vê só os aprendizes dos cursos das suas "
+                    + "turmas (sem turmas, lista vazia); Gestão CTW e administrador veem todos; "
+                    + "fora do escopo, os itens são omitidos (RF04-A3). No código atual os filtros "
+                    + "do contrato (nome, turmaId, cursoId, situacao e status) ainda não são aplicados."
     )
     @ApiResponses({
             @ApiResponse(
@@ -87,8 +89,9 @@ public class AprendizController {
     })
     public ResponseEntity<Page<AprendizResponseDTO>> findAll(
             @Parameter(description = "Paginação: page (base 0) e size")
-            @ParameterObject Pageable pageable) {
-        return ResponseEntity.ok(aprendizService.findAll(pageable));
+            @ParameterObject Pageable pageable,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.findAll(pageable, usuario));
     }
 
 
@@ -105,7 +108,8 @@ public class AprendizController {
             summary = "Detalha aprendiz (CPF mascarado)",
             operationId = "get_aprendizes_id",
             description = "Permissão exigida: APRENDIZ_VISUALIZAR. O CPF deve ser sempre "
-                    + "apresentado mascarado (RF04-A2)."
+                    + "apresentado mascarado (RF04-A2). Aprendiz fora do escopo do usuário "
+                    + "(coordenador: curso que não é de nenhuma das suas turmas) → 403 (RF04-A3)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -135,8 +139,9 @@ public class AprendizController {
     })
     public ResponseEntity<AprendizResponseDTO> findById(
             @Parameter(description = "Id do aprendiz", example = "1")
-            @PathVariable Long id) {
-        return ResponseEntity.ok(aprendizService.findById(id));
+            @PathVariable Long id,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.findById(id, usuario));
     }
 
     /**
@@ -288,7 +293,9 @@ public class AprendizController {
             summary = "Importa aprendizes da planilha de uma turma",
             description = "Permissão exigida: APRENDIZ_EDITAR, a mesma do cadastro de aprendiz "
                     + "(a operação não consta do contrato). Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
-                    + "pela matrícula e recalcula a média global."
+                    + "pela matrícula e recalcula a média global. Turma fora do escopo → 403. A URL "
+                    + "precisa ser https para host público; sem URL, URL não permitida ou falha no "
+                    + "download → 400 (N-05)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -310,6 +317,12 @@ public class AprendizController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
+                    responseCode = "400",
+                    description = "Turma sem URL, URL não permitida (não https ou endereço interno) ou falha no download",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Turma não encontrada",
                     content = @Content(
@@ -318,8 +331,9 @@ public class AprendizController {
     })
     public ResponseEntity<List<AprendizResponseDTO>> importarPlanilhaPorTurma(
             @Parameter(description = "Id da turma", example = "1")
-            @PathVariable Long turmaId) throws Exception {
-        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId));
+            @PathVariable Long turmaId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) throws Exception {
+        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId, usuario));
     }
 
     /**
@@ -337,7 +351,7 @@ public class AprendizController {
             summary = "Ranking de aprendizes por pesos de matérias",
             description = "Permissão exigida: não declarada no contrato (operação ausente). "
                     + "Calcula o score ponderado pelas notas das matérias e ordena de forma "
-                    + "decrescente."
+                    + "decrescente, só com os aprendizes no escopo do usuário."
     )
     @ApiResponses({
             @ApiResponse(
@@ -363,8 +377,9 @@ public class AprendizController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Pesos por matéria; a chave é a matéria e o valor é o peso",
                     required = true)
-            @RequestBody Map<Materia, BigDecimal> pesosVaga) {
-        return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga));
+            @RequestBody Map<Materia, BigDecimal> pesosVaga,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga, usuario));
     }
 
     /**
@@ -380,7 +395,7 @@ public class AprendizController {
     @Operation(
             summary = "Ranking de aprendizes pela média global",
             description = "Permissão exigida: não declarada no contrato (operação ausente). "
-                    + "Ordena todos os aprendizes pela média global decrescente."
+                    + "Ordena os aprendizes no escopo do usuário pela média global decrescente."
     )
     @ApiResponses({
             @ApiResponse(
@@ -402,7 +417,8 @@ public class AprendizController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal() {
-        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal());
+    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal(
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal(usuario));
     }
 }

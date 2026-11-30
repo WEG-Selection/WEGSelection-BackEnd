@@ -39,11 +39,10 @@ public class NotificacaoUsuarioService {
      * registradas em log, sem a senha.
      *
      * @param usuarioId    identificador do usuário
-     * @param senhaInicial senha pré-cadastrada, em texto puro
      * @throws RecursoNaoEncontradoException se o usuário não existir
      */
     @Transactional(readOnly = true)
-    public void notificarUsuarioCadastrado(Long usuarioId, String senhaInicial) {
+    public void notificarUsuarioCadastrado(Long usuarioId) {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Usuário não encontrado: " + usuarioId
@@ -57,7 +56,6 @@ public class NotificacaoUsuarioService {
         Map<String, ?> variaveis = Map.of(
                 "nomeDestinatario", valorOuPadrao(usuario.getNome(), "colaborador(a)"),
                 "emailLogin", usuario.getEmail().trim(),
-                "senhaInicial", senhaInicial == null ? "" : senhaInicial,
                 "urlLogin", urlLogin(),
                 "emailContato", valorOuPadrao(emailContato, "centroweg@weg.net")
         );

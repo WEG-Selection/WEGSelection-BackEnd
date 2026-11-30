@@ -8,11 +8,13 @@ import com.example.WEG_Selection.alocacao.repository.AlocacaoRepository;
 import com.example.WEG_Selection.aprendiz.dto.AprendizElegivelIndicacaoDTO;
 import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.ConflitoException;
 import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
+import com.example.WEG_Selection.compartilhado.historico.service.HistoricoService;
 import com.example.WEG_Selection.indicacao.dto.*;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
@@ -31,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +46,7 @@ public class IndicacaoService {
     private final OportunidadeRepository oportunidadeRepository;
     private final AlocacaoMapper alocacaoMapper;
     private final AprendizMapper aprendizMapper;
+    private final HistoricoService historicoService;
 
     /**
      * Indica um aprendiz para uma oportunidade.
@@ -82,6 +86,7 @@ public class IndicacaoService {
                 .build();
 
         indicacao = indicacaoRepository.save(indicacao);
+        registrarCriacaoHistorico(indicacao, coordenador);
         return toResponseDTO(indicacao);
     }
 
@@ -116,6 +121,7 @@ public class IndicacaoService {
                         .build();
 
                 indicacao = indicacaoRepository.save(indicacao);
+                registrarCriacaoHistorico(indicacao, coordenador);
                 respostas.add(toResponseDTO(indicacao));
             }
         }
@@ -166,6 +172,9 @@ public class IndicacaoService {
                 .build();
 
         alocacao = alocacaoRepository.save(alocacao);
+        historicoService.registrar("INDICACAO", indicacao.getId(), "ALOCACAO_CRIADA",
+                obterUsuarioAutenticado(), null, indicacao.getStatus().name(),
+                Map.of("areaDestino", alocacao.getAreaDestino(), "dataAlocacao", alocacao.getDataAlocacao().toString()));
         return alocacaoMapper.toResponse(alocacao);
     }
 
@@ -246,6 +255,20 @@ public class IndicacaoService {
             throw new ForaDoEscopoException();
         }
 
+        // RF14-A4: aprendiz inativo ou desligado não pode ser indicado (N-09). A lista de
+        // elegíveis já filtrava por ATIVO; a indicação direta e em lote não conferiam.
+        if (aprendiz.getStatus() != StatusAprendiz.ATIVO) {
+            throw new RegraDeNegocioException(
+                    "O aprendiz " + aprendiz.getNomeCompleto() + " não está ativo e não pode ser indicado.");
+        }
+
+        // Um aprendiz só pode ter uma vaga: aprovado em qualquer oportunidade não pode ser
+        // indicado para outra. Vale para a indicação individual e para o lote.
+        if (indicacaoRepository.existsByAprendizIdAndStatus(aprendiz.getId(), StatusIndicacao.APROVADA)) {
+            throw new ConflitoException(
+                    "O aprendiz " + aprendiz.getNomeCompleto() + " já foi aprovado em outra vaga e não pode ser indicado.");
+        }
+
         LocalDate hoje = LocalDate.now();
         LocalDate dataLimite = hoje.plusDays(120);
 
@@ -312,5 +335,15 @@ public class IndicacaoService {
                 ).stream()
                 .map(aprendizMapper::toElegivelIndicacao)
                 .toList();
+    }
+
+    private void registrarCriacaoHistorico(Indicacao indicacao, Usuario usuario) {
+        Map<String, Object> dados = Map.of("indicacaoId", indicacao.getId());
+        historicoService.registrar("INDICACAO", indicacao.getId(), "INDICACAO_CRIADA", usuario,
+                null, indicacao.getStatus().name(), dados);
+        historicoService.registrar("APRENDIZ", indicacao.getAprendiz().getId(), "INDICACAO_CRIADA", usuario,
+                null, indicacao.getStatus().name(), dados);
+        historicoService.registrar("OPORTUNIDADE", indicacao.getOportunidadeId(), "INDICACAO_CRIADA", usuario,
+                null, indicacao.getStatus().name(), dados);
     }
 }

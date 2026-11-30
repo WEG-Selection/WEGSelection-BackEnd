@@ -44,10 +44,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(OportunidadeController.class)
 @Import(SegurancaApiTestConfig.class)
-@DisplayName("Oportunidades · /oportunidades")
+@DisplayName("Oportunidades · /api/v1/oportunidades")
 class OportunidadeControllerTest extends ApiWebMvcTestBase {
 
-    private static final String OPORTUNIDADES = "/oportunidades";
+    private static final String OPORTUNIDADES = "/api/v1/oportunidades";
 
     @MockitoBean
     private OportunidadeService oportunidadeService;
@@ -85,7 +85,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-01 · GET /oportunidades?termo&local&status&area&page&size → 200 e repassa os filtros")
+    @DisplayName("CT-OPO-01 · GET /api/v1/oportunidades?termo&local&status&area&page&size → 200 e repassa os filtros")
     void deveRetornar200EAplicarFiltrosQuandoListarOportunidades() throws Exception {
         when(oportunidadeService.buscar(any(), any(), any(), any(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(oportunidade(1L, "Aprendiz de Solda")), PageRequest.of(0, 10), 1));
@@ -105,7 +105,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-02 · GET /oportunidades/{id} existente → 200 (RF10-A2)")
+    @DisplayName("CT-OPO-02 · GET /api/v1/oportunidades/{id} existente → 200 (RF10-A2)")
     void deveRetornar200QuandoOportunidadeExistir() throws Exception {
         when(oportunidadeService.findById(1L)).thenReturn(oportunidade(1L, "Aprendiz de Solda"));
 
@@ -117,7 +117,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-03 · GET /oportunidades/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-OPO-03 · GET /api/v1/oportunidades/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoOportunidadeNaoExistir() throws Exception {
         when(oportunidadeService.findById(999L)).thenThrow(new RecursoNaoEncontradoException("Oportunidade não encontrada"));
 
@@ -126,7 +126,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-04 · POST /oportunidades válido → 201 (RF08-A1)")
+    @DisplayName("CT-OPO-04 · POST /api/v1/oportunidades válido → 201 (RF08-A1)")
     void deveRetornar201QuandoOportunidadeForValida() throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(10L, "Aprendiz de Manutenção Elétrica"));
 
@@ -136,7 +136,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
                 .andExpect(jsonPath("$.quantidadeVagas").value(2));
     }
 
-    @ParameterizedTest(name = "CT-OPO-05 · POST /oportunidades com titulo = {0} → 400")
+    @ParameterizedTest(name = "CT-OPO-05 · POST /api/v1/oportunidades com titulo = {0} → 400")
     @ValueSource(strings = {"null", "\"\"", "\"   \""})
     void deveRetornar400QuandoTituloForNuloOuVazio(String tituloInvalido) throws Exception {
         mockMvc.perform(comJson(post(OPORTUNIDADES), corpo(tituloInvalido, "2", "\"PRIMEIRO_TURNO\"", "\"2026-11-10\"")))
@@ -147,7 +147,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-06 · POST /oportunidades com título de 200 caracteres (limite) → 201")
+    @DisplayName("CT-OPO-06 · POST /api/v1/oportunidades com título de 200 caracteres (limite) → 201")
     void deveAceitarTituloNoLimiteDe200Caracteres() throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(11L, texto(200)));
 
@@ -156,7 +156,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-07 · POST /oportunidades com título de 201 caracteres (limite + 1) → 400")
+    @DisplayName("CT-OPO-07 · POST /api/v1/oportunidades com título de 201 caracteres (limite + 1) → 400")
     void deveRetornar400QuandoTituloUltrapassar200Caracteres() throws Exception {
         mockMvc.perform(comJson(post(OPORTUNIDADES), corpo("\"" + texto(201) + "\"", "2", "\"PRIMEIRO_TURNO\"", "\"2026-11-10\"")))
                 .andExpect(problemaJson(HttpStatus.BAD_REQUEST));
@@ -165,7 +165,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-08 · POST /oportunidades com data em formato inválido (31/12/2026) → 400")
+    @DisplayName("CT-OPO-08 · POST /api/v1/oportunidades com data em formato inválido (31/12/2026) → 400")
     void deveRetornar400QuandoDataEstiverEmFormatoInvalido() throws Exception {
         mockMvc.perform(comJson(post(OPORTUNIDADES), corpo("\"Vaga\"", "2", "\"PRIMEIRO_TURNO\"", "\"31/12/2026\"")))
                 .andExpect(status().isBadRequest());
@@ -174,7 +174,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-09 · POST /oportunidades com turno fora do enum (NOITE) → 400")
+    @DisplayName("CT-OPO-09 · POST /api/v1/oportunidades com turno fora do enum (NOITE) → 400")
     void deveRetornar400QuandoTurnoForInvalido() throws Exception {
         mockMvc.perform(comJson(post(OPORTUNIDADES), corpo("\"Vaga\"", "2", "\"NOITE\"", "\"2026-11-10\"")))
                 .andExpect(status().isBadRequest());
@@ -183,7 +183,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-10 · POST /oportunidades com quantidadeVagas = 1 (limite inferior válido) → 201")
+    @DisplayName("CT-OPO-10 · POST /api/v1/oportunidades com quantidadeVagas = 1 (limite inferior válido) → 201")
     void deveAceitarQuantidadeDeVagasNoLimiteInferior() throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(12L, "Vaga Única"));
 
@@ -191,7 +191,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
                 .andExpect(status().isCreated());
     }
 
-    @ParameterizedTest(name = "CT-OPO-11 · [NC-07] POST /oportunidades com quantidadeVagas = {0} → 400 (RF08-A1: vagas ≥ 1)")
+    @ParameterizedTest(name = "CT-OPO-11 · [NC-07] POST /api/v1/oportunidades com quantidadeVagas = {0} → 400 (RF08-A1: vagas ≥ 1)")
     @ValueSource(strings = {"0", "-1"})
     void deveRetornar400QuandoQuantidadeDeVagasForMenorQueUm(String vagas) throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(13L, "Vaga Zero"));
@@ -201,7 +201,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-12 · PUT /oportunidades/{id} válido → 200")
+    @DisplayName("CT-OPO-12 · PUT /api/v1/oportunidades/{id} válido → 200")
     void deveRetornar200QuandoAtualizarOportunidade() throws Exception {
         when(oportunidadeService.update(eq(1L), any())).thenReturn(oportunidade(1L, "Título Revisado"));
 
@@ -211,7 +211,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-13 · PUT /oportunidades/{id} inexistente → 404 problem+json")
+    @DisplayName("CT-OPO-13 · PUT /api/v1/oportunidades/{id} inexistente → 404 problem+json")
     void deveRetornar404QuandoAtualizarOportunidadeInexistente() throws Exception {
         when(oportunidadeService.update(eq(999L), any()))
                 .thenThrow(new RecursoNaoEncontradoException("Oportunidade não encontrada"));
@@ -222,7 +222,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
 
     @Test
     @WithMockUser(authorities = {"OPORTUNIDADE_VISUALIZAR", "INDICACAO_CRIAR"})
-    @DisplayName("CT-OPO-14 · [NC-03] POST /oportunidades por Coordenador (sem OPORTUNIDADE_CRIAR) → 403")
+    @DisplayName("CT-OPO-14 · [NC-03] POST /api/v1/oportunidades por Coordenador (sem OPORTUNIDADE_CRIAR) → 403")
     void deveRetornar403QuandoUsuarioNaoTiverPermissaoDeCriarOportunidade() throws Exception {
         when(oportunidadeService.create(any())).thenReturn(oportunidade(14L, "Criada sem permissão"));
 
@@ -231,7 +231,7 @@ class OportunidadeControllerTest extends ApiWebMvcTestBase {
     }
 
     @Test
-    @DisplayName("CT-OPO-15 · GET /oportunidades sem token → 401 problem+json")
+    @DisplayName("CT-OPO-15 · GET /api/v1/oportunidades sem token → 401 problem+json")
     void deveRetornar401QuandoNaoHouverToken() throws Exception {
         mockMvc.perform(get(OPORTUNIDADES))
                 .andExpect(problemaJson(HttpStatus.UNAUTHORIZED));

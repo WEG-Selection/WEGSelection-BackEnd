@@ -34,3 +34,9 @@ BEGIN
 EXCEPTION WHEN others THEN
     RAISE NOTICE 'FK fk_aprendiz_materia_aprendiz não recriada: %', SQLERRM;
 END $$;
+
+-- Responsável pela vaga na fábrica (gestor da área), spec 003 seção 5.
+-- Mesmo conteúdo de docs/sql/oportunidade_responsavel.sql.
+ALTER TABLE weg_selection.oportunidade
+    ADD COLUMN IF NOT EXISTS responsavel_nome VARCHAR(150),
+    ADD COLUMN IF NOT EXISTS responsavel_email VARCHAR(254);
