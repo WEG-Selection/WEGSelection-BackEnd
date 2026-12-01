@@ -141,16 +141,16 @@ Responsável pelo gerenciamento dos usuários e das permissões de acesso.
 | Camada | Tecnologia |
 |---|---|
 | Linguagem | **Java 21** (com `record` para DTOs imutáveis) |
-| Framework | **Spring Boot 3** |
+| Framework | **Spring Boot 4** |
 | Persistência | Spring Data JPA / Hibernate |
-| Banco de dados | **PostgreSQL 16** |
+| Banco de dados | **PostgreSQL** (Neon na nuvem; PostgreSQL 18 local no ambiente de desenvolvimento) |
 | Segurança | Spring Security + **JWT** |
 | Documentação | OpenAPI 3 / Swagger (`specs/openapi.yaml`) |
-| Contêineres | Docker e Docker Compose (*multi-stage build*) |
+| Contêineres | Docker e Docker Compose (*multi-stage build*), imagens no Docker Hub |
 | Build | Apache Maven |
 | Testes | JUnit 5 |
 
-O front-end (React + TypeScript) consome esta API.
+O front-end ([WEGSelection-Frontend](https://github.com/WEG-Selection/WEGSelection-Frontend), Next.js + React + TypeScript) consome esta API.
 
 ---
 
@@ -160,7 +160,7 @@ O backend adota **Package-by-Feature** (organização por domínio), alinhado a 
 
 ```mermaid
 flowchart LR
-    FE["Front-end<br/>React + TypeScript"] -->|HTTP / JSON| API["REST API<br/>Controller + DTO"]
+    FE["Front-end<br/>Next.js + TypeScript"] -->|HTTP / JSON| API["REST API<br/>Controller + DTO"]
     API --> SVC["Service<br/>regras de negócio"]
     SVC --> REPO["Repository<br/>Spring Data JPA"]
     REPO --> DB[("PostgreSQL")]
@@ -202,8 +202,13 @@ flowchart LR
 ```text
 WEG-Selection/
 ├── .mvn/                     # Wrapper do Maven
+├── database/backup/          # Backup do banco usado no ambiente de desenvolvimento
 ├── docker/                   # Orquestração do ambiente
-│   └── docker-compose.yml
+│   ├── docker-compose.dev.yml   # Ambiente de desenvolvimento (tudo local, sem senha)
+│   ├── .env.dev                 # Configuração do ambiente de desenvolvimento
+│   ├── dev/                     # Script de dados fictícios do ambiente de desenvolvimento
+│   ├── initdb/                  # Scripts que preparam o banco local
+│   └── pacote/                  # Arquivos do pacote .zip da apresentação
 ├── docs/                     # Decisões, DER e diagramas de processo
 │   ├── der-v3-matching.pdf
 │   ├── fluxograma-processo.drawio
@@ -304,19 +309,74 @@ O projeto segue **SDD (Spec-Driven Development)**: cada funcionalidade tem uma s
 
 ## 🐳 Como executar
 
-O sistema completo (front + back) roda a partir de **um arquivo `.zip`**, sem IntelliJ, Git, Java ou Node. As imagens são baixadas do **Docker Hub**:
+Existem duas formas de rodar o sistema completo (front + back):
+
+| Forma | Para quem | Banco |
+|---|---|---|
+| [**Ambiente de desenvolvimento**](#-rodar-localmente-ambiente-de-desenvolvimento) | Qualquer pessoa que clonar o repositório | Local, com dados fictícios, **sem senha nenhuma** |
+| [**Pacote `.zip` da apresentação**](#abrindo-com-o-arquivo-zip) | Equipe | Banco real do projeto (Neon) |
+
+### 💻 Rodar localmente (ambiente de desenvolvimento)
+
+Tudo roda no seu computador: banco PostgreSQL, API, front-end e uma caixa de e-mail de teste. Não precisa pedir nenhuma senha: a configuração deste ambiente fica em [`docker/.env.dev`](docker/.env.dev), com valores que só valem para o banco local e descartável.
+
+**Pré-requisitos:** [Git](https://git-scm.com/) e [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto.
+
+```bash
+git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
+cd WEGSelection-BackEnd
+docker compose -f docker/docker-compose.dev.yml up -d --build
+```
+
+Na primeira vez leva alguns minutos (compila a API e restaura o banco). Depois, acesse:
+
+| Endereço | O quê |
+|---|---|
+| http://localhost:3000 | Sistema (front-end) |
+| http://localhost:8080/swagger-ui.html | API (Swagger) |
+| http://localhost:8025 | E-mails enviados pelo sistema (Mailpit) |
+
+**Usuários de demonstração** (senha de todos: **`Dev@2026`**):
+
+| Perfil | E-mail |
+|---|---|
+| Administrador | `admin.dev@weg.net` |
+| Coordenador | `coordenador1@weg.dev` (também `coordenador2` e `coordenador3`) |
+| Autor do Processo | `autor@weg.dev` |
+| Gestão CTW | `gestao@weg.dev` |
+
+O banco é criado a partir de [`database/backup/weg_selection.backup`](database/backup/) e o script [`docker/dev/05-dados-desenvolvimento.sql`](docker/dev/05-dados-desenvolvimento.sql) troca os usuários por fictícios. Os e-mails do sistema (recuperação de senha, entrevista, aprovação…) **não saem do computador**: aparecem no Mailpit.
+
+<details>
+<summary><b>Comandos úteis</b></summary>
+
+```bash
+# Parar (mantém os dados)
+docker compose -f docker/docker-compose.dev.yml down
+
+# Parar e apagar o banco (na próxima subida ele é criado de novo, do zero)
+docker compose -f docker/docker-compose.dev.yml down -v
+
+# Ver os logs da API
+docker compose -f docker/docker-compose.dev.yml logs -f backend
+```
+
+Portas 3000/8080 ocupadas? Escolha outras antes de subir, por exemplo `PORTA_FRONT=3100 PORTA_API=8180` (no PowerShell: `$env:PORTA_FRONT=3100; $env:PORTA_API=8180`).
+
+</details>
+
+### 🔐 Pacote `.zip` da apresentação (banco real)
+
+O pacote roda o sistema ligado ao banco real do projeto e **não fica no repositório**, porque leva as senhas. As imagens são baixadas do **Docker Hub**:
 
 | Imagem | Conteúdo |
 |---|---|
 | [`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend) | API Spring Boot (esta `develop`) |
 | [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) | Front-end Next.js |
 
-### Pré-requisitos
+Pré-requisitos: Windows com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e internet na primeira vez.
 
-- Windows com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
-- Internet na primeira vez (para baixar as imagens)
-
-### Abrindo com o arquivo `.zip`
+#### Abrindo com o arquivo `.zip`
 
 1. **Pegue o `WEGSelection-Apresentacao.zip`** com o techlead. Ele **não fica no repositório**, porque leva o `.env` com as senhas do banco.
 2. **Extraia o `.zip`**: botão direito › **Extrair tudo...**. Não rode os arquivos de dentro do `.zip`.
@@ -333,7 +393,7 @@ O sistema completo (front + back) roda a partir de **um arquivo `.zip`**, sem In
 
 > **Sem internet?** Use o `INICIAR-SEM-INTERNET.cmd`. Ele usa um banco local, restaurado de um backup que vai dentro do pacote (precisa ter rodado ao menos uma vez com internet no computador).
 
-### Atualizando o sistema
+#### Atualizando o sistema
 
 Para o `.zip` passar a usar código novo, basta **publicar a imagem** no Docker Hub; o `INICIAR` baixa a versão nova sozinho, sem precisar gerar outro arquivo.
 
@@ -348,20 +408,6 @@ docker push miguelsebastiana/weg-frontend:latest
 ```
 
 Gere um `.zip` novo (`gerar-pacote-apresentacao.cmd`, na raiz deste repositório) só quando mudar o que vai dentro dele: o `docker/.env`, os arquivos de `docker/pacote/`, o backup do banco local ou as fotos de perfil.
-
-<details>
-<summary><b>Para desenvolver: só o backend, local (PostgreSQL + API)</b></summary>
-
-Sobe um PostgreSQL 18 em container, restaurado na primeira vez a partir de `database/backup/weg_selection.backup`, e a API construída com o `Dockerfile` deste repositório.
-
-```bash
-cp docker/.env.example docker/.env      # troque os valores
-docker compose -f docker/docker-compose.backend.yml up -d --build
-```
-
-A API fica em **http://localhost:8081** (Swagger em `/swagger-ui.html`). O perfil `dev` cria o usuário `admin.dev@weg.net` com a senha `DEV_ADMIN_PASSWORD` do `docker/.env`.
-
-</details>
 
 <details>
 <summary><b>Para desenvolver: sem Docker</b></summary>
