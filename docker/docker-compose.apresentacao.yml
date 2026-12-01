@@ -40,7 +40,9 @@ services:
     ports:
       - "8080:8080"
     volumes:
-      - weg_apresentacao_uploads:/app/uploads
+      # Fotos de perfil em docker/.build/uploads (fora do Git: dado pessoal). O banco guarda
+      # só o caminho; o arquivo precisa existir aqui para a foto aparecer.
+      - ./.build/uploads:/app/uploads
 
   frontend:
     build:
@@ -60,5 +62,3 @@ services:
     ports:
       - "3000:3000"
 
-volumes:
-  weg_apresentacao_uploads:

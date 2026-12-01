@@ -51,6 +51,14 @@ if (Test-Path $backupNovo) {
 }
 Copy-Item (Join-Path $pastaDocker 'initdb\*') (Join-Path $destino 'banco\initdb') -ErrorAction Stop
 
+# Fotos de perfil: o banco guarda só o caminho; o arquivo vai junto no pacote.
+New-Item -ItemType Directory -Force -Path (Join-Path $destino 'uploads\usuarios') | Out-Null
+$fotos = Join-Path $pastaDocker '.build\uploads\usuarios'
+if (Test-Path $fotos) {
+    Copy-Item (Join-Path $fotos '*') (Join-Path $destino 'uploads\usuarios') -ErrorAction SilentlyContinue
+}
+Write-Host "    Fotos de perfil: $(@(Get-ChildItem (Join-Path $destino 'uploads\usuarios') -File).Count) arquivo(s)."
+
 # ------------------------------------------------------------------ 3. Zip
 Etapa "Compactando em $zip"
 if (Test-Path $zip) { Remove-Item -Force $zip -ErrorAction Stop }
