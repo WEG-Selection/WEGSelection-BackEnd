@@ -302,88 +302,69 @@ O projeto segue **SDD (Spec-Driven Development)**: cada funcionalidade tem uma s
 
 ## 🐳 Como executar
 
+O sistema completo (front + back) roda a partir de **um arquivo `.zip`**, sem IntelliJ, Git, Java ou Node. As imagens são baixadas do **Docker Hub**:
+
+| Imagem | Conteúdo |
+|---|---|
+| [`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend) | API Spring Boot (esta `develop`) |
+| [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) | Front-end Next.js |
+
 ### Pré-requisitos
 
-- [Git](https://git-scm.com/)
-- [Docker](https://www.docker.com/) e Docker Compose
+- Windows com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
+- Internet na primeira vez (para baixar as imagens)
 
-### Só o backend, local (PostgreSQL + API)
+### Abrindo com o arquivo `.zip`
+
+1. **Pegue o `WEGSelection-Apresentacao.zip`** com o techlead. Ele **não fica no repositório**, porque leva o `.env` com as senhas do banco.
+2. **Extraia o `.zip`**: botão direito › **Extrair tudo...**. Não rode os arquivos de dentro do `.zip`.
+3. Na pasta extraída, dê **dois cliques em `INICIAR.cmd`**. Ele:
+   - liga o Docker Desktop, se estiver fechado;
+   - baixa a versão mais nova do back e do front do Docker Hub;
+   - sobe o sistema ligado ao banco (Neon) e abre o navegador.
+4. Para desligar, dê **dois cliques em `PARAR.cmd`**.
+
+| Endereço | O quê |
+|---|---|
+| http://localhost:3000 | Sistema (front-end) |
+| http://localhost:8080/swagger-ui.html | API (Swagger) |
+
+> **Sem internet?** Use o `INICIAR-SEM-INTERNET.cmd`. Ele usa um banco local, restaurado de um backup que vai dentro do pacote (precisa ter rodado ao menos uma vez com internet no computador).
+
+### Atualizando o sistema
+
+Para o `.zip` passar a usar código novo, basta **publicar a imagem** no Docker Hub; o `INICIAR` baixa a versão nova sozinho, sem precisar gerar outro arquivo.
+
+```bash
+# Back-end (na raiz deste repositório)
+docker build -t miguelsebastiana/weg-backend:latest .
+docker push miguelsebastiana/weg-backend:latest
+
+# Front-end (na pasta weg-selection-frontend do repositório do front)
+docker build -t miguelsebastiana/weg-frontend:latest .
+docker push miguelsebastiana/weg-frontend:latest
+```
+
+Gere um `.zip` novo (`gerar-pacote-apresentacao.cmd`, na raiz deste repositório) só quando mudar o que vai dentro dele: o `docker/.env`, os arquivos de `docker/pacote/`, o backup do banco local ou as fotos de perfil.
+
+<details>
+<summary><b>Para desenvolver: só o backend, local (PostgreSQL + API)</b></summary>
 
 Sobe um PostgreSQL 18 em container, restaurado na primeira vez a partir de `database/backup/weg_selection.backup`, e a API construída com o `Dockerfile` deste repositório.
 
-1. **Crie o `docker/.env`** a partir do modelo e troque os valores:
-
-   ```bash
-   cp docker/.env.example docker/.env
-   ```
-
-2. **Suba os contêineres** (na raiz do repositório):
-
-   ```bash
-   docker compose -f docker/docker-compose.backend.yml up -d --build
-   ```
-
-3. **Acesse** a API em **http://localhost:8081** e o Swagger em **http://localhost:8081/swagger-ui.html** (8081 para não conflitar com o nginx da stack completa, que usa a 8080). O perfil `dev` cria o usuário `admin.dev@weg.net` com a senha `DEV_ADMIN_PASSWORD` do `docker/.env`. O banco fica exposto em `localhost:5433` (usuário `weg`, senha `POSTGRES_PASSWORD`).
-
-   Na primeira subida, `docker/initdb/` restaura o backup e ajusta o que mudou desde ele (coluna `aprendiz.indicado`, turnos antigos `MANHA_TARDE`/`TARDE_NOITE` → `PRIMEIRO_TURNO`/`SEGUNDO_TURNO`, FK quebrada de `aprendiz_materia`).
-
-<details>
-<summary><b>Comandos úteis</b></summary>
-
 ```bash
-# Logs da API
-docker compose -f docker/docker-compose.backend.yml logs -f backend
-
-# Parar (mantém os dados do banco)
-docker compose -f docker/docker-compose.backend.yml down
-
-# Parar e apagar o banco (na próxima subida o backup é restaurado de novo)
-docker compose -f docker/docker-compose.backend.yml down -v
+cp docker/.env.example docker/.env      # troque os valores
+docker compose -f docker/docker-compose.backend.yml up -d --build
 ```
 
-</details>
-
-### Ambiente completo com Docker
-
-1. **Clone o repositório**
-
-   ```bash
-   git clone https://github.com/WEG-Selection/<nome-do-repositorio>.git
-   cd <nome-do-repositorio>
-   ```
-
-2. **Suba os contêineres** (PostgreSQL + Backend Spring Boot)
-
-   ```bash
-   docker compose -f docker/docker-compose.yml up -d --build
-   ```
-
-3. **Acompanhe os logs de inicialização**
-
-   ```bash
-   docker compose -f docker/docker-compose.yml logs -f
-   ```
-
-A API estará em **http://localhost:8080**.
-
-<details>
-<summary><b>Comandos úteis</b></summary>
-
-```bash
-# Reconstruir sem usar o cache (se você alterou configurações de build)
-docker compose -f docker/docker-compose.yml build --no-cache
-docker compose -f docker/docker-compose.yml up -d
-
-# Parar os contêineres
-docker compose -f docker/docker-compose.yml down
-```
+A API fica em **http://localhost:8081** (Swagger em `/swagger-ui.html`). O perfil `dev` cria o usuário `admin.dev@weg.net` com a senha `DEV_ADMIN_PASSWORD` do `docker/.env`.
 
 </details>
 
 <details>
-<summary><b>Executar sem Docker (opcional)</b></summary>
+<summary><b>Para desenvolver: sem Docker</b></summary>
 
-Requer **JDK 21** e um **PostgreSQL 16** em execução. Ajuste a conexão em `src/main/resources/application.yml` e rode:
+Requer **JDK 21** e um **PostgreSQL** em execução. Configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` e `JWT_SECRET` como variáveis de ambiente e rode:
 
 ```bash
 ./mvnw spring-boot:run
