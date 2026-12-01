@@ -11,7 +11,6 @@ import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoExc
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.compartilhado.historico.service.HistoricoService;
 import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.mapper.IndicacaoMapper;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;

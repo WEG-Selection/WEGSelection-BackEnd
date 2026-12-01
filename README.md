@@ -223,6 +223,7 @@ WEG-Selection/
     └── main/
         ├── java/com/example/WEG_Selection/
         │   ├── acesso/        # Papéis e matriz de permissões
+        │   ├── admin/         # Dashboard do administrador (usuários com problema e pendências)
         │   ├── alocacao/      # Alocação final de aprendizes aprovados
         │   ├── aprendiz/      # Aprendizes, notas e áreas de interesse
         │   ├── auth/          # Autenticação, emissão e validação de JWT
@@ -235,8 +236,8 @@ WEG-Selection/
         │   ├── curso/         # Cadastro de cursos
         │   ├── disciplina/    # Disciplinas vinculadas a cursos
         │   ├── entrevista/    # Agendamento, pareceres e resultados
-        │   ├── gestao/        # Painel de acompanhamento e indicadores
         │   ├── indicacao/     # Indicação de aprendizes e compatibilidade
+        │   ├── indicador/     # Painéis e indicadores do processo (dashboard)
         │   ├── interesse/     # Áreas de interesse
         │   ├── notificacao/   # Notificações do sistema
         │   ├── oportunidade/  # Vagas e requisitos por disciplina
@@ -260,7 +261,8 @@ WEG-Selection/
 | `indicacao` e `entrevista` | Fluxo de indicação, agendamento de entrevistas e resultados (Aprovado / Não aprovado) |
 | `alocacao` | Encaminhamento e consolidação da contratação do aprendiz selecionado |
 | `conversa` | Acompanhamento individual e registros de feedback com marcadores de competência (`CompetenciaTag`) |
-| `gestao` | Painéis e indicadores do processo seletivo |
+| `indicador` | Painéis e indicadores do processo seletivo |
+| `admin` | Dashboard do administrador: usuários com problema, falhas de login e de e-mail, pendências |
 
 ---
 

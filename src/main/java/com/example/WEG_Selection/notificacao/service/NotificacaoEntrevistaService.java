@@ -39,6 +39,9 @@ public class NotificacaoEntrevistaService {
 
     private static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH'h'mm");
+    /** Mês abreviado do "calendário" dos e-mails novos (PR #346). */
+    private static final String[] MESES = {"JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+            "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"};
 
     private static final String A_CONFIRMAR = "A confirmar";
     private static final String VAGA_PADRAO = "Programa de Aprendizagem WEG";
@@ -93,16 +96,21 @@ public class NotificacaoEntrevistaService {
                 ? entrevista.getGestor()
                 : entrevista.getAgendadoPor() == null ? A_CONFIRMAR : entrevista.getAgendadoPor().getNome();
 
-        Map<String, ?> variaveis = Map.of(
-                "nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz"),
-                "vaga", oportunidade.map(Oportunidade::getTitulo).filter(this::temTexto).orElse(VAGA_PADRAO),
-                "gestorVaga", gestorVaga,
-                "dataEntrevista", dataHorario,
-                "localEntrevista", valorOuPadrao(entrevista.getLocalEntrevista(), A_CONFIRMAR),
-                "enderecoEntrevista", "Em caso de dúvidas sobre o local, procure a recepção do CentroWEG.",
-                "entrevistador", valorOuPadrao(entrevistador, A_CONFIRMAR),
-                "observacoes", valorOuPadrao(entrevista.getObservacao(), "Nenhuma observação adicional."),
-                "emailContato", valorOuPadrao(emailContato, "centroweg@weg.net")
+        Map<String, ?> variaveis = Map.ofEntries(
+                Map.entry("nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz")),
+                Map.entry("vaga", oportunidade.map(Oportunidade::getTitulo).filter(this::temTexto).orElse(VAGA_PADRAO)),
+                Map.entry("gestorVaga", gestorVaga),
+                Map.entry("dataEntrevista", dataHorario),
+                // "Calendário" do template novo: dia e mês da entrevista (sem data: "--").
+                Map.entry("diaEntrevista", entrevista.getDataHora() == null
+                        ? "--" : String.format("%02d", entrevista.getDataHora().getDayOfMonth())),
+                Map.entry("mesEntrevista", entrevista.getDataHora() == null
+                        ? "--" : MESES[entrevista.getDataHora().getMonthValue() - 1]),
+                Map.entry("localEntrevista", valorOuPadrao(entrevista.getLocalEntrevista(), A_CONFIRMAR)),
+                Map.entry("enderecoEntrevista", "Em caso de dúvidas sobre o local, procure a recepção do CentroWEG."),
+                Map.entry("entrevistador", valorOuPadrao(entrevistador, A_CONFIRMAR)),
+                Map.entry("observacoes", valorOuPadrao(entrevista.getObservacao(), "Nenhuma observação adicional.")),
+                Map.entry("emailContato", valorOuPadrao(emailContato, "centroweg@weg.net"))
         );
 
         try {

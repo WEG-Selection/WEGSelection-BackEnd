@@ -27,29 +27,12 @@ import java.util.Optional;
 public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
 
     /**
-     * Busca aprendizes cujo nome contém o trecho informado, ignorando maiúsculas/minúsculas.
-     *
-     * @param nome     trecho do nome
-     * @param pageable paginação e ordenação
-     * @return página de aprendizes que atendem ao trecho
-     */
-    Page<Aprendiz> findByNomeCompletoContainingIgnoreCase(String nome, Pageable pageable);
-
-    /**
      * Lista os aprendizes de uma turma.
      *
      * @param turmaId identificador da turma
      * @return aprendizes da turma
      */
     List<Aprendiz> findByTurmaId(Long turmaId);
-
-    /**
-     * Lista os aprendizes com o status informado.
-     *
-     * @param status status do aprendiz (ex.: {@code ATIVO})
-     * @return aprendizes com o status
-     */
-    List<Aprendiz> findByStatus(String status);
 
     /**
      * Busca um aprendiz carregando a turma e seus responsáveis.

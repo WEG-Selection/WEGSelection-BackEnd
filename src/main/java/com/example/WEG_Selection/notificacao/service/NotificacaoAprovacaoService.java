@@ -38,6 +38,9 @@ public class NotificacaoAprovacaoService {
 
     private static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /** Mês abreviado do "calendário" dos e-mails novos (PR #346). */
+    private static final String[] MESES = {"JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+            "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"};
 
 
     @Transactional(readOnly = true)
@@ -97,6 +100,11 @@ public class NotificacaoAprovacaoService {
                 Map.entry("turno", turno),
                 Map.entry("gestorArea", gestorArea),
                 Map.entry("dataInicio", dataInicio),
+                // "Calendário" do template novo: dia e mês do início (sem data: "--").
+                Map.entry("diaInicio", turma == null || turma.getDataInicio() == null
+                        ? "--" : String.format("%02d", turma.getDataInicio().getDayOfMonth())),
+                Map.entry("mesInicio", turma == null || turma.getDataInicio() == null
+                        ? "--" : MESES[turma.getDataInicio().getMonthValue() - 1]),
                 Map.entry("predio", "A confirmar pela coordenação"),
                 Map.entry("secao", "A confirmar pela coordenação"),
                 Map.entry("fabrica", fabrica),
