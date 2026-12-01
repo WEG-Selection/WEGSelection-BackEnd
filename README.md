@@ -146,7 +146,7 @@ Responsável pelo gerenciamento dos usuários e das permissões de acesso.
 | Banco de dados | **PostgreSQL** (Neon na nuvem; PostgreSQL 18 local no ambiente de desenvolvimento) |
 | Segurança | Spring Security + **JWT** |
 | Documentação | OpenAPI 3 / Swagger (`specs/openapi.yaml`) |
-| Contêineres | Docker e Docker Compose (*multi-stage build*), imagens no Docker Hub |
+| Contêineres | Docker e Docker Compose (*multi-stage build*), front-end no Docker Hub |
 | Build | Apache Maven |
 | Testes | JUnit 5 |
 
@@ -208,7 +208,8 @@ WEG-Selection/
 │   ├── .env.dev                 # Configuração do ambiente de desenvolvimento
 │   ├── dev/                     # Script de dados fictícios do ambiente de desenvolvimento
 │   ├── initdb/                  # Scripts que preparam o banco local
-│   └── pacote/                  # Arquivos do pacote .zip da apresentação
+│   └── iniciar-dev.ps1          # Libera as portas e sobe o ambiente (usado pelo iniciar.cmd)
+├── iniciar.cmd               # Dois cliques: sobe o sistema completo local
 ├── docs/                     # Decisões, DER e diagramas de processo
 │   ├── der-v3-matching.pdf
 │   ├── fluxograma-processo.drawio
@@ -309,22 +310,24 @@ O projeto segue **SDD (Spec-Driven Development)**: cada funcionalidade tem uma s
 
 ## 🐳 Como executar
 
-Existem duas formas de rodar o sistema completo (front + back):
+O sistema completo (banco, API, front-end e uma caixa de e-mail de teste) roda no seu computador com Docker. Não precisa de nenhuma senha: a configuração fica em [`docker/.env.dev`](docker/.env.dev), com valores que só valem para o banco local e descartável.
 
-| Forma | Para quem | Banco |
-|---|---|---|
-| [**Ambiente de desenvolvimento**](#-rodar-localmente-ambiente-de-desenvolvimento) | Qualquer pessoa que clonar o repositório | Local, com dados fictícios, **sem senha nenhuma** |
-| [**Pacote `.zip` da apresentação**](#abrindo-com-o-arquivo-zip) | Equipe | Banco real do projeto (Neon) |
-
-### 💻 Rodar localmente (ambiente de desenvolvimento)
-
-Tudo roda no seu computador: banco PostgreSQL, API, front-end e uma caixa de e-mail de teste. Não precisa pedir nenhuma senha: a configuração deste ambiente fica em [`docker/.env.dev`](docker/.env.dev), com valores que só valem para o banco local e descartável.
-
-**Pré-requisitos:** [Git](https://git-scm.com/) e [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto.
+**Pré-requisitos:** [Git](https://git-scm.com/) e [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
 git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
 cd WEGSelection-BackEnd
+```
+
+**No Windows:** dê **dois cliques em `iniciar.cmd`**. Ele:
+
+- liga o Docker Desktop, se estiver fechado;
+- **libera as portas 3000, 8080 e 8025**: para os containers e encerra os programas que estiverem usando essas portas;
+- sobe banco, API, front-end e Mailpit e abre o navegador quando tudo estiver pronto.
+
+**Em qualquer sistema** (sem liberar as portas automaticamente):
+
+```bash
 docker compose -f docker/docker-compose.dev.yml up -d --build
 ```
 
@@ -361,53 +364,19 @@ docker compose -f docker/docker-compose.dev.yml down -v
 docker compose -f docker/docker-compose.dev.yml logs -f backend
 ```
 
-Portas 3000/8080 ocupadas? Escolha outras antes de subir, por exemplo `PORTA_FRONT=3100 PORTA_API=8180` (no PowerShell: `$env:PORTA_FRONT=3100; $env:PORTA_API=8180`).
-
 </details>
 
-### 🔐 Pacote `.zip` da apresentação (banco real)
+<details>
+<summary><b>Atualizando a imagem do front-end</b></summary>
 
-O pacote roda o sistema ligado ao banco real do projeto e **não fica no repositório**, porque leva as senhas. As imagens são baixadas do **Docker Hub**:
-
-| Imagem | Conteúdo |
-|---|---|
-| [`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend) | API Spring Boot (esta `develop`) |
-| [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) | Front-end Next.js |
-
-Pré-requisitos: Windows com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) e internet na primeira vez.
-
-#### Abrindo com o arquivo `.zip`
-
-1. **Pegue o `WEGSelection-Apresentacao.zip`** com o techlead. Ele **não fica no repositório**, porque leva o `.env` com as senhas do banco.
-2. **Extraia o `.zip`**: botão direito › **Extrair tudo...**. Não rode os arquivos de dentro do `.zip`.
-3. Na pasta extraída, dê **dois cliques em `INICIAR.cmd`**. Ele:
-   - liga o Docker Desktop, se estiver fechado;
-   - baixa a versão mais nova do back e do front do Docker Hub;
-   - sobe o sistema ligado ao banco (Neon) e abre o navegador.
-4. Para desligar, dê **dois cliques em `PARAR.cmd`**.
-
-| Endereço | O quê |
-|---|---|
-| http://localhost:3000 | Sistema (front-end) |
-| http://localhost:8080/swagger-ui.html | API (Swagger) |
-
-> **Sem internet?** Use o `INICIAR-SEM-INTERNET.cmd`. Ele usa um banco local, restaurado de um backup que vai dentro do pacote (precisa ter rodado ao menos uma vez com internet no computador).
-
-#### Atualizando o sistema
-
-Para o `.zip` passar a usar código novo, basta **publicar a imagem** no Docker Hub; o `INICIAR` baixa a versão nova sozinho, sem precisar gerar outro arquivo.
+A API é compilada a partir deste repositório. O front-end vem da imagem [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) no Docker Hub; para publicar uma versão nova, na pasta `weg-selection-frontend` do repositório do front:
 
 ```bash
-# Back-end (na raiz deste repositório)
-docker build -t miguelsebastiana/weg-backend:latest .
-docker push miguelsebastiana/weg-backend:latest
-
-# Front-end (na pasta weg-selection-frontend do repositório do front)
 docker build -t miguelsebastiana/weg-frontend:latest .
 docker push miguelsebastiana/weg-frontend:latest
 ```
 
-Gere um `.zip` novo (`gerar-pacote-apresentacao.cmd`, na raiz deste repositório) só quando mudar o que vai dentro dele: o `docker/.env`, os arquivos de `docker/pacote/`, o backup do banco local ou as fotos de perfil.
+</details>
 
 <details>
 <summary><b>Para desenvolver: sem Docker</b></summary>
@@ -435,7 +404,7 @@ Requer **JDK 21** e um **PostgreSQL** em execução. Configure `SPRING_DATASOURC
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"identificador": "usuario@exemplo.com", "senha": "sua-senha"}'
+  -d '{"email": "admin.dev@weg.net", "senha": "Dev@2026"}'
 ```
 
 Use o token recebido nas demais chamadas:
