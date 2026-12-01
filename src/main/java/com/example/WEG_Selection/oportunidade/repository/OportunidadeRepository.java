@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 
 /**
  * Repositório JPA das oportunidades. Combina as operações de {@link JpaRepository} com a
@@ -21,14 +20,6 @@ import java.util.List;
 public interface OportunidadeRepository extends
         JpaRepository<Oportunidade, Long>,
         JpaSpecificationExecutor<Oportunidade> {
-
-    /**
-     * Lista as oportunidades com o status informado (comparação exata).
-     *
-     * @param statusOportunidade status a filtrar
-     * @return oportunidades com o status informado
-     */
-    List<Oportunidade> findByStatusOportunidade(StatusOportunidade statusOportunidade);
 
     /**
      * Soma as vagas das oportunidades com status {@code ABERTA}.
