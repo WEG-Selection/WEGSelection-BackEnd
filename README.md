@@ -211,7 +211,7 @@ WEG-Selection/
 │   └── iniciar-dev.ps1          # Libera as portas e sobe o ambiente (usado pelo iniciar.cmd)
 ├── iniciar.cmd               # Dois cliques: sobe o sistema completo local
 ├── docs/                     # DER, relatório de homologação e scripts SQL avulsos
-│   ├── der-v3-matching.pdf
+│   ├── der.pdf                  # DER gerado do banco real (26 tabelas, 37 FKs)
 │   ├── homologacao/             # Plano, execução e evidências dos testes (não conformidades)
 │   └── sql/                     # Scripts para aplicar manualmente no banco (citados nas specs)
 ├── specs/                    # Especificações por funcionalidade (SDD) e contrato da API
