@@ -24,11 +24,23 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String remetente;
 
+    /** Falhas de envio, para o dashboard do administrador; opcional para quem cria sem Spring. */
+    private RegistroFalhasEmail registroFalhas;
+
+    /**
+     * @param registroFalhas onde guardar as falhas de envio
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setRegistroFalhas(RegistroFalhasEmail registroFalhas) {
+        this.registroFalhas = registroFalhas;
+    }
+
     private static final Map<String, String> IMAGENS_INLINE = Map.ofEntries(
             Map.entry("banner_apresentacao", "emails/images/banners/banner-apresentacao.png"),
             Map.entry("banner_vaga_aprovada", "emails/images/banners/banner_vaga_aprovada.png"),
             Map.entry("banner_nova_oportunidade", "emails/images/banners/banner_nova_oportunidade.png"),
             Map.entry("banner_entrevista_agendada", "emails/images/banners/banner_entrevista_agendada.png"),
+            Map.entry("banner_vaga_reprovada", "emails/images/banners/banner-vaga-reprovada.jpg"),
             Map.entry("logo_rodape", "emails/images/rodape/logo-weg-selection-rodape.png"),
             Map.entry("logo_weg_selection", "emails/images/rodape/logo-weg-selection-rodape.png"),
             Map.entry("icon_file_text", "emails/images/icons-white/file-text.png"),
@@ -48,6 +60,23 @@ public class EmailService {
     );
 
     public void enviarEmailHtml(
+            List<String> destinatarios,
+            List<String> copias,
+            String assunto,
+            String template,
+            Map<String, ?> variaveis
+    ) throws MessagingException {
+        try {
+            enviar(destinatarios, copias, assunto, template, variaveis);
+        } catch (MessagingException | RuntimeException falha) {
+            if (registroFalhas != null) {
+                registroFalhas.registrar(destinatarios, assunto, template, falha);
+            }
+            throw falha;
+        }
+    }
+
+    private void enviar(
             List<String> destinatarios,
             List<String> copias,
             String assunto,

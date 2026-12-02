@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Retorno do processo seletivo | WEG Selection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        @media only screen and (max-width: 620px) {
+          .container { width: 100% !important; }
+          .px { padding-left: 20px !important; padding-right: 20px !important; }
+          .greeting { font-size: 22px !important; }
+          .footer-text { font-size: 11px !important; }
+        }
+    </style>
+</head>
+
+<body style="margin:0; padding:0; background-color:#eef0f5; font-family:'Inter', 'Segoe UI', Arial, Helvetica, sans-serif; color:#111111;">
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef0f5;">
+    <tr>
+        <td align="center" style="padding:28px 10px;">
+
+            <!-- CARTÃO PRINCIPAL -->
+            <table role="presentation" class="container" width="640" cellpadding="0" cellspacing="0" border="0"
+                   style="width:640px; max-width:640px; background-color:#fbfcfc; border-radius:14px; overflow:hidden;">
+
+                <!-- BANNER (mesmo padrão dos outros e-mails) -->
+                <tr>
+                    <td style="padding:0; line-height:0; font-size:0;">
+                        <img src="cid:banner_vaga_reprovada" width="640"
+                             alt="Retorno do processo seletivo"
+                             style="display:block; width:100%; max-width:640px; height:auto; border:0;">
+                    </td>
+                </tr>
+
+                <!-- SAUDAÇÃO -->
+                <tr>
+                    <td class="px" style="padding:34px 38px 8px 38px;">
+                        <h2 class="greeting" style="margin:0 0 12px; font-size:26px; line-height:1.2; font-weight:600; color:#111111;">
+                            Olá, <span style="color:#00337a; font-weight:800;">{{nomeAprendiz}}</span>!
+                        </h2>
+                        <p style="margin:0 0 14px; font-size:15px; line-height:1.65; color:#222222;">
+                            Agradecemos sua participação no processo seletivo para a vaga
+                            <strong style="color:#011e72;">{{vaga}}</strong>.
+                        </p>
+                        <p style="margin:0 0 14px; font-size:15px; line-height:1.65; color:#222222;">
+                            Após a avaliação, informamos que, desta vez, você não foi selecionado(a) para esta oportunidade.
+                        </p>
+                        <p style="margin:0; font-size:15px; line-height:1.65; color:#222222;">
+                            Este resultado não diminui o seu potencial. Seu perfil continua ativo no WEG Selection, e você
+                            poderá ser indicado(a) para novas oportunidades. Converse com a coordenação do seu curso para
+                            receber orientações e se preparar para os próximos processos.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- DESTAQUE -->
+                <tr>
+                    <td class="px" style="padding:26px 38px 0 38px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                               style="background-color:#e3eaf4; border-radius:14px; border-collapse:separate;">
+                            <tr>
+                                <td style="padding:20px 22px;">
+                                    <p style="margin:0 0 4px; font-size:15px; line-height:1.4; font-weight:800; color:#011e72;">Continue se desenvolvendo!</p>
+                                    <p style="margin:0; font-size:14px; line-height:1.6; color:#333333;">
+                                        Cada processo seletivo é uma experiência de aprendizado. Novas oportunidades surgem com frequência
+                                        nas fábricas da WEG.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- CONTATO -->
+                <tr>
+                    <td class="px" style="padding:30px 38px 0 38px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="32" valign="middle">
+                                    <img src="cid:icon_mail" width="22" alt=""
+                                         style="display:block; width:22px; height:auto; border:0;">
+                                </td>
+                                <td valign="middle">
+                                    <p style="margin:0; font-size:13px; line-height:1.5; color:#00337a;">
+                                        <strong>Dúvidas?</strong> Entre em contato com o CentroWEG &nbsp;-&nbsp;
+                                        <a href="mailto:{{emailContato}}" style="color:#01258f; font-weight:700; text-decoration:underline;">{{emailContato}}</a>
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ENCERRAMENTO -->
+                <tr>
+                    <td class="px" style="padding:30px 38px 36px 38px;">
+                        <p style="margin:0 0 4px; font-size:17px; line-height:1.4; color:#111111;">
+                            Juntos, vamos mais longe!
+                        </p>
+                        <p style="margin:0; font-size:17px; line-height:1.4; font-weight:800; color:#011e72;">
+                            Equipe WEG Selection
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- RODAPÉ -->
+                <tr>
+                    <td bgcolor="#011e72" style="background-color:#011e72; padding:26px 30px; border-radius:0 0 14px 14px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td width="78" valign="middle" style="padding-right:16px; border-right:2px solid #d9d9d9;">
+                                    <img src="cid:logo_rodape" width="54" alt="WEG Selection"
+                                         style="display:block; width:54px; height:auto; border:0;">
+                                </td>
+                                <td valign="middle" style="padding-left:20px;">
+                                    <p class="footer-text" style="margin:0; color:#d9d9d9; font-size:12px; line-height:1.7;">
+                                        Este é um e-mail automático, por favor não responda.<br>
+                                        Em caso de dúvidas, entre em contato com o CentroWEG.
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+            </table>
+
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

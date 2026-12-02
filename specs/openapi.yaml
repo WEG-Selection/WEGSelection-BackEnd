@@ -57,11 +57,76 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '429':
+          description: Muitas tentativas; tente de novo após Retry-After segundos (NC-19)
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/forgot-password:
+    post:
+      tags:
+      - Acesso
+      summary: Solicita código de recuperação de senha
+      description: Endpoint público. Responde sempre de forma genérica, sem revelar se o e-mail existe ou está ativo.
+      operationId: post_auth_forgot_password
+      x-permission: pública
+      x-spec: '000'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '202':
+          description: Solicitação aceita; quando aplicável, um código será enviado ao e-mail cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForgotPasswordResponse'
+        '400':
+          description: Validação
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /auth/reset-password:
+    post:
+      tags:
+      - Acesso
+      summary: Redefine senha com código de recuperação
+      description: Endpoint público. Código de uso único válido por 15 minutos; código inválido, expirado ou usado responde com erro genérico.
+      operationId: post_auth_reset_password
+      x-permission: pública
+      x-spec: '000'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '204':
+          description: Senha redefinida
+        '400':
+          description: Validação ou código inválido/expirado/utilizado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /auth/logout:
     post:
       tags:
       - Acesso
-      summary: Encerra a sessão
+      summary: Encerra a sessão e revoga o token atual
+      description: Permissão exigida: autenticado. Revoga o bearer token desta chamada imediatamente até sua expiração.
       operationId: post_auth_logout
       x-permission: autenticado
       x-spec: '000'
@@ -1366,6 +1431,15 @@ paths:
                   type: string
                 prazoIndicacao:
                   type: string
+                responsavelNome:
+                  type: string
+                  maxLength: 150
+                  description: Nome do responsável pela vaga na fábrica (gestor da área). Opcional.
+                responsavelEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  description: E-mail do responsável pela vaga na fábrica. Opcional.
                 requisitos:
                   type: array
                   items:
@@ -1487,6 +1561,15 @@ paths:
                   type: string
                 quantidadeVagas:
                   type: integer
+                responsavelNome:
+                  type: string
+                  maxLength: 150
+                  description: Nome do responsável pela vaga na fábrica (gestor da área). Opcional.
+                responsavelEmail:
+                  type: string
+                  format: email
+                  maxLength: 254
+                  description: E-mail do responsável pela vaga na fábrica. Opcional.
                 requisitos:
                   type: array
                   items:
@@ -2010,6 +2093,7 @@ paths:
         in: query
         schema:
           type: string
+          enum: [AGENDADA, APROVADO, REPROVADO]
       - name: page
         in: query
         schema:
@@ -2065,6 +2149,9 @@ paths:
                   type: string
                 observacao:
                   type: string
+                gestor:
+                  type: string
+                  description: Quem conduz a entrevista. Sem valor, assume o responsável cadastrado na oportunidade.
       responses:
         '201':
           description: Sucesso
@@ -2106,7 +2193,7 @@ paths:
     patch:
       tags:
       - Indicações, entrevistas e alocação
-      summary: Reagenda, cancela ou marca não comparecimento
+      summary: Reagenda ou atualiza status da entrevista
       operationId: patch_entrevistas_id
       x-permission: ENTREVISTA_EDITAR
       x-spec: '005'
@@ -2130,6 +2217,7 @@ paths:
                   type: string
                 status:
                   type: string
+                  enum: [AGENDADA, APROVADO, REPROVADO]
       responses:
         '200':
           description: Sucesso
@@ -2557,6 +2645,55 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /historico-coordenacao:
+    get:
+      tags:
+      - Histórico
+      summary: Histórico funcional da coordenação
+      operationId: get_historico_coordenacao
+      x-permission: HISTORICO_VISUALIZAR
+      x-spec: '007'
+      parameters:
+      - name: tipo
+        in: query
+        required: true
+        description: Categoria do histórico.
+        schema:
+          type: string
+          enum: [APROVADOS, ENTREVISTAS]
+      - name: turmaId
+        in: query
+        description: Turma vinculada ao usuário autenticado.
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Registros mais recentes primeiro
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+        '422':
+          description: Filtro inválido
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão ou turma fora do escopo
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /oportunidades/{id}/historico:
     get:
       tags:
@@ -2910,6 +3047,38 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          example: pessoa@exemplo.test
+    ForgotPasswordResponse:
+      type: object
+      properties:
+        mensagem:
+          type: string
+          example: Se o e-mail estiver cadastrado, você receberá instruções para redefinir sua senha.
+    ResetPasswordRequest:
+      type: object
+      required: [email, codigo, novaSenha]
+      properties:
+        email:
+          type: string
+          format: email
+          example: pessoa@exemplo.test
+        codigo:
+          type: string
+          pattern: '^[0-9]{6}$'
+          example: '482951'
+        novaSenha:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+          example: SenhaFicticia123!
     Problem:
       type: object
       properties:

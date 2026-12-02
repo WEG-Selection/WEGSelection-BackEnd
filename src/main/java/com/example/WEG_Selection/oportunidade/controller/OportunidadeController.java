@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.oportunidade.controller;
 
+import java.net.URI;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeRequestDTO;
 import com.example.WEG_Selection.oportunidade.dto.OportunidadeResponseDTO;
 import com.example.WEG_Selection.oportunidade.service.OportunidadeService;
@@ -16,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,7 +33,7 @@ import org.springframework.web.bind.annotation.*;
  * <p>Atende RF08-A1, RF10-A1 e RF10-A2 (specs/003-oportunidades-e-requisitos).</p>
  */
 @RestController
-@RequestMapping("/oportunidades")
+@RequestMapping("/api/v1/oportunidades")
 @RequiredArgsConstructor
 @Tag(name = "Oportunidades")
 public class OportunidadeController {
@@ -53,6 +55,7 @@ public class OportunidadeController {
      * @return {@code 200} com a página de oportunidades
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista oportunidades",
@@ -103,6 +106,7 @@ public class OportunidadeController {
      * @return {@code 200} com a oportunidade
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha oportunidade",
@@ -149,6 +153,7 @@ public class OportunidadeController {
      * @return {@code 201} com a oportunidade criada
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Cadastra oportunidade",
@@ -160,7 +165,7 @@ public class OportunidadeController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Sucesso",
+                    description = "Criado; o cabeçalho Location aponta para o recurso (RFC 9110)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = OportunidadeResponseDTO.class))),
@@ -187,7 +192,12 @@ public class OportunidadeController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Dados da oportunidade a cadastrar", required = true)
             @Valid @RequestBody OportunidadeRequestDTO request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(oportunidadeService.create(request));
+        OportunidadeResponseDTO response = oportunidadeService.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**
@@ -198,6 +208,7 @@ public class OportunidadeController {
      * @return {@code 200} com a oportunidade atualizada
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('OPORTUNIDADE_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Edita oportunidade",

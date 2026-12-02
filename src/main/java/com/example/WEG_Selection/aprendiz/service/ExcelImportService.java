@@ -3,6 +3,8 @@ package com.example.WEG_Selection.aprendiz.service;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.NotaMateria;
 import com.example.WEG_Selection.aprendiz.model.enums.Materia;
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
+import com.example.WEG_Selection.turma.model.enums.Status;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -73,7 +75,7 @@ public class ExcelImportService {
                 aprendizes.add(Aprendiz.builder()
                         .matricula(matricula)
                         .nomeCompleto(nomeCompleto)
-                        .status("ATIVO")
+                        .status(StatusAprendiz.ATIVO)
                         .notas(notas)
                         .build());
             }

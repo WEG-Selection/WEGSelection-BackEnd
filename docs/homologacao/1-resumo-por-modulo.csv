@@ -1,0 +1,24 @@
+Ordem,Módulo,Casos (IDs),Execuções,Aprovado,Reprovado
+1,Infraestrutura,1,1,1,0
+2,Autenticação e autorização,11,72,59,13
+3,Usuários,16,21,15,6
+4,Oportunidades,15,18,15,3
+5,Indicações e dashboard,18,22,22,0
+6,Entrevistas,15,15,13,2
+7,Alocações,6,6,6,0
+8,Conversas,1,1,0,1
+9,Cursos,13,15,13,2
+10,Disciplinas,10,12,12,0
+11,Áreas de interesse,9,9,7,2
+12,Tratamento global de erros,12,12,9,3
+13,Configuração e segredos,3,5,2,3
+14,Persistência (@DataJpaTest),9,9,7,2
+15,Transações e concorrência,8,8,4,4
+16,Contrato OpenAPI (/api/v1),2,11,1,10
+17,Contrato HTTP: cabeçalho Location,3,3,0,3
+18,Turmas,3,4,4,0
+19,Unidades,1,1,1,0
+20,Foto do usuário (upload),5,12,12,0
+21,Regras de negócio dos services,5,38,38,0
+22,Concorrência JPA (entrevista e usuário),2,2,2,0
+23,Notificações por e-mail,1,3,3,0

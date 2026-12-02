@@ -2,6 +2,7 @@ package com.example.WEG_Selection.conversa.service;
 
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.conversa.dto.ConversaRequestDTO;
@@ -256,7 +257,7 @@ public class ConversaService {
      * @param conversaId id da conversa
      * @return a conversa encontrada
      * @throws RecursoNaoEncontradoException se a conversa não existir ou não pertencer ao aprendiz
-     * @throws com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException se a turma estiver fora do escopo
+     * @throws com.example.WEG_Selection.compartilhado.exception.ForaDoEscopoException se o aprendiz estiver fora do escopo
      */
     @Transactional(readOnly = true)
     public ConversaResponseDTO findById(Usuario usuario, Long aprendizId, Long conversaId) {
@@ -267,7 +268,9 @@ public class ConversaService {
             throw new RecursoNaoEncontradoException("Conversa não encontrada para o aprendiz " + aprendizId);
         }
 
-        escopoService.exigirTurmaNoEscopo(usuario, conversa.getAprendiz().getTurma());
+        if (!escopoService.podeAcesser(usuario, conversa.getAprendiz())) {
+            throw new ForaDoEscopoException();
+        }
 
         return conversaMapper.toResponse(conversa);
     }

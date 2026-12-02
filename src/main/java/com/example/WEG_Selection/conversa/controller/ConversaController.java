@@ -192,27 +192,27 @@ public class ConversaController {
      * é dado sensível e deve ser lido apenas por quem tem conversa visível
      * (constituição, regras 2 e 4).</p>
      *
-     * <p>Esta rota não consta em {@code specs/openapi.yaml} (divergência
-     * registrada): por causa do mapeamento da classe, o caminho efetivo é
-     * {@code /api/v1/aprendizes/{id}/conversas/{aprendizId}/conversas/{conversaId}}.
-     * Foi documentada como está, sem alteração de rota. O método não declara
-     * permissão específica, apenas a autenticação global.</p>
+     * <p>Rota do contrato: {@code GET /api/v1/aprendizes/{id}/conversas/{conversaId}}
+     * (NC-10). Antes, por causa do mapeamento da classe, o caminho efetivo era
+     * {@code /api/v1/aprendizes/{id}/conversas/{aprendizId}/conversas/{conversaId}}; esse
+     * caminho antigo continua respondendo em {@link #findConversaByIdCaminhoAntigo} até o
+     * front migrar. Exige {@code CONVERSA_VISUALIZAR}, porque o texto da conversa é dado
+     * sensível (constituição, regra 4; NC-03).</p>
      *
-     * @param aprendizId id do aprendiz
+     * @param id         id do aprendiz
      * @param conversaId id da conversa
      * @param usuario    usuário logado que faz a consulta
      * @return {@code 200} com a conversa encontrada
      */
-    @GetMapping("/{aprendizId}/conversas/{conversaId}")
+    @GetMapping("/{conversaId}")
+    @PreAuthorize("hasAuthority('CONVERSA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha uma conversa do aprendiz",
             operationId = "get_aprendizes_id_conversas_id",
-            description = "Permissão exigida: autenticado (o código não declara permissão específica; "
-                    + "a rota não consta em specs/openapi.yaml, divergência registrada). Devolve uma "
-                    + "conversa do aprendiz; a turma precisa estar no escopo do usuário, senão a conversa "
-                    + "não é revelada. O texto é dado sensível: deve ser lido apenas por quem tem "
-                    + "CONVERSA_VISUALIZAR (constituição, regra 4)."
+            description = "Permissão exigida: CONVERSA_VISUALIZAR. Devolve uma conversa do aprendiz; "
+                    + "a turma precisa estar no escopo do usuário, senão a conversa não é revelada. "
+                    + "O texto é dado sensível (constituição, regra 4)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -242,10 +242,40 @@ public class ConversaController {
     })
     public ResponseEntity<ConversaResponseDTO> findConversaById(
             @Parameter(description = "Id do aprendiz", example = "1")
-            @PathVariable Long aprendizId,
+            @PathVariable Long id,
             @Parameter(description = "Id da conversa", example = "1")
             @PathVariable Long conversaId,
-            @AuthenticationPrincipal Usuario usuario
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario
+    ){
+        return ResponseEntity.ok(conversaService.findById(usuario, id, conversaId));
+    }
+
+    /**
+     * Caminho antigo do detalhe da conversa, com o trecho {@code /conversas} repetido
+     * (NC-10). Mantido só para o front não quebrar enquanto migra para
+     * {@code GET /api/v1/aprendizes/{id}/conversas/{conversaId}}; depois, remover.
+     *
+     * @param aprendizId id do aprendiz
+     * @param conversaId id da conversa
+     * @param usuario    usuário logado que faz a consulta
+     * @return {@code 200} com a conversa encontrada
+     * @deprecated use {@link #findConversaById}
+     */
+    @Deprecated(forRemoval = true)
+    @GetMapping("/{aprendizId}/conversas/{conversaId}")
+    @PreAuthorize("hasAuthority('CONVERSA_VISUALIZAR')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Detalha uma conversa do aprendiz (caminho antigo)",
+            operationId = "get_aprendizes_id_conversas_id_caminho_antigo",
+            deprecated = true,
+            description = "Caminho antigo, com /conversas repetido (NC-10). Use "
+                    + "GET /api/v1/aprendizes/{id}/conversas/{conversaId}."
+    )
+    public ResponseEntity<ConversaResponseDTO> findConversaByIdCaminhoAntigo(
+            @PathVariable Long aprendizId,
+            @PathVariable Long conversaId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario
     ){
         return ResponseEntity.ok(conversaService.findById(usuario, aprendizId, conversaId));
     }

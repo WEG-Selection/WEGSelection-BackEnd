@@ -2,6 +2,9 @@ package com.example.WEG_Selection.auth.controller;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.LimiteTentativasLogin;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.auth.service.JwtService;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandler;
@@ -56,6 +59,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
         SecurityConfig.class,
         AuthService.class,
+        LimiteTentativasLogin.class,
         MatrizPermissoes.class,
         ProblemaJson.class,
         AutenticacaoEntryPoint.class,
@@ -78,6 +82,12 @@ class AuthMeControllerTest {
 
     @MockitoBean
     private EscopoService escopoService;
+
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
+
+    @MockitoBean
+    private TokenRevogacaoService tokenRevogacaoService;
 
     private Usuario usuario(Role role, boolean ativo) {
         Unidade unidade = Unidade.builder().id(10L).nome("Unidade Teste").sigla("UT").build();

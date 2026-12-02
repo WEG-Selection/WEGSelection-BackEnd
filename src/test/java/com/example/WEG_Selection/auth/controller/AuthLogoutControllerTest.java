@@ -2,6 +2,9 @@ package com.example.WEG_Selection.auth.controller;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.LimiteTentativasLogin;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.auth.service.JwtService;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.security.AcessoNegadoHandler;
@@ -31,13 +34,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Testa {@code POST /api/v1/auth/logout} ({@link AuthController}) com a cadeia de segurança
- * ativa: usuário autenticado recebe {@code 204} sem corpo e sem alteração de estado; sem token
- * ou com token inválido recebe {@code 401 problem+json} (spec 000, RF01-A4).
+ * ativa: usuário autenticado recebe {@code 204} e o token é revogado; sem token ou com token
+ * inválido recebe {@code 401 problem+json} (spec 000, RF01-A4).
  */
 @WebMvcTest(controllers = AuthController.class)
 @Import({
         SecurityConfig.class,
         AuthService.class,
+        LimiteTentativasLogin.class,
         MatrizPermissoes.class,
         ProblemaJson.class,
         AutenticacaoEntryPoint.class,
@@ -60,6 +64,12 @@ class AuthLogoutControllerTest {
     @MockitoBean
     private EscopoService escopoService;
 
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
+
+    @MockitoBean
+    private TokenRevogacaoService tokenRevogacaoService;
+
     private Usuario usuarioAtivo() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);
@@ -79,6 +89,7 @@ class AuthLogoutControllerTest {
         mockMvc.perform(post(LOGOUT).header(HttpHeaders.AUTHORIZATION, TOKEN_VALIDO))
                 .andExpect(status().isNoContent())
                 .andExpect(content().string(""));
+        org.mockito.Mockito.verify(tokenRevogacaoService).revogar("token-valido");
     }
 
     @Test

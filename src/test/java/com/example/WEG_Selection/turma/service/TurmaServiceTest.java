@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.turma.service;
 
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.compartilhado.exception.RequisicaoInvalidaException;
 import com.example.WEG_Selection.turma.dto.TurnoResponseDTO;
@@ -7,7 +9,10 @@ import com.example.WEG_Selection.turma.mapper.TurmaMapper;
 import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.turma.model.enums.Turno;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
+import com.example.WEG_Selection.curso.repository.CursoRepository;
+import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
+import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
@@ -45,7 +50,8 @@ class TurmaServiceTest {
     void setUp() {
         turmaRepository = mock(TurmaRepository.class);
         escopoService = mock(EscopoService.class);
-        turmaService = new TurmaService(turmaRepository, new TurmaMapper(), escopoService);
+        turmaService = new TurmaService(turmaRepository, new TurmaMapper(), escopoService,
+                mock(CursoRepository.class), mock(UnidadeRepository.class), mock(UsuarioRepository.class));
     }
 
     @Test
@@ -62,43 +68,44 @@ class TurmaServiceTest {
     @Test
     void rf04_a13_data_de_igual_data_ate_nao_retorna_erro() {
         LocalDate data = LocalDate.parse("2026-02-01");
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(null, null, data, data, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class));
+                .buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), eq(data), eq(data), any(Pageable.class));
     }
 
     @Test
     void rf04_a10_filtros_de_turno_e_periodo_sao_encaminhados_ao_repositorio() {
-        Turno turno = Turno.MANHA_TARDE;
+        Turno turno = Turno.PRIMEIRO_TURNO;
         LocalDate dataDe = LocalDate.parse("2026-02-01");
         LocalDate dataAte = LocalDate.parse("2026-12-15");
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(null, turno, dataDe, dataAte, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class));
+                .buscarNoEscopo(isNull(), isNull(), eq(false), eq(turno), eq(dataDe), eq(dataAte), any(Pageable.class));
     }
 
     @Test
     void rf04_a10_escopo_do_coordenador_e_encaminhado_ao_repositorio() {
         Usuario coordenador = Usuario.builder().id(42L).nome("Coordenador").build();
         when(escopoService.acessoTotal(coordenador)).thenReturn(false);
-        when(turmaRepository.buscarNoEscopo(eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(eq(42L), eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(Page.empty());
 
         turmaService.findAll(coordenador, null, null, null, Pageable.unpaged());
 
         verify(turmaRepository)
-                .buscarNoEscopo(eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class));
+                .buscarNoEscopo(eq(42L), eq(42L), eq(false), isNull(), isNull(), isNull(), any(Pageable.class));
     }
 
     @Test
+    @NaoConformidade("NC-12")
     void rf04_a13_turnos_devolvidos_com_valor_e_rotulo() {
         List<TurnoResponseDTO> turnos = turmaService.findTurnos();
 
@@ -113,14 +120,14 @@ class TurmaServiceTest {
                 .id(1L)
                 .codigo("T-2026-01")
                 .ano(2026)
-                .turno(Turno.TARDE_NOITE)
+                .turno(Turno.SEGUNDO_TURNO)
                 .build();
-        when(turmaRepository.buscarNoEscopo(isNull(), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(turmaRepository.buscarNoEscopo(isNull(), isNull(), eq(false), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(turma)));
 
         var pagina = turmaService.findAll(null, null, null, null, Pageable.unpaged());
 
         assertEquals(1, pagina.getTotalElements());
-        assertEquals(Turno.TARDE_NOITE, pagina.getContent().get(0).turno());
+        assertEquals(Turno.SEGUNDO_TURNO, pagina.getContent().get(0).turno());
     }
 }

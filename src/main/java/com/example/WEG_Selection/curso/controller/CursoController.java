@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.curso.controller;
 
+import java.net.URI;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.example.WEG_Selection.curso.dto.CursoRequestDTO;
 import com.example.WEG_Selection.curso.dto.CursoResponseDTO;
 import com.example.WEG_Selection.curso.service.CursoService;
@@ -16,7 +18,6 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,7 +30,7 @@ import org.springframework.web.bind.annotation.*;
  * <p>Atende RF08-A1 e RF08-A2 (specs/003-oportunidades-e-requisitos).</p>
  */
 @RestController
-@RequestMapping("/cursos")
+@RequestMapping("/api/v1/cursos")
 @RequiredArgsConstructor
 @Tag(name = "Aprendizes e turmas")
 public class CursoController {
@@ -129,7 +130,7 @@ public class CursoController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Sucesso",
+                    description = "Criado; o cabeçalho Location aponta para o recurso (RFC 9110)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = CursoResponseDTO.class))),
@@ -151,7 +152,11 @@ public class CursoController {
                     description = "Dados do curso a criar", required = true)
             @Valid @RequestBody CursoRequestDTO request) {
         CursoResponseDTO response = cursoService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**

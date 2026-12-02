@@ -17,13 +17,16 @@ import java.util.stream.Collectors;
 
 /**
  * Converte a entidade {@link Aprendiz} no DTO de resposta, achatando turma, áreas
- * de interesse e notas. O CPF é copiado como está armazenado; o mascaramento exigido
- * em RF04-A2 deve ser garantido na camada de resposta.
+ * de interesse e notas. O CPF nunca sai em claro: volta sempre mascarado.
  *
- * <p>Atende RF04-A1, RF04-A2 e RF07-A6 (specs/001-aprendizes-e-turmas).</p>
+ * <p>Atende RF04-A1, RF04-A2 e RF07-A6 (specs/001-aprendizes-e-turmas) e a constituição,
+ * regra 4.</p>
  */
 @Component
 public class AprendizMapper {
+
+    /** Máscara do CPF definida em RF04-A2. */
+    static final String CPF_MASCARADO = "•••.•••.•••-••";
 
     /**
      * Converte um aprendiz no DTO de resposta sem score de matching.
@@ -64,7 +67,7 @@ public class AprendizMapper {
         return AprendizResponseDTO.builder()
                 .id(aprendiz.getId())
                 .nomeCompleto(aprendiz.getNomeCompleto())
-                .cpf(aprendiz.getCpf())
+                .cpf(mascararCpf(aprendiz.getCpf()))
                 .dataNascimento(aprendiz.getDataNascimento())
                 .email(aprendiz.getEmail())
                 .telefone(aprendiz.getTelefone())
@@ -83,6 +86,10 @@ public class AprendizMapper {
                 .criadoEm(aprendiz.getCriadoEm())
                 .atualizadoEm(aprendiz.getAtualizadoEm())
                 .build();
+    }
+
+    private String mascararCpf(String cpf) {
+        return cpf == null || cpf.isBlank() ? null : CPF_MASCARADO;
     }
 
     private AreaInteresseDTO toAreaInteresseDTO(AreaInteresse area) {
@@ -109,7 +116,8 @@ public class AprendizMapper {
                 aprendiz.getMatricula(),
                 aprendiz.getTurma() != null ? aprendiz.getTurma().getId() : null,
                 aprendiz.getDataFimCurso(),
-                aprendiz.getStatus() != null ? aprendiz.getStatus() : null
+                aprendiz.getStatus(),
+                Boolean.TRUE.equals(aprendiz.getIndicado())
         );
     }
 }

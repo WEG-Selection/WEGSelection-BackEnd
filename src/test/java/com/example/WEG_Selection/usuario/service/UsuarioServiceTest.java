@@ -1,5 +1,8 @@
 package com.example.WEG_Selection.usuario.service;
 
+import com.example.WEG_Selection.notificacao.service.NotificacaoService;
+import com.example.WEG_Selection.compartilhado.NaoConformidade;
+import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
 import com.example.WEG_Selection.unidade.mapper.UnidadeMapper;
 import com.example.WEG_Selection.unidade.repository.UnidadeRepository;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
@@ -9,17 +12,22 @@ import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import java.util.Optional;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -46,11 +54,12 @@ class UsuarioServiceTest {
         unidadeRepository = mock(UnidadeRepository.class);
         passwordEncoder = new BCryptPasswordEncoder();
         usuarioService = new UsuarioService(
-                usuarioRepository, unidadeRepository, new UsuarioMapper(new UnidadeMapper()), passwordEncoder);
+                usuarioRepository, unidadeRepository, new UsuarioMapper(new UnidadeMapper()), passwordEncoder,
+                mock(NotificacaoService.class));
     }
 
     private UsuarioRequestDTO request(Role role) {
-        return new UsuarioRequestDTO("Maria Souza", "maria.souza@weg.net", SENHA, "12345", true, role, null);
+        return new UsuarioRequestDTO("Maria Souza", "maria.souza@weg.net", SENHA, "12345","31231231212", true, role, null);
     }
 
     @Test
@@ -91,5 +100,37 @@ class UsuarioServiceTest {
         UsuarioResponseDTO resposta = usuarioService.create(request(Role.GESTAO_CTW));
 
         assertEquals("maria.souza@weg.net", resposta.email());
+    }
+
+    private Usuario usuarioAtivo(long id, Role role) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario.setNome("Usuário Fictício");
+        usuario.setEmail("usuario" + id + "@ficticio.test");
+        usuario.setRole(role);
+        usuario.setAtivo(true);
+        return usuario;
+    }
+
+    @Test
+    @DisplayName("CT-USU-15 · [NC-17] DELETE /api/v1/usuarios/{id} do último ADMINISTRADOR ativo é recusado → 422 (RF02-A7)")
+    void rf02_a7_nao_exclui_o_ultimo_administrador_ativo() {
+        Usuario unicoAdministrador = usuarioAtivo(1L, Role.ADMINISTRADOR);
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(unicoAdministrador));
+
+        assertThrows(RegraDeNegocioException.class, () -> usuarioService.delete(1L));
+        verify(usuarioRepository, never()).delete(any(Usuario.class));
+    }
+
+    @Test
+    @DisplayName("CT-USU-16 · [NC-17] DELETE /api/v1/usuarios/{id} desativa o colaborador em vez de apagá-lo (RF02-A3)")
+    void rf02_a3_exclusao_desativa_em_vez_de_apagar() {
+        Usuario coordenador = usuarioAtivo(2L, Role.COORDENADOR);
+        when(usuarioRepository.findById(2L)).thenReturn(Optional.of(coordenador));
+
+        usuarioService.delete(2L);
+
+        verify(usuarioRepository, never()).delete(any(Usuario.class));
+        assertFalse(coordenador.getAtivo(), "o colaborador deve ficar inativo, preservando o histórico");
     }
 }

@@ -1,12 +1,18 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import java.util.List;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
+import com.example.WEG_Selection.turma.model.enums.Turno;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Dados de entrada para cadastro e edição de uma oportunidade. Os requisitos são
@@ -26,7 +32,8 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Descrição detalhada da oportunidade.", example = "Atuação no time de desenvolvimento de software.")
         String descricao,
 
-        @Schema(description = "Quantidade de vagas disponíveis (>= 1).", example = "2")
+        @Schema(description = "Quantidade de vagas disponíveis (>= 1).", example = "2", minimum = "1")
+        @Min(value = 1, message = "A quantidade de vagas deve ser de pelo menos 1")
         Integer quantidadeVagas,
 
         @Schema(description = "Área de atuação da oportunidade.", example = "Tecnologia")
@@ -35,8 +42,8 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Local de trabalho.", example = "Jaraguá do Sul - SC")
         String localTrabalho,
 
-        @Schema(description = "Turno de trabalho.", example = "MANHA_TARDE")
-        String turno,
+        @Schema(description = "Turno de trabalho.", example = "PRIMEIRO_TURNO")
+        TurnoOportunidade turno,
 
         @Schema(description = "Data de recebimento da oportunidade (ISO-8601).", example = "2026-02-01")
         LocalDate dataRecebimento,
@@ -44,18 +51,26 @@ public record OportunidadeRequestDTO(
         @Schema(description = "Prazo para indicação (ISO-8601).", example = "2026-03-01")
         LocalDate prazoIndicacao,
 
-        @Schema(description = "Perfil de pesos: EQUILIBRADO (padrão) ou FOCO_DESEMPENHO.", example = "EQUILIBRADO")
-        String perfilPesos,
-
         @Schema(description = "Id do usuário criador da oportunidade.", example = "10")
         Long criadoPorId,
 
-        @Schema(description = "Status inicial da oportunidade.", example = "PENDENTE_COMPLEMENTO")
-        String status,
+        @Schema(description = "Status inicial da oportunidade.", example = "ABERTA")
+        StatusOportunidade statusOportunidade,
 
-        @Schema(description = "Ids dos coordenadores autorizados a indicar.")
-        Set<Long> coordenadoresIds,
+        @Schema(description = "Perfil de pesos do matching. Padrão: EQUILIBRADO (RF08-A4).", example = "EQUILIBRADO")
+        PerfilPesos perfilPesos,
 
-        @Schema(description = "Requisitos estruturados da oportunidade.")
-        List<OportunidadeRequisitoDTO> requisitos
+        @Schema(description = "Requisitos da vaga; numa edição substituem todos os atuais (RF08-A2).")
+        List<@Valid OportunidadeRequisitoRequestDTO> requisitos,
+
+        @Schema(description = "Nome do responsável pela vaga na fábrica (gestor da área). Opcional.",
+                example = "Gestor Fictício")
+        @Size(max = 150, message = "O nome do responsável deve ter no máximo 150 caracteres")
+        String responsavelNome,
+
+        @Schema(description = "E-mail do responsável pela vaga na fábrica. Opcional.",
+                example = "gestor@ficticio.test")
+        @Email(message = "O e-mail do responsável é inválido")
+        @Size(max = 254, message = "O e-mail do responsável deve ter no máximo 254 caracteres")
+        String responsavelEmail
 ) {}

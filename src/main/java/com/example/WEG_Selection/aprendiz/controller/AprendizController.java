@@ -4,6 +4,7 @@ import com.example.WEG_Selection.aprendiz.dto.AprendizRequestDTO;
 import com.example.WEG_Selection.aprendiz.dto.AprendizResponseDTO;
 import com.example.WEG_Selection.aprendiz.model.enums.Materia;
 import com.example.WEG_Selection.aprendiz.service.AprendizService;
+import com.example.WEG_Selection.usuario.model.Usuario;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -18,12 +19,15 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.math.BigDecimal;
+import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
@@ -31,13 +35,13 @@ import java.util.Map;
  * Endpoints de cadastro, consulta, atualização, importação e ranking de aprendizes.
  * A listagem, o detalhe e o cadastro seguem o contrato da spec 001; os endpoints de
  * ranking e de importação por planilha não constam do contrato e são documentados
- * conforme implementados.
+ * conforme implementados. Base {@code /api/v1}, como o restante do contrato.
  *
- * <p>Atende RF03-A1, RF04-A1, RF04-A2, RF07 e RF19 (specs/001-aprendizes-e-turmas)
+ * <p>Atende RF03-A1 a RF03-A4, RF04-A1, RF04-A2, RF07 e RF19 (specs/001-aprendizes-e-turmas)
  * e, nos rankings, RF13 (specs/004-matching).</p>
  */
 @RestController
-@RequestMapping("/aprendizes")
+@RequestMapping("/api/v1/aprendizes")
 @RequiredArgsConstructor
 @Tag(name = "Aprendizes e turmas")
 public class AprendizController {
@@ -52,13 +56,16 @@ public class AprendizController {
      * @return {@code 200} com a página de aprendizes
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('APRENDIZ_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista aprendizes (no escopo)",
             operationId = "get_aprendizes",
             description = "Permissão exigida: APRENDIZ_VISUALIZAR. Lista aprendizes de forma "
-                    + "paginada. No código atual os filtros do contrato (nome, turmaId, cursoId, "
-                    + "situacao e status) ainda não são aplicados."
+                    + "paginada. Escopo: coordenador vê só os aprendizes dos cursos das suas "
+                    + "turmas (sem turmas, lista vazia); Gestão CTW e administrador veem todos; "
+                    + "fora do escopo, os itens são omitidos (RF04-A3). No código atual os filtros "
+                    + "do contrato (nome, turmaId, cursoId, situacao e status) ainda não são aplicados."
     )
     @ApiResponses({
             @ApiResponse(
@@ -82,8 +89,9 @@ public class AprendizController {
     })
     public ResponseEntity<Page<AprendizResponseDTO>> findAll(
             @Parameter(description = "Paginação: page (base 0) e size")
-            @ParameterObject Pageable pageable) {
-        return ResponseEntity.ok(aprendizService.findAll(pageable));
+            @ParameterObject Pageable pageable,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.findAll(pageable, usuario));
     }
 
 
@@ -94,12 +102,14 @@ public class AprendizController {
      * @return {@code 200} com o aprendiz
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('APRENDIZ_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha aprendiz (CPF mascarado)",
             operationId = "get_aprendizes_id",
             description = "Permissão exigida: APRENDIZ_VISUALIZAR. O CPF deve ser sempre "
-                    + "apresentado mascarado (RF04-A2)."
+                    + "apresentado mascarado (RF04-A2). Aprendiz fora do escopo do usuário "
+                    + "(coordenador: curso que não é de nenhuma das suas turmas) → 403 (RF04-A3)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -129,23 +139,30 @@ public class AprendizController {
     })
     public ResponseEntity<AprendizResponseDTO> findById(
             @Parameter(description = "Id do aprendiz", example = "1")
-            @PathVariable Long id) {
-        return ResponseEntity.ok(aprendizService.findById(id));
+            @PathVariable Long id,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.findById(id, usuario));
     }
 
     /**
-     * Cadastra um aprendiz.
+     * Cadastra um aprendiz manualmente (formulário do front), na turma informada.
      *
      * @param request dados do aprendiz
-     * @return {@code 201} com o aprendiz criado
+     * @param usuario usuário autenticado, usado para conferir o escopo da turma
+     * @return {@code 201} com o aprendiz criado (CPF mascarado) e o cabeçalho {@code Location}
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Cadastra aprendiz",
             operationId = "post_aprendizes",
-            description = "Permissão exigida: APRENDIZ_EDITAR. CPF e matrícula únicos (RF03-A2); "
-                    + "a turma deve existir e não estar CANCELADA/FINALIZADA (RF03-A3)."
+            description = "Permissão exigida: APRENDIZ_EDITAR. Obrigatórios: nomeCompleto, matricula "
+                    + "e turmaId. CPF é opcional; se enviado, aceita com ou sem pontuação, precisa ter "
+                    + "11 dígitos válidos e é gravado só com dígitos. CPF e matrícula únicos → 409 "
+                    + "(RF03-A2). Turma inexistente → 400; turma CANCELADA/FINALIZADA → 409 (RF03-A3); "
+                    + "turma fora do escopo do usuário → 403 (RF03-A4). Área de interesse inexistente "
+                    + "→ 400. Sem status, o aprendiz nasce ATIVO. A resposta traz o CPF mascarado."
     )
     @ApiResponses({
             @ApiResponse(
@@ -182,9 +199,14 @@ public class AprendizController {
     public ResponseEntity<AprendizResponseDTO> create(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Dados do aprendiz a cadastrar", required = true)
-            @Valid @RequestBody AprendizRequestDTO request) {
-        AprendizResponseDTO response = aprendizService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+            @Valid @RequestBody AprendizRequestDTO request,
+            @AuthenticationPrincipal Usuario usuario) {
+        AprendizResponseDTO response = aprendizService.create(request, usuario);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**
@@ -196,13 +218,15 @@ public class AprendizController {
      * @return {@code 200} com o aprendiz atualizado
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Atualiza dados do aprendiz",
             operationId = "put_aprendizes_id",
             description = "Permissão exigida: APRENDIZ_EDITAR. O contrato define PATCH "
                     + "/aprendizes/{id} (operationId patch_aprendizes_id); o código implementa "
-                    + "PUT com o mesmo caminho."
+                    + "PUT com o mesmo caminho. Como o CPF volta sempre mascarado, CPF omitido "
+                    + "mantém o atual. CPF ou matrícula de outro aprendiz → 409."
     )
     @ApiResponses({
             @ApiResponse(
@@ -234,6 +258,12 @@ public class AprendizController {
                     description = "Não encontrado",
                     content = @Content(
                             mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Conflito (CPF ou matrícula de outro aprendiz)",
+                    content = @Content(
+                            mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<AprendizResponseDTO> update(
@@ -257,12 +287,15 @@ public class AprendizController {
      * @throws Exception se a leitura da planilha falhar
      */
     @PostMapping("/importar/turma/{turmaId}")
+    @PreAuthorize("hasAuthority('APRENDIZ_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Importa aprendizes da planilha de uma turma",
-            description = "Permissão exigida: não declarada no contrato (operação ausente). "
-                    + "Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
-                    + "pela matrícula e recalcula a média global."
+            description = "Permissão exigida: APRENDIZ_EDITAR, a mesma do cadastro de aprendiz "
+                    + "(a operação não consta do contrato). Lê a planilha apontada por turma.urlPlanilha, cria ou atualiza os aprendizes "
+                    + "pela matrícula e recalcula a média global. Turma fora do escopo → 403. A URL "
+                    + "precisa ser https para host público; sem URL, URL não permitida ou falha no "
+                    + "download → 400 (N-05)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -284,6 +317,12 @@ public class AprendizController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(
+                    responseCode = "400",
+                    description = "Turma sem URL, URL não permitida (não https ou endereço interno) ou falha no download",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
                     responseCode = "404",
                     description = "Turma não encontrada",
                     content = @Content(
@@ -292,8 +331,9 @@ public class AprendizController {
     })
     public ResponseEntity<List<AprendizResponseDTO>> importarPlanilhaPorTurma(
             @Parameter(description = "Id da turma", example = "1")
-            @PathVariable Long turmaId) throws Exception {
-        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId));
+            @PathVariable Long turmaId,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) throws Exception {
+        return ResponseEntity.ok(aprendizService.importarPlanilhaPorTurma(turmaId, usuario));
     }
 
     /**
@@ -311,7 +351,7 @@ public class AprendizController {
             summary = "Ranking de aprendizes por pesos de matérias",
             description = "Permissão exigida: não declarada no contrato (operação ausente). "
                     + "Calcula o score ponderado pelas notas das matérias e ordena de forma "
-                    + "decrescente."
+                    + "decrescente, só com os aprendizes no escopo do usuário."
     )
     @ApiResponses({
             @ApiResponse(
@@ -337,8 +377,9 @@ public class AprendizController {
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Pesos por matéria; a chave é a matéria e o valor é o peso",
                     required = true)
-            @RequestBody Map<Materia, BigDecimal> pesosVaga) {
-        return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga));
+            @RequestBody Map<Materia, BigDecimal> pesosVaga,
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.buscarRankingComPesos(pesosVaga, usuario));
     }
 
     /**
@@ -354,7 +395,7 @@ public class AprendizController {
     @Operation(
             summary = "Ranking de aprendizes pela média global",
             description = "Permissão exigida: não declarada no contrato (operação ausente). "
-                    + "Ordena todos os aprendizes pela média global decrescente."
+                    + "Ordena os aprendizes no escopo do usuário pela média global decrescente."
     )
     @ApiResponses({
             @ApiResponse(
@@ -376,7 +417,8 @@ public class AprendizController {
                             mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
-    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal() {
-        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal());
+    public ResponseEntity<List<AprendizResponseDTO>> buscarRankingPorMediaGlobal(
+            @Parameter(hidden = true) @AuthenticationPrincipal Usuario usuario) {
+        return ResponseEntity.ok(aprendizService.buscarRankingPorMediaGlobal(usuario));
     }
 }

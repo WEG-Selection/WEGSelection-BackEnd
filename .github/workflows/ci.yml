@@ -1,0 +1,93 @@
+# Pipeline de integração contínua do back-end WEG Selection.
+#
+# - "testes": gate obrigatório. Compila, roda a suíte (mvn verify), gera o relatório
+#   JaCoCo e reprova o PR se algum teste falhar ou se a cobertura de linhas cair
+#   abaixo de ${cobertura.minima} (pom.xml).
+# - "nao-conformidades": roda os testes marcados com @Tag("nao-conformidade"), que
+#   reproduzem defeitos ainda abertos. Não bloqueia o merge, mas publica a evidência;
+#   quando um defeito é corrigido, a tag sai do teste e ele passa a valer no gate.
+#
+# Nenhum segredo real é necessário: o perfil "test" usa H2 em memória e valores fictícios.
+name: CI back-end
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Build, testes e cobertura
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compilar, testar e verificar cobertura
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp verify
+
+      - name: Resumo da cobertura (JaCoCo)
+        if: always()
+        run: |
+          CSV=target/site/jacoco/jacoco.csv
+          if [ -f "$CSV" ]; then
+            awk -F, 'NR>1 {perdidas+=$8; cobertas+=$9} END {
+              total=perdidas+cobertas;
+              printf "### Cobertura de linhas: %.1f%% (%d de %d linhas)\n", (total? 100*cobertas/total : 0), cobertas, total
+            }' "$CSV" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publicar relatórios de teste e cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-testes
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+          retention-days: 14
+
+  nao-conformidades:
+    name: Reprodução das não conformidades abertas
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Rodar testes de não conformidade
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -ntp test -Pnao-conformidades -Djacoco.skip=true
+
+      - name: Publicar evidências
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-nao-conformidades
+          path: target/surefire-reports/
+          retention-days: 30

@@ -62,7 +62,7 @@ public record TurmaResumo(
         @Schema(description = "Status da turma.", example = "EM_ANDAMENTO")
         Status status,
 
-        @Schema(description = "Turno da turma.", example = "MANHA_TARDE")
+        @Schema(description = "Turno da turma.", example = "PRIMEIRO_TURNO")
         Turno turno
 ) {
 }

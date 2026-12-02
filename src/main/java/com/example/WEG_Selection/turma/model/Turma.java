@@ -58,6 +58,7 @@ public class Turma {
     private Usuario gestor;
 
     @OneToMany(mappedBy = "turma", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private Set<Aprendiz> aprendizes = new HashSet<>();
 
     @Column(name = "data_inicio")

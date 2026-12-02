@@ -13,12 +13,19 @@ spring:
   datasource:
     # Conexao DIRETA com o Neon (sem pooler, sem "-pooler" no host).
     # currentSchema fixa o schema unico em weg_selection.
-    url: jdbc:postgresql://ep-spring-bar-b68ho1p9.c-2.sa-east-1.aws.neon.tech/neondb?sslmode=require&currentSchema=weg_selection
-    username: neondb_owner
-    password: npg_Sr5uCFwWf6zA
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
-      max-lifetime: 600000
+
+
+
+
+
+
+
+        
       idle-timeout: 300000
       keepalive-time: 30000
 
@@ -29,15 +36,19 @@ spring:
     # validate: o schema e responsabilidade do Flyway; o Hibernate so confere.
     hibernate:
       ddl-auto: validate
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
     properties:
       hibernate:
         default_schema: weg_selection
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   mail:
     host: smtp.gmail.com
     port: 587
-    username: wegselection@gmail.com
+    username: ${MAIL_USERNAME:}
     password: ${MAIL_PASSWORD}
     properties:
       mail:
@@ -45,11 +56,6 @@ spring:
           auth: true
           starttls:
             enable: true
-
-  servlet:
-    multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
 
 # Segredos de aplicacao vem de variavel de ambiente (JWT_SECRET,
 # DEV_ADMIN_PASSWORD), conforme specs/constitution.md (regra 4).
@@ -59,9 +65,29 @@ app:
 
 # Contato exibido nos e-mails enviados pelo sistema.
 weg-selection:
+  # Endereço do front-end usado nos links dos e-mails (ex.: botão "Acessar o WEG Selection").
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  login:
+    # Limite contra força bruta (NC-19): falhas seguidas por e-mail e janela de bloqueio.
+    max-tentativas: ${LOGIN_MAX_TENTATIVAS:5}
+    janela-minutos: ${LOGIN_JANELA_MINUTOS:15}
+  cors:
+    # Origens que o navegador pode usar para chamar a API, separadas por vírgula (NC-14).
+    origens: ${CORS_ORIGENS:http://localhost:3000}
   notificacoes:
+    # E-mail de contato exibido no rodapé dos e-mails.
+    email-contato: ${NOTIFICACOES_EMAIL_CONTATO:centroweg@weg.net}
+    # Recepção do CentroWEG: recebe cópia de toda entrevista agendada.
     recepcao:
-      - nome: "Fran"
-        email: "marianacsilva1127@gmail.com"
-      - nome: "Julia"
-        email: "marianacostas0111@gmail.com"
+      - nome: ${RECEPCAO_NOME_1:Recepção}
+        email: ${RECEPCAO_EMAIL_1:}
+      - nome: ${RECEPCAO_NOME_2:Recepção}
+        email: ${RECEPCAO_EMAIL_2:}
+
+# Documentação OpenAPI/Swagger (NC-20): ligada por padrão para desenvolvimento; a stack de
+# produção (docker/docker-compose.yml) desliga com SWAGGER_HABILITADO=false.
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_HABILITADO:true}
+  swagger-ui:
+    enabled: ${SWAGGER_HABILITADO:true}

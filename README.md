@@ -141,16 +141,16 @@ Responsável pelo gerenciamento dos usuários e das permissões de acesso.
 | Camada | Tecnologia |
 |---|---|
 | Linguagem | **Java 21** (com `record` para DTOs imutáveis) |
-| Framework | **Spring Boot 3** |
+| Framework | **Spring Boot 4** |
 | Persistência | Spring Data JPA / Hibernate |
-| Banco de dados | **PostgreSQL 16** |
+| Banco de dados | **PostgreSQL** (Neon na nuvem; PostgreSQL 18 local no ambiente de desenvolvimento) |
 | Segurança | Spring Security + **JWT** |
 | Documentação | OpenAPI 3 / Swagger (`specs/openapi.yaml`) |
-| Contêineres | Docker e Docker Compose (*multi-stage build*) |
+| Contêineres | Docker e Docker Compose (*multi-stage build*), front-end no Docker Hub |
 | Build | Apache Maven |
 | Testes | JUnit 5 |
 
-O front-end (React + TypeScript) consome esta API.
+O front-end ([WEGSelection-Frontend](https://github.com/WEG-Selection/WEGSelection-Frontend), Next.js + React + TypeScript) consome esta API.
 
 ---
 
@@ -160,7 +160,7 @@ O backend adota **Package-by-Feature** (organização por domínio), alinhado a 
 
 ```mermaid
 flowchart LR
-    FE["Front-end<br/>React + TypeScript"] -->|HTTP / JSON| API["REST API<br/>Controller + DTO"]
+    FE["Front-end<br/>Next.js + TypeScript"] -->|HTTP / JSON| API["REST API<br/>Controller + DTO"]
     API --> SVC["Service<br/>regras de negócio"]
     SVC --> REPO["Repository<br/>Spring Data JPA"]
     REPO --> DB[("PostgreSQL")]
@@ -202,13 +202,18 @@ flowchart LR
 ```text
 WEG-Selection/
 ├── .mvn/                     # Wrapper do Maven
+├── database/backup/          # Backup do banco usado no ambiente de desenvolvimento
 ├── docker/                   # Orquestração do ambiente
-│   └── docker-compose.yml
-├── docs/                     # Decisões, DER e diagramas de processo
+│   ├── docker-compose.dev.yml   # Ambiente de desenvolvimento (tudo local, sem senha)
+│   ├── .env.dev                 # Configuração do ambiente de desenvolvimento
+│   ├── dev/                     # Script de dados fictícios do ambiente de desenvolvimento
+│   ├── initdb/                  # Scripts que preparam o banco local
+│   └── iniciar-dev.ps1          # Libera as portas e sobe o ambiente (usado pelo iniciar.cmd)
+├── iniciar.cmd               # Dois cliques: sobe o sistema completo local
+├── docs/                     # DER, relatório de homologação e scripts SQL avulsos
 │   ├── der-v3-matching.pdf
-│   ├── fluxograma-processo.drawio
-│   ├── decisoes.md
-│   └── guia.md
+│   ├── homologacao/             # Plano, execução e evidências dos testes (não conformidades)
+│   └── sql/                     # Scripts para aplicar manualmente no banco (citados nas specs)
 ├── specs/                    # Especificações por funcionalidade (SDD) e contrato da API
 │   ├── 000-login-perfis-e-permissoes/
 │   ├── 001-aprendizes-e-turmas/
@@ -223,6 +228,7 @@ WEG-Selection/
     └── main/
         ├── java/com/example/WEG_Selection/
         │   ├── acesso/        # Papéis e matriz de permissões
+        │   ├── admin/         # Dashboard do administrador (usuários com problema e pendências)
         │   ├── alocacao/      # Alocação final de aprendizes aprovados
         │   ├── aprendiz/      # Aprendizes, notas e áreas de interesse
         │   ├── auth/          # Autenticação, emissão e validação de JWT
@@ -235,8 +241,8 @@ WEG-Selection/
         │   ├── curso/         # Cadastro de cursos
         │   ├── disciplina/    # Disciplinas vinculadas a cursos
         │   ├── entrevista/    # Agendamento, pareceres e resultados
-        │   ├── gestao/        # Painel de acompanhamento e indicadores
         │   ├── indicacao/     # Indicação de aprendizes e compatibilidade
+        │   ├── indicador/     # Painéis e indicadores do processo (dashboard)
         │   ├── interesse/     # Áreas de interesse
         │   ├── notificacao/   # Notificações do sistema
         │   ├── oportunidade/  # Vagas e requisitos por disciplina
@@ -260,7 +266,8 @@ WEG-Selection/
 | `indicacao` e `entrevista` | Fluxo de indicação, agendamento de entrevistas e resultados (Aprovado / Não aprovado) |
 | `alocacao` | Encaminhamento e consolidação da contratação do aprendiz selecionado |
 | `conversa` | Acompanhamento individual e registros de feedback com marcadores de competência (`CompetenciaTag`) |
-| `gestao` | Painéis e indicadores do processo seletivo |
+| `indicador` | Painéis e indicadores do processo seletivo |
+| `admin` | Dashboard do administrador: usuários com problema, falhas de login e de e-mail, pendências |
 
 ---
 
@@ -302,62 +309,71 @@ O projeto segue **SDD (Spec-Driven Development)**: cada funcionalidade tem uma s
 
 ## 🐳 Como executar
 
-O sistema completo (front + back) roda a partir de **um arquivo `.zip`**, sem IntelliJ, Git, Java ou Node. As imagens são baixadas do **Docker Hub**:
+O sistema completo (banco, API, front-end e uma caixa de e-mail de teste) roda no seu computador com Docker. Não precisa de nenhuma senha: a configuração fica em [`docker/.env.dev`](docker/.env.dev), com valores que só valem para o banco local e descartável.
 
-| Imagem | Conteúdo |
-|---|---|
-| [`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend) | API Spring Boot (esta `develop`) |
-| [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) | Front-end Next.js |
+**Pré-requisitos:** [Git](https://git-scm.com/) e [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
-### Pré-requisitos
+```bash
+git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
+cd WEGSelection-BackEnd
+```
 
-- Windows com o [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
-- Internet na primeira vez (para baixar as imagens)
+**No Windows:** dê **dois cliques em `iniciar.cmd`**. Ele:
 
-### Abrindo com o arquivo `.zip`
+- liga o Docker Desktop, se estiver fechado;
+- **libera as portas 3000, 8080 e 8025**: para os containers e encerra os programas que estiverem usando essas portas;
+- sobe banco, API, front-end e Mailpit e abre o navegador quando tudo estiver pronto.
 
-1. **Pegue o `WEGSelection-Apresentacao.zip`** com o techlead. Ele **não fica no repositório**, porque leva o `.env` com as senhas do banco.
-2. **Extraia o `.zip`**: botão direito › **Extrair tudo...**. Não rode os arquivos de dentro do `.zip`.
-3. Na pasta extraída, dê **dois cliques em `INICIAR.cmd`**. Ele:
-   - liga o Docker Desktop, se estiver fechado;
-   - baixa a versão mais nova do back e do front do Docker Hub;
-   - sobe o sistema ligado ao banco (Neon) e abre o navegador.
-4. Para desligar, dê **dois cliques em `PARAR.cmd`**.
+**Em qualquer sistema** (sem liberar as portas automaticamente):
+
+```bash
+docker compose -f docker/docker-compose.dev.yml up -d --build
+```
+
+Na primeira vez leva alguns minutos (compila a API e restaura o banco). Depois, acesse:
 
 | Endereço | O quê |
 |---|---|
 | http://localhost:3000 | Sistema (front-end) |
 | http://localhost:8080/swagger-ui.html | API (Swagger) |
+| http://localhost:8025 | E-mails enviados pelo sistema (Mailpit) |
 
-> **Sem internet?** Use o `INICIAR-SEM-INTERNET.cmd`. Ele usa um banco local, restaurado de um backup que vai dentro do pacote (precisa ter rodado ao menos uma vez com internet no computador).
+**Usuários de demonstração** (senha de todos: **`Dev@2026`**):
 
-### Atualizando o sistema
+| Perfil | E-mail |
+|---|---|
+| Administrador | `admin.dev@weg.net` |
+| Coordenador | `coordenador1@weg.dev` (também `coordenador2` e `coordenador3`) |
+| Autor do Processo | `autor@weg.dev` |
+| Gestão CTW | `gestao@weg.dev` |
 
-Para o `.zip` passar a usar código novo, basta **publicar a imagem** no Docker Hub; o `INICIAR` baixa a versão nova sozinho, sem precisar gerar outro arquivo.
+O banco é criado a partir de [`database/backup/weg_selection.backup`](database/backup/) e o script [`docker/dev/06-dados-desenvolvimento.sql`](docker/dev/06-dados-desenvolvimento.sql) troca os usuários por fictícios. Os e-mails do sistema (recuperação de senha, entrevista, aprovação…) **não saem do computador**: aparecem no Mailpit.
+
+<details>
+<summary><b>Comandos úteis</b></summary>
 
 ```bash
-# Back-end (na raiz deste repositório)
-docker build -t miguelsebastiana/weg-backend:latest .
-docker push miguelsebastiana/weg-backend:latest
+# Parar (mantém os dados)
+docker compose -f docker/docker-compose.dev.yml down
 
-# Front-end (na pasta weg-selection-frontend do repositório do front)
+# Parar e apagar o banco (na próxima subida ele é criado de novo, do zero)
+docker compose -f docker/docker-compose.dev.yml down -v
+
+# Ver os logs da API
+docker compose -f docker/docker-compose.dev.yml logs -f backend
+```
+
+</details>
+
+<details>
+<summary><b>Atualizando a imagem do front-end</b></summary>
+
+A API é compilada a partir deste repositório. O front-end vem da imagem [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) no Docker Hub; para publicar uma versão nova, na pasta `weg-selection-frontend` do repositório do front:
+
+```bash
 docker build -t miguelsebastiana/weg-frontend:latest .
 docker push miguelsebastiana/weg-frontend:latest
 ```
-
-Gere um `.zip` novo (`gerar-pacote-apresentacao.cmd`, na raiz deste repositório) só quando mudar o que vai dentro dele: o `docker/.env`, os arquivos de `docker/pacote/`, o backup do banco local ou as fotos de perfil.
-
-<details>
-<summary><b>Para desenvolver: só o backend, local (PostgreSQL + API)</b></summary>
-
-Sobe um PostgreSQL 18 em container, restaurado na primeira vez a partir de `database/backup/weg_selection.backup`, e a API construída com o `Dockerfile` deste repositório.
-
-```bash
-cp docker/.env.example docker/.env      # troque os valores
-docker compose -f docker/docker-compose.backend.yml up -d --build
-```
-
-A API fica em **http://localhost:8081** (Swagger em `/swagger-ui.html`). O perfil `dev` cria o usuário `admin.dev@weg.net` com a senha `DEV_ADMIN_PASSWORD` do `docker/.env`.
 
 </details>
 
@@ -387,7 +403,7 @@ Requer **JDK 21** e um **PostgreSQL** em execução. Configure `SPRING_DATASOURC
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"identificador": "usuario@exemplo.com", "senha": "sua-senha"}'
+  -d '{"email": "admin.dev@weg.net", "senha": "Dev@2026"}'
 ```
 
 Use o token recebido nas demais chamadas:

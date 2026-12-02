@@ -1,6 +1,7 @@
 
 package com.example.WEG_Selection.aprendiz.dto;
 
+import com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
@@ -27,5 +28,8 @@ public record AprendizElegivelIndicacaoDTO(
         LocalDate dataFimCurso,
 
         @Schema(description = "Status atual do aprendiz.", example = "ATIVO")
-        String status
+        StatusAprendiz status,
+
+        @Schema(description = "Informa se o aprendiz já foi indicado.", example = "false")
+        boolean indicado
 ) {}

@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.entrevista.controller;
 
+import java.net.URI;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaRequestDTO;
 import com.example.WEG_Selection.entrevista.dto.EntrevistaResponseDTO;
 import com.example.WEG_Selection.entrevista.dto.ResultadoEntrevistaRequestDTO;
@@ -17,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +35,7 @@ import org.springframework.web.bind.annotation.*;
  * (specs/005-indicacoes-entrevistas-alocacao).</p>
  */
 @RestController
-@RequestMapping("/entrevistas")
+@RequestMapping("/api/v1/entrevistas")
 @RequiredArgsConstructor
 @Tag(name = "Indicações, entrevistas e alocação")
 public class EntrevistaController {
@@ -50,6 +52,7 @@ public class EntrevistaController {
      * @return {@code 200} com a página de entrevistas
      */
     @GetMapping
+    @PreAuthorize("hasAuthority('ENTREVISTA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Lista entrevistas",
@@ -89,6 +92,7 @@ public class EntrevistaController {
      * @return {@code 200} com a entrevista
      */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ENTREVISTA_VISUALIZAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Detalha entrevista",
@@ -136,18 +140,20 @@ public class EntrevistaController {
      * @return {@code 201} com a entrevista criada
      */
     @PostMapping
+    @PreAuthorize("hasAuthority('ENTREVISTA_CRIAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Agenda entrevista",
             operationId = "post_entrevistas",
             description = "Permissão exigida: ENTREVISTA_CRIAR. O contrato usa "
                     + "POST /indicacoes/{id}/entrevista; o código usa POST /entrevistas com "
-                    + "indicacaoId no corpo. A indicação deve existir (RF16-A1)."
+                    + "indicacaoId no corpo. A indicação deve estar INDICADA, ter no máximo uma "
+                    + "entrevista e passa a EM_ENTREVISTA (RF16-A1)."
     )
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Sucesso",
+                    description = "Criado; o cabeçalho Location aponta para o recurso (RFC 9110)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = EntrevistaResponseDTO.class))),
@@ -174,6 +180,12 @@ public class EntrevistaController {
                     description = "Indicação ou usuário não encontrado",
                     content = @Content(
                             mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Indicação fora de INDICADA ou já possui entrevista",
+                    content = @Content(
+                            mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<EntrevistaResponseDTO> create(
@@ -181,17 +193,22 @@ public class EntrevistaController {
                     description = "Dados da entrevista a agendar", required = true)
             @Valid @RequestBody EntrevistaRequestDTO request) {
         EntrevistaResponseDTO response = entrevistaService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**
-     * Atualiza uma entrevista (reagendamento, cancelamento ou não comparecimento).
+     * Atualiza os dados do agendamento; estados finais vêm do registro do resultado.
      *
      * @param id      identificador da entrevista
      * @param request dados da entrevista
      * @return {@code 200} com a entrevista atualizada
      */
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ENTREVISTA_EDITAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Atualiza entrevista",
@@ -250,14 +267,16 @@ public class EntrevistaController {
      * @return {@code 200} com a entrevista atualizada
      */
     @PostMapping("/{id}/resultado")
+    @PreAuthorize("hasAuthority('RESULTADO_REGISTRAR')")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(
             summary = "Registra o retorno da entrevista",
             operationId = "post_entrevistas_id_resultado",
-            description = "Permissão exigida: RESULTADO_REGISTRAR. O contrato usa "
-                    + "PUT /entrevistas/{id}/resultado (operationId put_entrevistas_id_resultado); "
-                    + "o código implementa POST. O resultado é gravado e a entrevista passa a "
-                    + "CONCLUIDA; a indicação não é atualizada pelo código atual (RF16-A3)."
+            description = "Permissão exigida: RESULTADO_REGISTRAR. Caminho mantido para o front; o "
+                    + "contrato usa PUT /entrevistas/{id}/resultado, que também responde. O resultado é "
+                    + "gravado, a entrevista passa a "
+                    + "APROVADO ou REPROVADO e a indicação acompanha o resultado; "
+                    + "ou permanece inalterada (PENDENTE) (RF16-A3)."
     )
     @ApiResponses({
             @ApiResponse(
@@ -289,6 +308,12 @@ public class EntrevistaController {
                     description = "Entrevista ou usuário não encontrado",
                     content = @Content(
                             mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Resultado diferente de APROVADO, REPROVADO ou PENDENTE",
+                    content = @Content(
+                            mediaType = "application/problem+json",
                             schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<EntrevistaResponseDTO> registrarResultado(
@@ -298,6 +323,51 @@ public class EntrevistaController {
                     description = "Resultado da entrevista", required = true)
             @Valid @RequestBody ResultadoEntrevistaRequestDTO request
     ) {
+        return ResponseEntity.ok(entrevistaService.registrarResultado(id, request));
+    }
+
+    /**
+     * Registra o resultado da entrevista pelo método do contrato ({@code PUT}). Mesmo
+     * comportamento do {@code POST}, que continua respondendo para o front.
+     *
+     * @param id      identificador da entrevista
+     * @param request resultado e observação
+     * @return {@code 200} com a entrevista atualizada
+     */
+    @PutMapping("/{id}/resultado")
+    @PreAuthorize("hasAuthority('RESULTADO_REGISTRAR')")
+    @SecurityRequirement(name = "bearerAuth")
+    @Operation(
+            summary = "Registra o retorno da entrevista",
+            operationId = "put_entrevistas_id_resultado",
+            description = "Permissão exigida: RESULTADO_REGISTRAR. APROVADO define entrevista APROVADO e "
+                    + "indicação APROVADA; REPROVADO define REPROVADO e REPROVADA; PENDENTE mantém a "
+                    + "entrevista AGENDADA e não muda a indicação. Só em entrevista AGENDADA e com a "
+                    + "indicação EM_ENTREVISTA (422) (RF16-A3, RF16-A5)."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Sucesso",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = EntrevistaResponseDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Validação",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "401", description = "Não autenticado",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Sem permissão ou fora do escopo",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "404", description = "Entrevista ou usuário não encontrado",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "422", description = "Resultado inválido ou estado não permite",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<EntrevistaResponseDTO> registrarResultadoPeloContrato(
+            @Parameter(description = "Id da entrevista", example = "1") @PathVariable Long id,
+            @Valid @RequestBody ResultadoEntrevistaRequestDTO request) {
         return ResponseEntity.ok(entrevistaService.registrarResultado(id, request));
     }
 }

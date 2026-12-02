@@ -1,5 +1,7 @@
 package com.example.WEG_Selection.usuario.controller;
 
+import java.net.URI;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import com.example.WEG_Selection.usuario.dto.UsuarioPermissoesResponseDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioRequestDTO;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
@@ -17,9 +19,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -27,10 +29,12 @@ import org.springframework.web.bind.annotation.*;
  * delega as regras ao {@link UsuarioService}, sem lógica de negócio própria.
  *
  * <p>Atende RF02-A1, RF02-A2, RF02-A3, RF02-A4 e RF02-A5
- * (specs/000-login-perfis-e-permissoes).</p>
+ * (specs/000-login-perfis-e-permissoes). Todas as rotas exigem {@code USUARIO_GERENCIAR}
+ * (RF02-A8; NC-03).</p>
  */
 @RestController
-@RequestMapping("/usuarios")
+@RequestMapping("/api/v1/usuarios")
+@PreAuthorize("hasAuthority('USUARIO_GERENCIAR')")
 @RequiredArgsConstructor
 @Tag(name = "Acesso")
 public class UsuarioController {
@@ -140,7 +144,7 @@ public class UsuarioController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "201",
-                    description = "Sucesso",
+                    description = "Criado; o cabeçalho Location aponta para o recurso (RFC 9110)",
                     content = @Content(
                             mediaType = "application/json",
                             schema = @Schema(implementation = UsuarioResponseDTO.class))),
@@ -171,7 +175,11 @@ public class UsuarioController {
     })
     public ResponseEntity<UsuarioResponseDTO> create(@Valid @RequestBody UsuarioRequestDTO request) {
         UsuarioResponseDTO response = usuarioService.create(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(response.id())
+                .toUri();
+        return ResponseEntity.created(location).body(response);
     }
 
     /**
@@ -338,5 +346,56 @@ public class UsuarioController {
             @Parameter(description = "Identificador do usuário.", example = "1")
             @PathVariable Long id) {
         return ResponseEntity.ok(usuarioService.findPermissoesByUsuarioId(id));
+    }
+
+    /**
+     * Desativa um colaborador (não apaga o registro), preservando o histórico.
+     *
+     * @param id identificador do usuário
+     * @return {@code 204} sem conteúdo quando desativado
+     */
+    @DeleteMapping("/{id}")
+    @Operation(
+            summary = "Desativa colaborador",
+            operationId = "delete_usuarios_id",
+            description = "Permissão exigida: USUARIO_GERENCIAR. Desativa o colaborador informado: ele não "
+                    + "faz mais login e o histórico é preservado (RF02-A3). "
+                    + "Não é permitido desativar o último ADMINISTRADOR ativo (RF02-A7, resposta 422)."
+    )
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "Desativado com sucesso"),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não autenticado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "Sem permissão ou fora do escopo",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "Não encontrado",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(
+                    responseCode = "422",
+                    description = "Regra de negócio violada",
+                    content = @Content(
+                            mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<Void> delete(
+            @Parameter(description = "Identificador do usuário.", example = "1")
+            @PathVariable Long id) {
+        usuarioService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }

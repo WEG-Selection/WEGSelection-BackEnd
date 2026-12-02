@@ -3,6 +3,8 @@ package com.example.WEG_Selection.notificacao.service;
 
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.oportunidade.model.Oportunidade;
+import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,6 +17,10 @@ import java.util.List;
 import java.util.Map;
 
 
+/**
+ * Monta e envia os e-mails de resultado da entrevista: aprovação (com cópia para o
+ * coordenador da turma) e reprovação (somente para o aprendiz).
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -22,6 +28,7 @@ public class NotificacaoAprovacaoService {
 
 
     private final IndicacaoRepository indicacaoRepository;
+    private final OportunidadeRepository oportunidadeRepository;
     private final EmailService emailService;
 
 
@@ -31,6 +38,9 @@ public class NotificacaoAprovacaoService {
 
     private static final DateTimeFormatter FORMATO_DATA =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /** Mês abreviado do "calendário" dos e-mails novos (PR #346). */
+    private static final String[] MESES = {"JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+            "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"};
 
 
     @Transactional(readOnly = true)
@@ -90,6 +100,11 @@ public class NotificacaoAprovacaoService {
                 Map.entry("turno", turno),
                 Map.entry("gestorArea", gestorArea),
                 Map.entry("dataInicio", dataInicio),
+                // "Calendário" do template novo: dia e mês do início (sem data: "--").
+                Map.entry("diaInicio", turma == null || turma.getDataInicio() == null
+                        ? "--" : String.format("%02d", turma.getDataInicio().getDayOfMonth())),
+                Map.entry("mesInicio", turma == null || turma.getDataInicio() == null
+                        ? "--" : MESES[turma.getDataInicio().getMonthValue() - 1]),
                 Map.entry("predio", "A confirmar pela coordenação"),
                 Map.entry("secao", "A confirmar pela coordenação"),
                 Map.entry("fabrica", fabrica),
@@ -115,6 +130,59 @@ public class NotificacaoAprovacaoService {
         } catch (Exception exception) {
             log.error(
                     "Falha ao enviar notificação de aprovação da indicação {}.",
+                    indicacaoId,
+                    exception
+            );
+        }
+    }
+
+
+    /**
+     * Avisa o aprendiz de que não foi selecionado para a vaga da indicação.
+     * Falhas de envio são registradas em log.
+     *
+     * @param indicacaoId identificador da indicação reprovada
+     * @throws RecursoNaoEncontradoException se a indicação não existir
+     */
+    @Transactional(readOnly = true)
+    public void notificarAprendizReprovado(Long indicacaoId) {
+        var indicacao = indicacaoRepository.findById(indicacaoId)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(
+                        "Indicação não encontrada: " + indicacaoId
+                ));
+
+        var aprendiz = indicacao.getAprendiz();
+        String emailAprendiz = aprendiz.getEmail();
+
+        if (emailAprendiz == null || emailAprendiz.isBlank()) {
+            log.warn("Aprendiz {} sem e-mail cadastrado.", aprendiz.getId());
+            return;
+        }
+
+        String vaga = indicacao.getOportunidadeId() == null
+                ? "Programa de Aprendizagem WEG"
+                : oportunidadeRepository.findById(indicacao.getOportunidadeId())
+                .map(Oportunidade::getTitulo)
+                .filter(titulo -> titulo != null && !titulo.isBlank())
+                .orElse("Programa de Aprendizagem WEG");
+
+        Map<String, ?> variaveis = Map.of(
+                "nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz"),
+                "vaga", vaga,
+                "emailContato", valorOuPadrao(emailContato, "centroweg@weg.net")
+        );
+
+        try {
+            emailService.enviarEmailHtml(
+                    List.of(emailAprendiz.trim()),
+                    List.of(),
+                    "Retorno do processo seletivo - WEG Selection",
+                    "aprendiz-reprovado.html",
+                    variaveis
+            );
+        } catch (Exception exception) {
+            log.error(
+                    "Falha ao enviar notificação de reprovação da indicação {}.",
                     indicacaoId,
                     exception
             );

@@ -21,13 +21,14 @@ import java.util.List;
 
 /**
  * Catálogo estático de turnos de turma: devolve os dois valores previstos na spec
- * com o rótulo de exibição (RF04-A13). Exige apenas autenticação.
+ * com o rótulo de exibição (RF04-A13). Exige apenas autenticação. Base {@code /api/v1}
+ * do contrato.
  *
  * <p>Atende RF04-A13 (specs/001-aprendizes-e-turmas).</p>
  */
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/v1/turnos")
+@RequestMapping("/api/v1/turnos")
 @Tag(name = "Aprendizes e turmas")
 public class TurnoController {
 

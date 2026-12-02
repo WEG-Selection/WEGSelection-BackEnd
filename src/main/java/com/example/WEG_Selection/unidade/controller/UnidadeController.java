@@ -19,17 +19,17 @@ import org.springframework.web.bind.annotation.*;
 
 
 /**
- * Endpoint de consulta das unidades da WEG. A rota é exposta em {@code /v1/unidades},
- * enquanto o contrato declara {@code /unidades}; a listagem é paginada e exige apenas
- * autenticação.
+ * Endpoint de consulta das unidades da WEG, em {@code /api/v1/unidades} como o contrato
+ * declara (base {@code /api/v1}; antes era {@code /v1/unidades}, NC-09). A listagem é
+ * paginada e exige apenas autenticação.
  *
  * <p>Atende RF03-A1 e RF03-A2 (specs/001-aprendizes-e-turmas).</p>
  */
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/v1/unidades")
+@RequestMapping("/api/v1/unidades")
 @Tag(name = "Aprendizes e turmas")
-public class UnidadeController {
+public class    UnidadeController {
 
     private final UnidadeService unidadeService;
 
@@ -44,8 +44,7 @@ public class UnidadeController {
     @Operation(
             summary = "Lista unidades",
             operationId = "get_unidades",
-            description = "Permissão exigida: autenticado. Lista as unidades de forma paginada. "
-                    + "Rota implementada em /v1/unidades (o contrato prevê /unidades)."
+            description = "Permissão exigida: autenticado. Lista as unidades de forma paginada."
     )
     @ApiResponses({
             @ApiResponse(

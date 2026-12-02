@@ -8,14 +8,18 @@ import com.example.WEG_Selection.turma.model.Turma;
 import com.example.WEG_Selection.turma.repository.TurmaRepository;
 import com.example.WEG_Selection.usuario.model.Usuario;
 import com.example.WEG_Selection.usuario.model.enums.Role;
+import com.example.WEG_Selection.curso.model.Curso;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -39,6 +43,7 @@ class EscopoServiceTest {
     private EscopoService escopoService;
 
     private Usuario coordenador;
+    private Usuario gestor;
 
     @BeforeEach
     void setUp() {
@@ -50,6 +55,11 @@ class EscopoServiceTest {
         coordenador.setId(3L);
         coordenador.setNome("Maria Souza");
         coordenador.setRole(Role.COORDENADOR);
+
+        gestor = new Usuario();
+        gestor.setId(4L);
+        gestor.setNome("Gestor CTW");
+        gestor.setRole(Role.GESTAO_CTW);
     }
 
     private Usuario outroCoordenador() {
@@ -88,6 +98,74 @@ class EscopoServiceTest {
     }
 
     @Test
+    void rf21_a4_gestor_ctw_acessa_aprendiz_de_turma_gerida() {
+        Turma turma = Turma.builder().id(100L).codigo("MI80").ano(2026)
+                .coordenador(outroCoordenador()).gestor(gestor).build();
+        Aprendiz aprendiz = Aprendiz.builder().id(APRENDIZ_ID).nomeCompleto("Aprendiz fictício")
+                .turma(turma).build();
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+
+        Aprendiz resultado = escopoService.exigirAprendizNoEscopo(gestor, APRENDIZ_ID);
+
+        assertEquals(APRENDIZ_ID, resultado.getId());
+    }
+
+    @Test
+    @DisplayName("CT-ESC-01 · Gestão CTW acessa aprendiz de turma de outro gestor (decisão 19/11/2026: vê todos)")
+    void gestaoCtwAcessaAprendizDeTurmaDeOutroGestor() {
+        // Dado
+        Usuario outroGestor = new Usuario();
+        outroGestor.setId(11L);
+        outroGestor.setRole(Role.GESTAO_CTW);
+        Turma turma = Turma.builder().id(100L).codigo("MI80").ano(2026)
+                .gestor(outroGestor).build();
+        Aprendiz aprendiz = Aprendiz.builder().id(APRENDIZ_ID).nomeCompleto("Aprendiz fictício")
+                .turma(turma).build();
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+
+        // Quando / Então
+        assertDoesNotThrow(() -> escopoService.exigirAprendizNoEscopo(gestor, APRENDIZ_ID));
+        assertTrue(escopoService.leTodosOsAprendizes(gestor));
+    }
+
+    @Test
+    @DisplayName("CT-ESC-02 · coordenador acessa aprendiz de outra turma do mesmo curso (RF02-A6)")
+    void coordenadorAcessaAprendizDeOutraTurmaDoMesmoCurso() {
+        // Dado
+        Aprendiz aprendiz = aprendizCoordenadoPor(outroCoordenador());
+        aprendiz.getTurma().setCurso(Curso.builder().id(50L).build());
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+        when(turmaRepository.findCursoIdsDoResponsavel(coordenador.getId())).thenReturn(Set.of(50L));
+
+        // Quando / Então
+        assertDoesNotThrow(() -> escopoService.exigirAprendizNoEscopo(coordenador, APRENDIZ_ID));
+    }
+
+    @Test
+    @DisplayName("CT-ESC-03 · coordenador não acessa aprendiz de curso que não é de nenhuma das suas turmas → 403")
+    void coordenadorNaoAcessaAprendizDeOutroCurso() {
+        // Dado
+        Aprendiz aprendiz = aprendizCoordenadoPor(outroCoordenador());
+        aprendiz.getTurma().setCurso(Curso.builder().id(60L).build());
+        when(aprendizRepository.findComTurmaECoordenador(APRENDIZ_ID)).thenReturn(Optional.of(aprendiz));
+        when(turmaRepository.findCursoIdsDoResponsavel(coordenador.getId())).thenReturn(Set.of(50L));
+
+        // Quando / Então
+        assertThrows(ForaDoEscopoException.class,
+                () -> escopoService.exigirAprendizNoEscopo(coordenador, APRENDIZ_ID));
+        assertFalse(escopoService.leTodosOsAprendizes(coordenador));
+    }
+
+    @Test
+    @DisplayName("CT-ESC-04 · coordenador sem turmas não tem curso no escopo (RF02-A6)")
+    void coordenadorSemTurmasNaoTemCursoNoEscopo() {
+        when(turmaRepository.findCursoIdsDoResponsavel(coordenador.getId())).thenReturn(Set.of());
+
+        assertTrue(escopoService.cursoIdsNoEscopo(coordenador).isEmpty());
+        assertTrue(escopoService.cursoIdsNoEscopo(null).isEmpty());
+    }
+
+    @Test
     void rf05_a4_administrador_acessa_a_aprendiz_de_outra_turma() {
         Usuario administrador = new Usuario();
         administrador.setId(1L);
@@ -118,6 +196,15 @@ class EscopoServiceTest {
 
         assertEquals(List.of(100L, 200L), turmas);
         verify(turmaRepository).findAllByCoordenadorId(3L);
+    }
+
+    @Test
+    void rf21_a4_escopo_do_gestor_inclui_suas_turmas_geridas() {
+        Turma turmaGerida = Turma.builder().id(300L).codigo("MI82").ano(2026).build();
+        when(turmaRepository.findAllByGestorId(gestor.getId())).thenReturn(List.of(turmaGerida));
+
+        assertEquals(List.of(300L), escopoService.turmaIdsNoEscopo(gestor));
+        verify(turmaRepository).findAllByGestorId(gestor.getId());
     }
 
     @Test

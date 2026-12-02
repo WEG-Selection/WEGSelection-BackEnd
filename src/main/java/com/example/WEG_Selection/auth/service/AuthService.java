@@ -36,6 +36,28 @@ public class AuthService {
     private final JwtService jwtService;
     private final MatrizPermissoes matrizPermissoes;
     private final EscopoService escopoService;
+    private final LimiteTentativasLogin limiteTentativasLogin;
+
+    /**
+     * Hash usado quando o e-mail não existe, só para gastar o mesmo tempo do BCrypt (N-12).
+     * Gerado uma vez, na primeira tentativa com e-mail desconhecido.
+     */
+    private volatile String hashParaEmailInexistente;
+
+    /** Conta a falha no limite de tentativas e devolve a exceção genérica de login (RF01-A2). */
+    private CredenciaisInvalidasException falhaDeLogin(String email) {
+        limiteTentativasLogin.registrarFalha(email);
+        return new CredenciaisInvalidasException();
+    }
+
+    private String hashParaEmailInexistente() {
+        String hash = hashParaEmailInexistente;
+        if (hash == null) {
+            hash = passwordEncoder.encode("email-inexistente-" + java.util.UUID.randomUUID());
+            hashParaEmailInexistente = hash;
+        }
+        return hash;
+    }
 
     /**
      * Autentica as credenciais e devolve o token com perfil e permissões.
@@ -43,19 +65,32 @@ public class AuthService {
      * @param request credenciais informadas no login
      * @return {@link LoginResponse} com token, tipo, expiração e dados do usuário autenticado
      * @throws CredenciaisInvalidasException se o e-mail não existir, a senha não conferir ou o usuário estiver inativo
+     * @throws com.example.WEG_Selection.compartilhado.exception.MuitasTentativasException se o e-mail
+     *         passou do limite de tentativas (429, NC-19)
      */
     @Transactional(readOnly = true)
     public LoginResponse autenticar(LoginRequest request) {
-        Usuario usuario = usuarioRepository.findByEmail(request.email())
-                .orElseThrow(CredenciaisInvalidasException::new);
+        // NC-19: e-mail com tentativas demais é barrado antes de conferir a senha.
+        limiteTentativasLogin.exigirLiberado(request.email());
+
+        Usuario usuario = usuarioRepository.findByEmail(request.email()).orElse(null);
+
+        if (usuario == null) {
+            // N-12: sem esta comparação, e-mail inexistente respondia na hora e e-mail
+            // existente levava o tempo do BCrypt, o que revelava quais e-mails têm conta.
+            passwordEncoder.matches(request.senha(), hashParaEmailInexistente());
+            throw falhaDeLogin(request.email());
+        }
 
         if (!passwordEncoder.matches(request.senha(), usuario.getSenhaHash())) {
-            throw new CredenciaisInvalidasException();
+            throw falhaDeLogin(request.email());
         }
 
         if (!Boolean.TRUE.equals(usuario.getAtivo())) {
-            throw new CredenciaisInvalidasException();
+            throw falhaDeLogin(request.email());
         }
+
+        limiteTentativasLogin.registrarSucesso(request.email());
 
         List<String> permissoes = matrizPermissoes.permissoesDe(usuario.getRole()).stream()
                 .map(Permissao::name)

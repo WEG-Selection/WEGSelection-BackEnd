@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -18,14 +17,6 @@ import java.util.Optional;
  */
 @Repository
 public interface DisciplinaRepository extends JpaRepository<Disciplina, Long> {
-
-    /**
-     * Lista as disciplinas de um curso.
-     *
-     * @param cursoId id do curso
-     * @return disciplinas do curso
-     */
-    List<Disciplina> findByCursoId(Long cursoId);
 
     /**
      * Lista disciplinas com o curso carregado.

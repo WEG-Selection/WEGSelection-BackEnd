@@ -9,8 +9,8 @@ import com.example.WEG_Selection.aprendiz.mapper.AprendizMapper;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.exception.RecursoNaoEncontradoException;
 import com.example.WEG_Selection.compartilhado.exception.RegraDeNegocioException;
+import com.example.WEG_Selection.compartilhado.historico.service.HistoricoService;
 import com.example.WEG_Selection.indicacao.dto.CriarAlocacaoRequestDTO;
-import com.example.WEG_Selection.indicacao.mapper.IndicacaoMapper;
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
@@ -20,9 +20,12 @@ import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -50,6 +53,7 @@ class IndicacaoServiceTest {
     private IndicacaoService indicacaoService;
     private OportunidadeRepository oportunidadeRepository;
     private AprendizMapper aprendizMapper;
+    private HistoricoService historicoService;
 
     @BeforeEach
     void setUp() {
@@ -59,6 +63,12 @@ class IndicacaoServiceTest {
         aprendizRepository = mock(AprendizRepository.class);
         oportunidadeRepository = mock(OportunidadeRepository.class);
         aprendizMapper = mock(AprendizMapper.class);
+        historicoService = mock(HistoricoService.class);
+        Usuario ator = new Usuario();
+        ator.setId(55L);
+        when(usuarioRepository.findById(55L)).thenReturn(Optional.of(ator));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(ator, "token", List.of()));
 
 
         indicacaoService = new IndicacaoService(
@@ -68,8 +78,14 @@ class IndicacaoServiceTest {
                 aprendizRepository,
                 oportunidadeRepository,
                 new AlocacaoMapper(),
-                aprendizMapper
+                aprendizMapper,
+                historicoService
         );
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void limparContextoSeguranca() {
+        SecurityContextHolder.clearContext();
     }
 
     private Indicacao indicacao(StatusIndicacao status) {

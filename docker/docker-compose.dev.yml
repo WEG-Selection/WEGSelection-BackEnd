@@ -1,0 +1,80 @@
+# =============================================================================
+# WEG Selection: AMBIENTE DE DESENVOLVIMENTO (tudo local, sem senha de banco)
+#
+# Na raiz do repositório:
+#   docker compose -f docker/docker-compose.dev.yml up -d --build
+#
+#   http://localhost:3000              sistema (front-end)
+#   http://localhost:8080/swagger-ui.html   API (Swagger)
+#   http://localhost:8025              e-mails enviados pelo sistema (Mailpit)
+#
+# Login: os usuários do banco de desenvolvimento (README) com a senha Dev@2026.
+#
+# Parar:            docker compose -f docker/docker-compose.dev.yml down
+# Zerar o banco:    docker compose -f docker/docker-compose.dev.yml down -v
+#
+# Configuração em docker/.env.dev (valores só deste ambiente, podem ficar no Git).
+# Portas ocupadas? Ex.: $env:PORTA_FRONT=3100; $env:PORTA_API=8180 antes do up.
+# =============================================================================
+name: weg-selection-dev
+
+services:
+  # Banco local, restaurado do backup do repositório na primeira subida. Os scripts
+  # 01-04 ajustam o schema, o 05 tira tabelas/colunas sem uso e o 06 troca os usuários
+  # por fictícios e põe a senha de demo.
+  db:
+    image: postgres:18
+    container_name: weg_dev_db
+    env_file: .env.dev
+    volumes:
+      - weg_dev_db:/var/lib/postgresql
+      - ../database/backup/weg_selection.backup:/backup/weg_selection.backup:ro
+      - ./initdb/01-restaurar-backup.sh:/docker-entrypoint-initdb.d/01-restaurar-backup.sh:ro
+      - ./initdb/02-ajustar-schema.sql:/docker-entrypoint-initdb.d/02-ajustar-schema.sql:ro
+      - ./initdb/03-indices-unicos.sql:/docker-entrypoint-initdb.d/03-indices-unicos.sql:ro
+      - ./initdb/04-normalizar-status-entrevista.sql:/docker-entrypoint-initdb.d/04-normalizar-status-entrevista.sql:ro
+      - ../docs/sql/remover-estruturas-sem-uso.sql:/docker-entrypoint-initdb.d/05-remover-estruturas-sem-uso.sql:ro
+      - ./dev/06-dados-desenvolvimento.sql:/docker-entrypoint-initdb.d/06-dados-desenvolvimento.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U weg -d weg_selection"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # API construída a partir do código deste repositório.
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: weg-selection-backend:dev
+    container_name: weg_dev_api
+    env_file: .env.dev
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORTA_API:-8080}:8080"
+    environment:
+      SERVER_PORT: 8080
+
+  # Front-end publicado no Docker Hub (o código fica no repositório WEGSelection-Frontend).
+  frontend:
+    image: miguelsebastiana/weg-frontend:latest
+    container_name: weg_dev_front
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: production
+      API_URL: http://backend:8080
+    ports:
+      - "${PORTA_FRONT:-3000}:3000"
+
+  # Caixa de e-mail falsa: tudo o que o sistema envia aparece em http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.20
+    container_name: weg_dev_mailpit
+    ports:
+      - "${PORTA_EMAIL:-8025}:8025"
+
+volumes:
+  weg_dev_db:

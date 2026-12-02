@@ -1,13 +1,15 @@
 package com.example.WEG_Selection.oportunidade.dto;
 
+import com.example.WEG_Selection.matching.model.enums.PerfilPesos;
+import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
+import java.util.List;
+import com.example.WEG_Selection.oportunidade.model.enums.TurnoOportunidade;
 import com.example.WEG_Selection.usuario.dto.UsuarioResponseDTO;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.Set;
 
 /**
  * Representação de saída de uma oportunidade, com o criador e os coordenadores já
@@ -36,8 +38,8 @@ public record OportunidadeResponseDTO(
         @Schema(description = "Local de trabalho.", example = "Jaraguá do Sul - SC")
         String localTrabalho,
 
-        @Schema(description = "Turno de trabalho.", example = "MANHA_TARDE")
-        String turno,
+        @Schema(description = "Turno de trabalho.", example = "PRIMEIROTURNO")
+        TurnoOportunidade turno,
 
         @Schema(description = "Data de recebimento da oportunidade (ISO-8601).", example = "2026-02-01")
         LocalDate dataRecebimento,
@@ -45,14 +47,11 @@ public record OportunidadeResponseDTO(
         @Schema(description = "Prazo para indicação (ISO-8601).", example = "2026-03-01")
         LocalDate prazoIndicacao,
 
-        @Schema(description = "Perfil de pesos aplicado ao matching.", example = "EQUILIBRADO")
-        String perfilPesos,
-
         @Schema(description = "Usuário criador da oportunidade.")
         UsuarioResponseDTO criadoPor,
 
         @Schema(description = "Status atual da oportunidade.", example = "ABERTA")
-        String status,
+        StatusOportunidade statusOportunidade,
 
         @Schema(description = "Data/hora de criação (ISO-8601 com offset).", example = "2026-02-01T10:15:30-03:00")
         OffsetDateTime criadoEm,
@@ -60,9 +59,16 @@ public record OportunidadeResponseDTO(
         @Schema(description = "Data/hora da última atualização (ISO-8601 com offset).", example = "2026-02-02T09:00:00-03:00")
         OffsetDateTime atualizadoEm,
 
-        @Schema(description = "Coordenadores autorizados a indicar.")
-        Set<UsuarioResponseDTO> coordenadores,
+        @Schema(description = "Perfil de pesos do matching.", example = "EQUILIBRADO")
+        PerfilPesos perfilPesos,
 
-        @Schema(description = "Requisitos estruturados da oportunidade.")
-        List<OportunidadeRequisitoDTO> requisitos
+        @Schema(description = "Requisitos estruturados da vaga.")
+        List<OportunidadeRequisitoDTO> requisitos,
+
+        @Schema(description = "Nome do responsável pela vaga na fábrica (gestor da área).",
+                example = "Gestor Fictício")
+        String responsavelNome,
+
+        @Schema(description = "E-mail do responsável pela vaga na fábrica.", example = "gestor@ficticio.test")
+        String responsavelEmail
 ) {}

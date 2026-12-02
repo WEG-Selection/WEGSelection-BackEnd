@@ -2,6 +2,9 @@ package com.example.WEG_Selection.auth.controller;
 
 import com.example.WEG_Selection.acesso.service.MatrizPermissoes;
 import com.example.WEG_Selection.auth.service.AuthService;
+import com.example.WEG_Selection.auth.service.LimiteTentativasLogin;
+import com.example.WEG_Selection.auth.service.RecuperacaoSenhaService;
+import com.example.WEG_Selection.auth.service.TokenRevogacaoService;
 import com.example.WEG_Selection.auth.service.JwtService;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
 import com.example.WEG_Selection.usuario.model.Usuario;
@@ -41,7 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = AuthController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@Import({AuthService.class, MatrizPermissoes.class})
+@Import({AuthService.class, LimiteTentativasLogin.class, MatrizPermissoes.class})
 class AuthControllerTest {
 
     private static final String EMAIL = "maria.souza@weg.net";
@@ -62,6 +65,12 @@ class AuthControllerTest {
 
     @MockitoBean
     private EscopoService escopoService;
+
+    @MockitoBean
+    private RecuperacaoSenhaService recuperacaoSenhaService;
+
+    @MockitoBean
+    private TokenRevogacaoService tokenRevogacaoService;
 
     private Usuario usuario(boolean ativo) {
         Usuario usuario = new Usuario();

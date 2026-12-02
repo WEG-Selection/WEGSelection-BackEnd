@@ -63,7 +63,7 @@ class TurmaSerializacaoTest {
                 .dataInicio(LocalDate.parse("2026-02-01"))
                 .dataFim(LocalDate.parse("2026-12-15"))
                 .status(Status.ATIVA)
-                .turno(Turno.MANHA_TARDE)
+                .turno(Turno.PRIMEIRO_TURNO)
                 .build();
 
         Page<TurmaResumo> pagina = new PageImpl<>(

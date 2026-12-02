@@ -36,7 +36,9 @@ class MatrizPermissoesTest {
                 Permissao.OPORTUNIDADE_VISUALIZAR,
                 Permissao.CANDIDATOS_VISUALIZAR,
                 Permissao.ENTREVISTA_VISUALIZAR,
-                Permissao.INDICADORES_VISUALIZAR
+                Permissao.INDICADORES_VISUALIZAR,
+                // Incluída pelo PR #336 (histórico do coordenador); falta na matriz da spec 000.
+                Permissao.HISTORICO_COORDENADOR
         );
 
         assertEquals(esperado, matriz.permissoesDe(Role.COORDENADOR));
