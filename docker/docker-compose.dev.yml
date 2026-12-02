@@ -20,7 +20,8 @@ name: weg-selection-dev
 
 services:
   # Banco local, restaurado do backup do repositório na primeira subida. Os scripts
-  # 01-04 ajustam o schema; o 05 troca os usuários por fictícios e põe a senha de demo.
+  # 01-04 ajustam o schema, o 05 tira tabelas/colunas sem uso e o 06 troca os usuários
+  # por fictícios e põe a senha de demo.
   db:
     image: postgres:18
     container_name: weg_dev_db
@@ -32,7 +33,8 @@ services:
       - ./initdb/02-ajustar-schema.sql:/docker-entrypoint-initdb.d/02-ajustar-schema.sql:ro
       - ./initdb/03-indices-unicos.sql:/docker-entrypoint-initdb.d/03-indices-unicos.sql:ro
       - ./initdb/04-normalizar-status-entrevista.sql:/docker-entrypoint-initdb.d/04-normalizar-status-entrevista.sql:ro
-      - ./dev/05-dados-desenvolvimento.sql:/docker-entrypoint-initdb.d/05-dados-desenvolvimento.sql:ro
+      - ../docs/sql/remover-estruturas-sem-uso.sql:/docker-entrypoint-initdb.d/05-remover-estruturas-sem-uso.sql:ro
+      - ./dev/06-dados-desenvolvimento.sql:/docker-entrypoint-initdb.d/06-dados-desenvolvimento.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U weg -d weg_selection"]
       interval: 5s
