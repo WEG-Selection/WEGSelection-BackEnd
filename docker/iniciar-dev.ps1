@@ -47,45 +47,67 @@ if (-not (DockerPronto)) {
 Write-Host '    Docker pronto.'
 
 # ------------------------------------------------------------------ 2. Portas
-Etapa 'Liberando as portas 3000, 8080 e 8025'
-foreach ($porta in $portas) {
-    $numero = $porta.Numero
+function Ocupantes([int]$numero) {
+    return @(Get-NetTCPConnection -LocalPort $numero -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -ExpandProperty OwningProcess -Unique)
+}
 
-    # Containers de outros projetos usando a porta (os deste ambiente o compose recria sozinho).
-    $deste = @(& docker ps -q --filter "publish=$numero" --filter "label=com.docker.compose.project=$projeto" 2>$null)
-    $containers = & docker ps --filter "publish=$numero" --format '{{.ID}} {{.Names}}' 2>$null
-    foreach ($linha in @($containers)) {
-        if ($linha -notmatch '^([0-9a-f]{12}) (\S+)$') { continue }
-        $id = $Matches[1]; $nome = $Matches[2]
-        if ($deste -contains $id) { continue }
-        Aviso "Porta $numero ocupada pelo container '$nome': parando."
-        & docker stop $id *> $null
-    }
+function Liberar-Portas {
+    # Este ambiente também desce: assim o compose não briga com os próprios containers
+    # antigos pela porta (os dados do banco ficam no volume e não se perdem).
+    & docker compose -f $compose down --remove-orphans *> $null
 
-    # Programas fora do Docker escutando na porta.
-    $donos = Get-NetTCPConnection -LocalPort $numero -State Listen -ErrorAction SilentlyContinue |
-        Select-Object -ExpandProperty OwningProcess -Unique
-    foreach ($processoId in @($donos)) {
-        if (-not $processoId) { continue }
-        $processo = Get-Process -Id $processoId -ErrorAction SilentlyContinue
-        if (-not $processo) { continue }
-        # Processos do próprio Docker repassam as portas dos containers deste ambiente.
-        if ($processo.ProcessName -match '^(com\.docker\.|docker|wslrelay|vpnkit)') { continue }
-        if ($processoId -le 4) {
-            Aviso "Porta $numero usada por um serviço do Windows (PID $processoId); não dá para encerrar daqui."
-            continue
+    foreach ($porta in $portas) {
+        $numero = $porta.Numero
+
+        # Qualquer container que ainda publique a porta.
+        $containers = & docker ps --filter "publish=$numero" --format '{{.ID}} {{.Names}}' 2>$null
+        foreach ($linha in @($containers)) {
+            if ($linha -notmatch '^([0-9a-f]{12}) (\S+)$') { continue }
+            Aviso "Porta $numero ocupada pelo container '$($Matches[2])': parando."
+            & docker stop $Matches[1] *> $null
         }
-        Aviso "Porta $numero ocupada por '$($processo.ProcessName)' (PID $processoId): encerrando."
-        Stop-Process -Id $processoId -Force -ErrorAction SilentlyContinue
+
+        # Programas fora do Docker escutando na porta (npm run dev, IntelliJ, outro servidor...).
+        foreach ($processoId in (Ocupantes $numero)) {
+            if (-not $processoId) { continue }
+            $processo = Get-Process -Id $processoId -ErrorAction SilentlyContinue
+            if (-not $processo) { continue }
+            # Processos do Docker só repassam portas de containers, que já foram parados acima.
+            if ($processo.ProcessName -match '^(com\.docker\.|docker|wslrelay|vpnkit)') { continue }
+            if ($processoId -le 4) {
+                Aviso "Porta $numero usada por um serviço do Windows (PID $processoId); não dá para encerrar daqui."
+                continue
+            }
+            Aviso "Porta $numero ocupada por '$($processo.ProcessName)' (PID $processoId): encerrando."
+            Stop-Process -Id $processoId -Force -ErrorAction SilentlyContinue
+        }
+
+        # Espera o Windows soltar a porta de verdade (até 30 s).
+        $limite = (Get-Date).AddSeconds(30)
+        while ((Ocupantes $numero).Count -gt 0 -and (Get-Date) -lt $limite) { Start-Sleep -Milliseconds 500 }
+        foreach ($processoId in (Ocupantes $numero)) {
+            $nome = (Get-Process -Id $processoId -ErrorAction SilentlyContinue).ProcessName
+            Aviso "Porta $numero ainda presa por '$nome' (PID $processoId)."
+        }
     }
 }
-Write-Host '    Portas livres.'
 
 # ------------------------------------------------------------------ 3. Subir
-Etapa 'Subindo banco, API, front-end e Mailpit (na primeira vez leva alguns minutos)'
+Etapa 'Baixando as imagens'
 & docker compose -f $compose pull --quiet frontend mailpit
-& docker compose -f $compose up -d --build
-if ($LASTEXITCODE -ne 0) { Falha 'O docker compose falhou. Veja as mensagens acima.' }
+
+$subiu = $false
+for ($tentativa = 1; $tentativa -le 3 -and -not $subiu; $tentativa++) {
+    Etapa "Liberando as portas 3000, 8080 e 8025 (tentativa $tentativa de 3)"
+    Liberar-Portas
+    Etapa 'Subindo banco, API, front-end e Mailpit (na primeira vez leva alguns minutos)'
+    & docker compose -f $compose up -d --build
+    if ($LASTEXITCODE -eq 0) { $subiu = $true } else { Aviso 'Não subiu; liberando as portas de novo...'; Start-Sleep -Seconds 5 }
+}
+if (-not $subiu) {
+    Falha 'O docker compose falhou 3 vezes. Feche programas que usem as portas 3000, 8080 ou 8025 (ou reinicie o Docker Desktop) e rode de novo.'
+}
 
 Etapa 'Esperando o sistema responder'
 $limite = (Get-Date).AddMinutes(5)

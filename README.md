@@ -210,11 +210,10 @@ WEG-Selection/
 │   ├── initdb/                  # Scripts que preparam o banco local
 │   └── iniciar-dev.ps1          # Libera as portas e sobe o ambiente (usado pelo iniciar.cmd)
 ├── iniciar.cmd               # Dois cliques: sobe o sistema completo local
-├── docs/                     # Decisões, DER e diagramas de processo
+├── docs/                     # DER, relatório de homologação e scripts SQL avulsos
 │   ├── der-v3-matching.pdf
-│   ├── fluxograma-processo.drawio
-│   ├── decisoes.md
-│   └── guia.md
+│   ├── homologacao/             # Plano, execução e evidências dos testes (não conformidades)
+│   └── sql/                     # Scripts para aplicar manualmente no banco (citados nas specs)
 ├── specs/                    # Especificações por funcionalidade (SDD) e contrato da API
 │   ├── 000-login-perfis-e-permissoes/
 │   ├── 001-aprendizes-e-turmas/
@@ -348,7 +347,7 @@ Na primeira vez leva alguns minutos (compila a API e restaura o banco). Depois, 
 | Autor do Processo | `autor@weg.dev` |
 | Gestão CTW | `gestao@weg.dev` |
 
-O banco é criado a partir de [`database/backup/weg_selection.backup`](database/backup/) e o script [`docker/dev/05-dados-desenvolvimento.sql`](docker/dev/05-dados-desenvolvimento.sql) troca os usuários por fictícios. Os e-mails do sistema (recuperação de senha, entrevista, aprovação…) **não saem do computador**: aparecem no Mailpit.
+O banco é criado a partir de [`database/backup/weg_selection.backup`](database/backup/) e o script [`docker/dev/06-dados-desenvolvimento.sql`](docker/dev/06-dados-desenvolvimento.sql) troca os usuários por fictícios. Os e-mails do sistema (recuperação de senha, entrevista, aprovação…) **não saem do computador**: aparecem no Mailpit.
 
 <details>
 <summary><b>Comandos úteis</b></summary>
