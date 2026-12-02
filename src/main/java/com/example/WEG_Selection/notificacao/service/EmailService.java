@@ -40,6 +40,7 @@ public class EmailService {
             Map.entry("banner_vaga_aprovada", "emails/images/banners/banner_vaga_aprovada.png"),
             Map.entry("banner_nova_oportunidade", "emails/images/banners/banner_nova_oportunidade.png"),
             Map.entry("banner_entrevista_agendada", "emails/images/banners/banner_entrevista_agendada.png"),
+            Map.entry("banner_vaga_reprovada", "emails/images/banners/banner-vaga-reprovada.jpg"),
             Map.entry("logo_rodape", "emails/images/rodape/logo-weg-selection-rodape.png"),
             Map.entry("logo_weg_selection", "emails/images/rodape/logo-weg-selection-rodape.png"),
             Map.entry("icon_file_text", "emails/images/icons-white/file-text.png"),
