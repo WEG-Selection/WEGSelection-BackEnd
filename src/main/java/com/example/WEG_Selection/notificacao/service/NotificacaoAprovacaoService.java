@@ -83,6 +83,8 @@ public class NotificacaoAprovacaoService {
                 : turma != null && turma.getDataInicio() != null
                 ? turma.getDataInicio().format(FORMATO_DATA)
                 : "A confirmar";
+        // Pedido da stakeholder: o e-mail diz para qual vaga o aprendiz foi selecionado.
+        String vaga = tituloDaVaga(indicacao.getOportunidadeId());
         String fabrica = unidade == null
                 ? "A confirmar"
                 : valorOuPadrao(unidade.getNome(), "A confirmar");
@@ -96,6 +98,7 @@ public class NotificacaoAprovacaoService {
 
         Map<String, ?> variaveis = Map.ofEntries(
                 Map.entry("nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz")),
+                Map.entry("vaga", vaga),
                 Map.entry("numeroCadastro", numeroCadastro),
                 Map.entry("turno", turno),
                 Map.entry("gestorArea", gestorArea),
@@ -159,12 +162,7 @@ public class NotificacaoAprovacaoService {
             return;
         }
 
-        String vaga = indicacao.getOportunidadeId() == null
-                ? "Programa de Aprendizagem WEG"
-                : oportunidadeRepository.findById(indicacao.getOportunidadeId())
-                .map(Oportunidade::getTitulo)
-                .filter(titulo -> titulo != null && !titulo.isBlank())
-                .orElse("Programa de Aprendizagem WEG");
+        String vaga = tituloDaVaga(indicacao.getOportunidadeId());
 
         Map<String, ?> variaveis = Map.of(
                 "nomeAprendiz", valorOuPadrao(aprendiz.getNomeCompleto(), "Aprendiz"),
@@ -195,4 +193,19 @@ public class NotificacaoAprovacaoService {
     }
 
 
+
+    /**
+     * Título da oportunidade da indicação, usado nos e-mails de resultado.
+     *
+     * @param oportunidadeId id da oportunidade (pode ser nulo)
+     * @return o título, ou "Programa de Aprendizagem WEG" se não houver
+     */
+    private String tituloDaVaga(Long oportunidadeId) {
+        return oportunidadeId == null
+                ? "Programa de Aprendizagem WEG"
+                : oportunidadeRepository.findById(oportunidadeId)
+                .map(Oportunidade::getTitulo)
+                .filter(titulo -> titulo != null && !titulo.isBlank())
+                .orElse("Programa de Aprendizagem WEG");
+    }
 }

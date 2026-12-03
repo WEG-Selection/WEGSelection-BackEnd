@@ -41,7 +41,9 @@ services:
       timeout: 5s
       retries: 30
 
-  # API construída a partir do código deste repositório.
+  # API construída a partir do código deste repositório (Dockerfile da raiz). O
+  # healthcheck vem do Dockerfile: o container fica "healthy" quando /actuator/health
+  # responde UP (API no ar e banco conectado).
   backend:
     build:
       context: ..
@@ -61,8 +63,10 @@ services:
   frontend:
     image: miguelsebastiana/weg-frontend:latest
     container_name: weg_dev_front
+    # Só sobe quando a API já responde, para o login não falhar logo no começo.
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     environment:
       NODE_ENV: production
       API_URL: http://backend:8080

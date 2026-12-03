@@ -10,12 +10,14 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- E-mails e nomes fictícios por perfil: coordenador1@weg.dev, coordenador2@weg.dev...
+-- E-mails e nomes fictícios por perfil. Coordenadores são sempre numerados
+-- (coordenador1@weg.dev, coordenador2@weg.dev...). Nos outros perfis o primeiro fica sem
+-- número (autor@weg.dev, gestao@weg.dev) e os seguintes ganham 2, 3... (autor2@weg.dev),
+-- para o login de exemplo valer em qualquer backup, tenha ele um ou vários usuários.
 -- O administrador continua admin.dev@weg.net (o perfil dev do Spring cuida dele).
 WITH numerados AS (
     SELECT id, role,
-           row_number() OVER (PARTITION BY role ORDER BY id) AS n,
-           count(*) OVER (PARTITION BY role) AS total
+           row_number() OVER (PARTITION BY role ORDER BY id) AS n
     FROM weg_selection.usuario
     WHERE email <> 'admin.dev@weg.net'
 )
@@ -25,7 +27,7 @@ SET email = CASE n.role
                 WHEN 'AUTOR_PROCESSO' THEN 'autor'
                 WHEN 'GESTAO_CTW'     THEN 'gestao'
                 ELSE 'admin'
-            END || CASE WHEN n.total > 1 OR n.role = 'COORDENADOR' THEN n.n::text ELSE '' END || '@weg.dev',
+            END || CASE WHEN n.role = 'COORDENADOR' OR n.n > 1 THEN n.n::text ELSE '' END || '@weg.dev',
     nome  = CASE n.role
                 WHEN 'COORDENADOR'    THEN 'Coordenador(a) Fictício(a) '
                 WHEN 'AUTOR_PROCESSO' THEN 'Autor(a) do Processo Fictício(a) '

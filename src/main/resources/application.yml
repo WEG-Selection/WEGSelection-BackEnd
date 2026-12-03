@@ -1,6 +1,7 @@
 # ============================================================================
 # Configuracao do WEG Selection.
-# Schema unico: weg_selection. Migracoes versionadas via Flyway (db/migration).
+# Schema unico: weg_selection. O projeto nao usa Flyway: as mudancas de banco ficam
+# em docs/sql/ e sao aplicadas manualmente no Neon (o ambiente Docker usa docker/initdb/).
 # O JPA apenas VALIDA o schema (ddl-auto=validate); nunca o altera em runtime.
 # Acesso por permissao do perfil; matching por criterios, sem IA.
 # ============================================================================
@@ -33,7 +34,8 @@ spring:
     # Sem open-in-view: o carregamento lazy fica restrito ao limite transacional,
     # evitando N+1 acidental na serializacao.
     open-in-view: false
-    # validate: o schema e responsabilidade do Flyway; o Hibernate so confere.
+    # validate: o Hibernate so confere se as tabelas batem com as entidades; quem muda o
+    # schema sao os scripts de docs/sql/.
     hibernate:
       ddl-auto: validate
     properties:
@@ -85,9 +87,27 @@ weg-selection:
         email: ${RECEPCAO_EMAIL_2:}
 
 # Documentação OpenAPI/Swagger (NC-20): ligada por padrão para desenvolvimento; a stack de
-# produção (docker/docker-compose.yml) desliga com SWAGGER_HABILITADO=false.
+# produção (docker/docker-compose.prod.yml) desliga com SWAGGER_HABILITADO=false.
 springdoc:
   api-docs:
     enabled: ${SWAGGER_HABILITADO:true}
   swagger-ui:
     enabled: ${SWAGGER_HABILITADO:true}
+
+# Actuator: só o /actuator/health fica exposto (healthcheck do Docker). Ele responde só
+# UP/DOWN, sem detalhes internos. Os probes liveness/readiness ficam em
+# /actuator/health/liveness e /actuator/health/readiness. O health do e-mail fica
+# desligado: o SMTP fora do ar não deve derrubar a API.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false

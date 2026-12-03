@@ -1,0 +1,39 @@
+# =============================================================================
+# WEG Selection: API em PRODUÇÃO (imagem do Docker Hub ligada ao banco Neon)
+#
+# Na raiz do repositório, com o docker/.env preenchido (fora do Git, veja o
+# docker/.env.example):
+#   docker compose -f docker/docker-compose.prod.yml up -d
+#
+#   http://localhost:8080/api/v1            API
+#   http://localhost:8080/actuator/health   saúde da API e do banco (UP/DOWN)
+#
+# Sobe só a API: o banco é o Neon e o front-end é publicado à parte. Sem perfil
+# dev, sem Swagger e sem nenhum segredo neste arquivo (tudo vem do docker/.env).
+# Para o ambiente local completo, use o docker-compose.dev.yml (README).
+# =============================================================================
+name: weg-selection-prod
+
+services:
+  backend:
+    image: miguelsebastiana/weg-backend:latest
+    container_name: weg_prod_api
+    # Banco, JWT_SECRET e e-mail; o arquivo não vai para o Git.
+    env_file: .env
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ""
+      SWAGGER_HABILITADO: "false"
+    ports:
+      - "${PORTA_API:-8080}:8080"
+    volumes:
+      # Fotos de perfil: ficam fora do container e sobrevivem a atualizações da imagem.
+      - weg_prod_uploads:/app/uploads
+    # Volta sozinha se cair (inclusive pelo ExitOnOutOfMemoryError do Dockerfile).
+    restart: unless-stopped
+    # Limite de memória do container; a JVM usa até 75% disso (MaxRAMPercentage).
+    mem_limit: 1g
+    # O healthcheck vem do Dockerfile (/actuator/health).
+
+volumes:
+  weg_prod_uploads:
