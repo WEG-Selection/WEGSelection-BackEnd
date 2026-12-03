@@ -181,7 +181,7 @@ Para alterar o código, rode a API pelo Maven (ou pelo IntelliJ) ligada ao banco
 
 Para usar a interface junto, rode o front pelo Node seguindo o [WEGSelection-Frontend](https://github.com/WEG-Selection/WEGSelection-Frontend), apontando para a API na porta 8181.
 
-Comandos:
+Comandos (no PowerShell do Windows, troque `./mvnw` por `.\mvnw.cmd`):
 
 | Comando | O que faz |
 |---|---|
@@ -190,7 +190,7 @@ Comandos:
 | `./mvnw test -Pnao-conformidades` | Roda só os testes que reproduzem não conformidades abertas (falham de propósito) |
 | `docker build -t weg-selection-backend .` | Gera a imagem Docker da API localmente |
 
-São 85 classes de teste e cerca de 500 testes: unitários dos services (Mockito), contrato dos controllers e integração com H2, incluindo cenários de concorrência. O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda a cada push ou pull request para `main` e `develop`.
+São 85 classes de teste e 619 casos executados: unitários dos services (Mockito), contrato dos controllers e integração com H2, incluindo cenários de concorrência. O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda a cada push ou pull request para `main` e `develop`.
 
 **Fluxo de trabalho da equipe:**
 
@@ -340,6 +340,7 @@ docker push miguelsebastiana/weg-backend:latest
 - **O login responde 429:** foram 5 tentativas erradas com o mesmo e-mail. Espere 15 minutos ou reinicie a API.
 - **Logado, mas tudo responde 401:** o navegador guardou um token de outro ambiente (por exemplo, do Neon). Saia e faça login de novo.
 - **A API não sobe pelo Maven e reclama de `JWT_SECRET` ou do banco:** as variáveis do `docker/.env` não foram carregadas. Veja o passo 3 de [Desenvolvimento](#4-desenvolvimento).
+- **Registrar o resultado da entrevista pela API (Swagger ou curl) responde 409:** envie também `registradoPorId` com o id do usuário logado (está em `GET /auth/me`). O site já faz isso sozinho.
 - **O e-mail não chega:** no Docker, ele aparece no Mailpit (http://localhost:8025). Fora do Docker, confira `MAIL_USERNAME` e `MAIL_PASSWORD`.
 
 ## 10. Equipe
