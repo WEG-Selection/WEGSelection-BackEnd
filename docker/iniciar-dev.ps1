@@ -10,6 +10,21 @@
          ou: powershell -ExecutionPolicy Bypass -File docker\iniciar-dev.ps1
 #>
 $ErrorActionPreference = 'Continue'
+
+# Em alguns PCs o PATH não tem as pastas do Windows, do PowerShell ou do Docker, e aí
+# "docker" não é reconhecido. Completa o PATH só para este processo (não muda nada no PC).
+$pastasNecessarias = @(
+    (Join-Path $env:SystemRoot 'System32'),
+    $env:SystemRoot,
+    (Join-Path $env:SystemRoot 'System32\Wbem'),
+    (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0'),
+    (Join-Path $env:ProgramFiles 'Docker\Docker\resources\bin')
+)
+$pastasAtuais = @("$env:PATH" -split ';' | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') })
+foreach ($pasta in $pastasNecessarias) {
+    if ((Test-Path $pasta) -and ($pastasAtuais -notcontains $pasta.TrimEnd('\'))) { $env:PATH = "$pasta;$env:PATH" }
+}
+
 $raiz = Split-Path -Parent $PSScriptRoot
 $compose = Join-Path $PSScriptRoot 'docker-compose.dev.yml'
 $projeto = 'weg-selection-dev'
