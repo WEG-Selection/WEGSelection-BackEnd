@@ -26,25 +26,38 @@ O sistema é dividido em dois repositórios:
 
 ## 1. Rodar o sistema completo (Docker)
 
-É o jeito recomendado para usar ou testar o sistema. Sobe o banco PostgreSQL, a API, o front-end e uma caixa de e-mail de teste de uma vez. **Não precisa de Java, Node nem de nenhuma senha**, só do [Git](https://git-scm.com/) e do [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+É o jeito recomendado para usar ou testar o sistema. Sobe o banco PostgreSQL, a API, o front-end e uma caixa de e-mail de teste de uma vez. **Não precisa de Java, Node nem de nenhuma senha**, só do [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado. **Não precisa baixar o repositório do front:** ele já vem pronto como imagem do Docker Hub.
 
-1. Clone o repositório:
+### Jeito mais fácil (Windows): `iniciar.cmd`
 
-   ```bash
-   git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
-   cd WEGSelection-BackEnd
-   ```
-
-2. Suba o sistema:
-
-   - **No Windows:** dê dois cliques em **`iniciar.cmd`**. Ele abre o Docker Desktop se estiver fechado, libera as portas 3000, 8080 e 8025, sobe tudo e abre o navegador quando o sistema estiver pronto.
-   - **Em qualquer sistema:**
+1. Baixe este repositório de um destes jeitos:
+   - **Com Git:**
 
      ```bash
-     docker compose -f docker/docker-compose.dev.yml up -d --build
+     git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
      ```
 
-3. Na primeira vez leva alguns minutos (a API é compilada e o banco é restaurado). Depois, abra **http://localhost:3000**.
+   - **Sem Git:** nesta página do GitHub, clique em **Code > Download ZIP** e extraia o arquivo (botão direito > **Extrair tudo...**).
+
+2. Abra a pasta `WEGSelection-BackEnd` e dê **dois cliques em `iniciar.cmd`**. Ele faz tudo sozinho:
+   - abre o Docker Desktop, se estiver fechado;
+   - libera as portas 3000, 8080 e 8025, parando o que estiver nelas;
+   - sobe o banco, a API, o front-end e o Mailpit;
+   - abre o navegador quando o sistema estiver pronto.
+
+3. Na primeira vez leva alguns minutos (a API é compilada e o banco é restaurado). Depois, entre com um dos [usuários de teste](#2-usuários-de-teste).
+
+### Pelo terminal (qualquer sistema)
+
+```bash
+git clone https://github.com/WEG-Selection/WEGSelection-BackEnd.git
+cd WEGSelection-BackEnd
+docker compose -f docker/docker-compose.dev.yml up -d --build
+```
+
+Aguarde alguns minutos e abra **http://localhost:3000**. Por esse caminho, as portas não são liberadas automaticamente (veja [Porta ocupada](#porta-ocupada)).
+
+### Endereços
 
 | Serviço | Endereço no seu computador |
 |---|---|
