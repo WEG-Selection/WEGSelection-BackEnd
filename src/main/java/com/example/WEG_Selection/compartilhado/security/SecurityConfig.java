@@ -48,6 +48,15 @@ public class SecurityConfig {
     };
 
     /**
+     * Health check do Actuator, usado pelo {@code HEALTHCHECK} do Dockerfile e pelo compose.
+     * Responde só {@code UP}/{@code DOWN}, sem detalhes ({@code show-details: never}).
+     */
+    private static final String[] SAUDE = {
+            "/actuator/health",
+            "/actuator/health/**"
+    };
+
+    /**
      * Define a cadeia de segurança stateless, as rotas públicas e os tratamentos de
      * {@code 401}/{@code 403} no formato {@code application/problem+json}, registrando o
      * filtro JWT antes da autenticação por usuário e senha.
@@ -86,6 +95,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(autorizacao -> autorizacao
                         .requestMatchers(HttpMethod.POST, AUTH_PUBLICA).permitAll()
                         .requestMatchers(DOCUMENTACAO).permitAll()
+                        .requestMatchers(HttpMethod.GET, SAUDE).permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(excecoes -> excecoes

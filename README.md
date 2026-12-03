@@ -64,6 +64,7 @@ Aguarde alguns minutos e abra **http://localhost:3000**. Por esse caminho, as po
 | Aplicação (front-end) | http://localhost:3000 |
 | API | http://localhost:8080/api/v1 |
 | Swagger UI (documentação da API) | http://localhost:8080/swagger-ui.html |
+| Saúde da API e do banco (`UP`/`DOWN`) | http://localhost:8080/actuator/health |
 | Mailpit (e-mails enviados pelo sistema) | http://localhost:8025 |
 
 O banco local é criado a partir do backup [`database/backup/weg_selection.backup`](database/backup/) e preparado pelos scripts de [`docker/initdb/`](docker/initdb/) e [`docker/dev/`](docker/dev/). A configuração fica em [`docker/.env.dev`](docker/.env.dev), com valores que só valem para esse banco local e descartável. Os e-mails do sistema **não saem do computador**: aparecem no Mailpit.
@@ -91,7 +92,7 @@ Trocar essas portas não exige mudança no código: entre os containers, o front
 
 ### Imagens
 
-A API é compilada a partir deste repositório a cada subida (`--build`). O front-end vem da imagem [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) no Docker Hub. Para publicar uma versão nova do front, na pasta `weg-selection-frontend` do repositório do front:
+A API é compilada a partir deste repositório a cada subida (`--build`), pelo [`Dockerfile`](Dockerfile) da raiz (detalhes em [Containerização](#containerização)). O front-end só sobe quando a API está *healthy*, ou seja, quando ela já responde e está conectada ao banco. O front-end vem da imagem [`miguelsebastiana/weg-frontend`](https://hub.docker.com/r/miguelsebastiana/weg-frontend) no Docker Hub. Para publicar uma versão nova do front, na pasta `weg-selection-frontend` do repositório do front:
 
 ```bash
 docker build -t miguelsebastiana/weg-frontend:latest .
@@ -273,8 +274,35 @@ Outras pastas do repositório:
 |---|---|
 | [`specs/`](specs/) | Especificações por funcionalidade (000 a 007) e o contrato da API |
 | [`docs/`](docs/) | DER, relatório de homologação e scripts SQL para aplicar manualmente |
-| [`docker/`](docker/) | Ambiente Docker de desenvolvimento, scripts do banco local e `iniciar-dev.ps1` |
+| [`docker/`](docker/) | Compose de desenvolvimento e de produção, scripts do banco local e `iniciar-dev.ps1` |
 | [`database/backup/`](database/backup/) | Backup usado para criar o banco local |
+
+### Como as camadas funcionam
+
+| Camada | Faz | Não faz |
+|---|---|---|
+| **Controller** | Recebe o HTTP, valida a entrada (`@Valid`), confere a **permissão** (`@PreAuthorize`) e devolve DTO com o status HTTP certo (por exemplo, `201` na criação) | Regra de negócio |
+| **Service** | Regras de negócio, transições de status, **escopo dos dados** e transações (`@Transactional`, `readOnly` nas leituras) | Montar resposta HTTP |
+| **Mapper** | Converte entidade em DTO (classes `@Component`, sem MapStruct) | Acessar o banco |
+| **Repository** | Consultas com Spring Data JPA; `JOIN FETCH`/`@EntityGraph` onde a tela precisa das associações (evita N+1) | Regra de negócio |
+| **Model** | Entidades JPA (relações `LAZY`, enums gravados como texto) | Ser devolvida pela API |
+
+A autorização acontece em **duas etapas**:
+
+1. **Permissão, no Controller:** cada rota tem `@PreAuthorize("hasAuthority('...')")`. O perfil do usuário vira uma lista de permissões na [`MatrizPermissoes`](src/main/java/com/example/WEG_Selection/acesso/service/MatrizPermissoes.java), a fonte única dessa regra.
+2. **Escopo, no Service:** o [`EscopoService`](src/main/java/com/example/WEG_Selection/compartilhado/escopo/service/EscopoService.java) confere se aquele dado é do usuário. Por exemplo, o coordenador só acessa aprendizes das turmas dele. Fora do escopo, a resposta é `403`.
+
+Outras decisões:
+
+- **Erros** são tratados num só lugar ([`GlobalHandlerException`](src/main/java/com/example/WEG_Selection/compartilhado/exception/GlobalHandlerException.java)), que devolve `ProblemDetail` (`application/problem+json`, RFC 9457) sem stack trace.
+- **`open-in-view: false`:** todo carregamento do banco acontece dentro da transação do Service.
+- **Banco sem Flyway:** o schema muda por scripts em [`docs/sql/`](docs/sql/), aplicados manualmente no Neon. O Hibernate roda com `ddl-auto=validate` e só confere se as entidades batem com as tabelas. No Docker local, o banco vem do backup e dos scripts de [`docker/initdb/`](docker/initdb/).
+- **Testes** com JUnit 5, Mockito, MockMvc e H2 (perfil `test`, sem Testcontainers). O `./mvnw verify` falha se a cobertura de linhas ficar abaixo de 50% (JaCoCo).
+
+**Limitações conhecidas:**
+
+- As regras de camadas são seguidas por convenção e revisão de código. Ainda não há teste automático de arquitetura (ArchUnit).
+- Os módulos **não são isolados**: alguns Services leem repositórios de outros módulos. É um monólito organizado por funcionalidade, não um monólito modular com contratos entre módulos. O caso mais visível é o painel do administrador ([`AdminDashboardService`](src/main/java/com/example/WEG_Selection/admin/service/AdminDashboardService.java)), que lê sete repositórios e faz parte dos cálculos em memória.
 
 ## 7. API
 
@@ -286,7 +314,7 @@ O login (`POST /auth/login`) recebe o e-mail em `email` e a senha em `senha`:
 { "email": "admin.dev@weg.net", "senha": "Dev@2026" }
 ```
 
-Se der certo (200), a resposta traz o `token` (JWT, válido por 60 minutos). As demais rotas exigem o token no cabeçalho `Authorization: Bearer <token>`. Para testar pelo Swagger, faça o login, copie o `token`, clique em **Authorize** e cole.
+Se der certo (200), a resposta traz o `token` (JWT, válido por 60 minutos). As demais rotas exigem o token no cabeçalho `Authorization: Bearer <token>`, exceto o `GET /actuator/health` (fora do `/api/v1`), que é público e responde só `UP` ou `DOWN`. Para testar pelo Swagger, faça o login, copie o `token`, clique em **Authorize** e cole.
 
 | Método | Rota | Descrição |
 |---|---|---|
@@ -335,13 +363,40 @@ Em produção, a API usa o PostgreSQL do **Neon** (schema `weg_selection`) com `
 - `SWAGGER_HABILITADO=false`.
 - **Não** ativar o perfil `dev`.
 
-Mudanças de banco ficam em [`docs/sql/`](docs/sql/) e são aplicadas manualmente no Neon. Antes de rodar qualquer script, crie um branch de backup no painel do Neon (*Branches > Create branch*).
+Mudanças de banco ficam em [`docs/sql/`](docs/sql/) e são aplicadas manualmente no Neon (o projeto não usa Flyway). Antes de rodar qualquer script, crie um branch de backup no painel do Neon (*Branches > Create branch*).
 
-A imagem da API também é publicada no Docker Hub ([`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend)):
+### Containerização
+
+O [`Dockerfile`](Dockerfile) gera a imagem de produção da API:
+
+| O quê | Como |
+|---|---|
+| **Build multi-stage** | O 1º estágio compila com Maven + JDK 21. O 2º leva só o JRE 21, sem Maven nem código-fonte. |
+| **Camadas do Spring Boot** | O JAR é separado em dependências, loader e código (`-Djarmode=tools extract --layers`). Mudar só o código não refaz a camada das dependências. |
+| **Usuário sem privilégios** | O processo roda como o usuário `weg` (uid 1001), nunca como `root`. |
+| **Memória da JVM** | `-XX:MaxRAMPercentage=75.0`: a JVM usa até 75% do limite de memória do container. Com `-XX:+ExitOnOutOfMemoryError`, ela encerra em vez de travar. Dá para trocar com a variável `JAVA_TOOL_OPTIONS`. |
+| **Healthcheck** | O Docker consulta `/actuator/health` a cada 15 s. O container só fica `healthy` quando a API responde e o banco está conectado. |
+| **Sem segredos na imagem** | Banco, `JWT_SECRET` e e-mail chegam por variável de ambiente. O [`.dockerignore`](.dockerignore) deixa de fora `.env`, `.git`, fotos, backups e documentos. |
+
+Os dois arquivos de compose:
+
+| Arquivo | Para quê |
+|---|---|
+| [`docker/docker-compose.dev.yml`](docker/docker-compose.dev.yml) | Sistema completo local: banco, API (build do código), front e Mailpit, sem senha real |
+| [`docker/docker-compose.prod.yml`](docker/docker-compose.prod.yml) | Só a API, com a imagem do Docker Hub ligada ao Neon. Lê o `docker/.env`, desliga o Swagger, guarda as fotos num volume, reinicia sozinha se cair e limita a memória a 1 GB. |
+
+Para gerar e publicar a imagem no Docker Hub ([`miguelsebastiana/weg-backend`](https://hub.docker.com/r/miguelsebastiana/weg-backend)):
 
 ```bash
 docker build -t miguelsebastiana/weg-backend:latest .
 docker push miguelsebastiana/weg-backend:latest
+```
+
+Para subir a API de produção (com o `docker/.env` preenchido):
+
+```bash
+docker compose -f docker/docker-compose.prod.yml up -d
+docker compose -f docker/docker-compose.prod.yml ps      # a coluna STATUS mostra (healthy)
 ```
 
 ## 9. Problemas comuns

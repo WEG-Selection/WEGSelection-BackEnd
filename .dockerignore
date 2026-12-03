@@ -12,6 +12,9 @@ docker
 docs
 specs
 evidencias-*
+.opencode
+opencode.json
+*.ps1
 *.md
 *.cmd
 mvnw
