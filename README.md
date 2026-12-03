@@ -79,7 +79,9 @@ docker compose -f docker/docker-compose.dev.yml down -v           # parar e apag
 
 ### Porta ocupada
 
-O `iniciar.cmd` resolve sozinho: ele para os containers e encerra os programas que estiverem usando as portas 3000, 8080 ou 8025 antes de subir o sistema.
+O `iniciar.cmd` resolve sozinho: ele para os containers e tenta encerrar os programas que estiverem usando as portas 3000, 8080 ou 8025 antes de subir o sistema.
+
+Algumas portas não podem ser liberadas: um serviço do Windows (o **Grafana**, por exemplo, usa a 3000), um programa de outro usuário quando falta permissão de administrador, ou uma porta reservada pelo Windows. Nesses casos o `iniciar.cmd` usa **a próxima porta livre** (por exemplo, `http://localhost:3001`), avisa na janela qual porta escolheu e abre o navegador no endereço certo. Ele não encerra nem desinstala nada que você precise.
 
 Pelo `docker compose`, dá para escolher outras portas com as variáveis `PORTA_FRONT`, `PORTA_API` e `PORTA_EMAIL`:
 
