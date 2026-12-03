@@ -88,6 +88,10 @@ class NotificacaoAprovacaoServiceTest {
         ArgumentCaptor<Map<String, Object>> variaveis = ArgumentCaptor.forClass(Map.class);
         verify(emailService).enviarEmailHtml(eq(List.of(EMAIL_APRENDIZ)), eq(List.of(EMAIL_COORDENADOR)),
                 anyString(), eq("aprendiz-aprovado.html"), variaveis.capture());
-        new EmailTemplateService().renderizar("aprendiz-aprovado.html", variaveis.getValue());
+        // O e-mail informa para qual vaga o aprendiz foi selecionado.
+        assertThat(variaveis.getValue()).containsEntry("vaga", "Técnico Fictício");
+
+        String html = new EmailTemplateService().renderizar("aprendiz-aprovado.html", variaveis.getValue());
+        assertThat(html).contains("Técnico Fictício").doesNotContain("{{");
     }
 }
