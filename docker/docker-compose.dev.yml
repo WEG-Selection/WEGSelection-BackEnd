@@ -56,6 +56,11 @@ services:
       - "${PORTA_API:-8080}:8080"
     environment:
       SERVER_PORT: 8080
+      # Logs estruturados (JSON no padrão ECS - Elastic Common Schema): cada linha do
+      # "docker compose logs backend" vira um objeto com data, nível, classe, thread e
+      # mensagem, pronto para ferramentas de observabilidade (Elastic, Grafana Loki...).
+      # Para voltar ao texto comum, apague esta linha.
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ecs
 
   # Front-end publicado no Docker Hub (o código fica no repositório WEGSelection-Frontend).
   frontend:
