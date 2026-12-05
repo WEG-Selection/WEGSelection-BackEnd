@@ -942,6 +942,72 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /aprendizes/proximos-formatura:
+    get:
+      tags:
+      - Aprendizes e turmas
+      summary: Aprendizes a até 120 dias da formatura, com situação no processo
+      operationId: get_aprendizes_proximos_formatura
+      x-permission: APRENDIZ_VISUALIZAR
+      x-spec: '008'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: integer, format: int64}
+                    matricula: {type: string}
+                    nome: {type: string}
+                    cursoId: {type: integer, format: int64}
+                    curso: {type: string}
+                    turma: {type: string}
+                    dataFormatura: {type: string, format: date}
+                    diasParaFormatura: {type: integer}
+                    situacao:
+                      type: string
+                      enum: [SELECIONADO, EM_ENTREVISTA, INDICADO, NAO_SELECIONADO, DISPONIVEL]
+                    entrevistasPendentes: {type: integer}
+                    areasInteresse:
+                      type: array
+                      items: {type: string}
+                    competencias:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          nome: {type: string}
+                          quantidade: {type: integer}
+                    historico:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          indicacaoId: {type: integer, format: int64}
+                          oportunidadeId: {type: integer, format: int64}
+                          oportunidade: {type: string}
+                          area: {type: string}
+                          statusIndicacao: {type: string}
+                          indicadaEm: {type: string, format: date-time}
+                          entrevistaId: {type: integer, format: int64}
+                          entrevistaDataHora: {type: string, format: date-time}
+                          entrevistaStatus: {type: string}
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /aprendizes/{id}:
     get:
       tags:
@@ -2093,7 +2159,7 @@ paths:
         in: query
         schema:
           type: string
-          enum: [AGENDADA, APROVADO, REPROVADO]
+          enum: [AGENDADA, APROVADO, REPROVADO, CANCELADA]
       - name: page
         in: query
         schema:

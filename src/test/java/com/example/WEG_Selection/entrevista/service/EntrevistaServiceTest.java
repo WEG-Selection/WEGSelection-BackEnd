@@ -11,6 +11,7 @@ import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaReposi
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.indicacao.service.AnulacaoProcessosService;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
 import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
@@ -53,6 +54,7 @@ class EntrevistaServiceTest {
     private NotificacaoService notificacaoService;
     private OportunidadeRepository oportunidadeRepository;
     private EntrevistaService entrevistaService;
+    private AnulacaoProcessosService anulacaoProcessosService;
 
     @BeforeEach
     void setUp() {
@@ -63,6 +65,7 @@ class EntrevistaServiceTest {
         EntrevistaMapper entrevistaMapper = mock(EntrevistaMapper.class);
         notificacaoService = mock(NotificacaoService.class);
         oportunidadeRepository = mock(OportunidadeRepository.class);
+        anulacaoProcessosService = mock(AnulacaoProcessosService.class);
 
         entrevistaService = new EntrevistaService(
                 entrevistaRepository,
@@ -71,7 +74,8 @@ class EntrevistaServiceTest {
                 usuarioRepository,
                 entrevistaMapper,
                 notificacaoService,
-                oportunidadeRepository
+                oportunidadeRepository,
+                anulacaoProcessosService
         );
     }
 
@@ -110,6 +114,28 @@ class EntrevistaServiceTest {
         assertEquals(StatusEntrevista.APROVADO, captor.getValue().getStatus());
         verify(notificacaoService).notificarAprendizAprovado(INDICACAO_ID);
         verify(notificacaoService, never()).notificarAprendizReprovado(INDICACAO_ID);
+    }
+
+    @Test
+    void rf16_a7_aprovado_anula_os_outros_processos_do_aprendiz() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("APROVADO", "Bom desempenho.", null));
+
+        verify(anulacaoProcessosService).anularOutrosProcessos(indicacao, null);
+    }
+
+    @Test
+    void rf16_a7_reprovado_nao_anula_outros_processos() {
+        Indicacao indicacao = indicacao(StatusIndicacao.EM_ENTREVISTA);
+        prepararRegistroDeResultado(indicacao);
+
+        entrevistaService.registrarResultado(ENTREVISTA_ID,
+                new ResultadoEntrevistaRequestDTO("REPROVADO", null, null));
+
+        verify(anulacaoProcessosService, never()).anularOutrosProcessos(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
     }
 
     private Oportunidade oportunidadeComVagas(int vagas) {

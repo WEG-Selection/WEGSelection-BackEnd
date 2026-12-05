@@ -15,6 +15,7 @@ import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaReposi
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.indicacao.service.AnulacaoProcessosService;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.model.Oportunidade;
 import com.example.WEG_Selection.oportunidade.model.enums.StatusOportunidade;
@@ -34,7 +35,10 @@ import java.time.OffsetDateTime;
  * O agendamento notifica os envolvidos; o resultado marca a entrevista como concluída e
  * avisa o aprendiz por e-mail quando ele é aprovado ou reprovado.
  *
- * <p>Atende RF16-A1, RF16-A2 e RF16-A3
+ * <p>O aprendiz pode ter entrevistas simultâneas em vagas diferentes (RF16-A6); quando é
+ * selecionado em uma, os outros processos em aberto dele são anulados (RF16-A7).</p>
+ *
+ * <p>Atende RF16-A1, RF16-A2, RF16-A3, RF16-A6 e RF16-A7
  * (specs/005-indicacoes-entrevistas-alocacao).</p>
  */
 @Service
@@ -48,6 +52,7 @@ public class EntrevistaService {
     private final EntrevistaMapper entrevistaMapper;
     private final NotificacaoService notificacaoService;
     private final OportunidadeRepository oportunidadeRepository;
+    private final AnulacaoProcessosService anulacaoProcessosService;
 
     /**
      * Lista entrevistas de forma paginada, convertendo cada entidade no DTO de saída.
@@ -134,17 +139,14 @@ public class EntrevistaService {
     }
 
     /**
-     * Regras entre oportunidades para agendar uma entrevista:
-     * <ul>
-     *   <li>um aprendiz só pode ter uma vaga: já aprovado em outra oportunidade, não é
-     *       entrevistado de novo;</li>
-     *   <li>uma entrevista por vez: com outra indicação {@code EM_ENTREVISTA} (entrevista
-     *       ainda sem resultado), a nova só pode ser agendada depois do resultado.</li>
-     * </ul>
-     * Ser indicado para várias oportunidades ao mesmo tempo continua permitido.
+     * Regra entre oportunidades para agendar uma entrevista: um aprendiz só pode ter uma
+     * vaga, então quem já foi aprovado em outra oportunidade não é entrevistado de novo.
+     *
+     * <p>Entrevistas simultâneas em vagas diferentes são permitidas (RF16-A6): outra
+     * entrevista ainda sem resultado não impede o agendamento.</p>
      *
      * @param indicacao indicação que está recebendo a entrevista
-     * @throws ConflitoException se alguma das regras for violada (409)
+     * @throws ConflitoException se o aprendiz já foi aprovado em outra vaga (409)
      */
     private void exigirAprendizLivreParaEntrevista(Indicacao indicacao) {
         if (indicacao.getAprendiz() == null || indicacao.getAprendiz().getId() == null) {
@@ -156,12 +158,6 @@ public class EntrevistaService {
         if (indicacaoRepository.existsByAprendizIdAndStatus(aprendizId, StatusIndicacao.APROVADA)) {
             throw new ConflitoException(
                     "O aprendiz " + nome + " já foi aprovado em outra vaga e não pode ter nova entrevista.");
-        }
-        if (indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(
-                aprendizId, StatusIndicacao.EM_ENTREVISTA, indicacao.getId())) {
-            throw new ConflitoException(
-                    "O aprendiz " + nome + " tem uma entrevista de outra vaga aguardando resultado. "
-                            + "Agende esta entrevista depois do resultado.");
         }
     }
 
@@ -221,7 +217,9 @@ public class EntrevistaService {
      * Registra o resultado da entrevista, preenchendo a data de registro, mudando seu status
      * para {@code APROVADO} ou {@code REPROVADO} e atualizando a indicação conforme RF16-A3:
      * {@code APROVADO} → {@code APROVADA}, {@code REPROVADO} → {@code REPROVADA} e
-     * {@code PENDENTE} mantém a indicação como está.
+     * {@code PENDENTE} mantém a indicação como está. Com {@code APROVADO}, as outras
+     * indicações em aberto do aprendiz são anuladas e as entrevistas agendadas delas
+     * canceladas (RF16-A7).
      *
      * @param entrevistaId identificador da entrevista
      * @param request      resultado e observação
@@ -270,6 +268,7 @@ public class EntrevistaService {
         atualizarStatusIndicacao(entrevista.getIndicacao(), resultadoNormalizado);
         if ("APROVADO".equals(resultadoNormalizado)) {
             finalizarOportunidadeSeVagasPreenchidas(entrevista.getIndicacao());
+            anulacaoProcessosService.anularOutrosProcessos(entrevista.getIndicacao(), registradoPor);
         }
         notificarResultado(entrevista.getIndicacao(), resultadoNormalizado);
 

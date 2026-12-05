@@ -1,6 +1,6 @@
 -- Roda depois da restauração do backup (01), no banco local do Docker. Mesmo script de docs/sql/normalizar_status_entrevista_enum.sql.
 -- Normaliza entrevista.status para o enum fechado StatusEntrevista (RF16-A2, spec 005):
--- AGENDADA, APROVADO ou REPROVADO.
+-- AGENDADA, APROVADO, REPROVADO ou CANCELADA (anulada porque o aprendiz foi selecionado em outra vaga, RF16-A7).
 --
 -- Dados antigos têm valores fora do enum (ex.: CONCLUIDA). Com eles, GET /api/v1/entrevistas
 -- responde 500 ("No enum constant StatusEntrevista.CONCLUIDA") e a tela de entrevistas não abre.
@@ -20,4 +20,4 @@ SET status = COALESCE(
           LIMIT 1),
         'AGENDADA')
 WHERE e.status IS NULL
-   OR e.status NOT IN ('AGENDADA', 'APROVADO', 'REPROVADO');
+   OR e.status NOT IN ('AGENDADA', 'APROVADO', 'REPROVADO', 'CANCELADA');

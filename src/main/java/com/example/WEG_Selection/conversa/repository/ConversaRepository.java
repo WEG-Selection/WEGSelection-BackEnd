@@ -34,4 +34,23 @@ public interface ConversaRepository extends
      */
     @EntityGraph(attributePaths = "competencias")
     List<Conversa> findByAprendizIdIn(Collection<Long> aprendizIds);
+
+    /**
+     * Conta quantas vezes cada competência foi marcada nas conversas de cada aprendiz.
+     * Cada linha traz {@code [aprendizId (Long), nome da competência (String), quantidade (Long)]}.
+     * Só nomes e contagens: o texto das conversas não sai daqui (constituição, regra 4).
+     *
+     * <p>Atende RF22-A3 (specs/008-aprendizes-do-autor-do-processo).</p>
+     *
+     * @param aprendizIds ids dos aprendizes
+     * @return linhas com aprendiz, competência e quantidade
+     */
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT c.aprendiz.id, t.nome, COUNT(c)
+        FROM Conversa c JOIN c.competencias t
+        WHERE c.aprendiz.id IN :aprendizIds
+        GROUP BY c.aprendiz.id, t.nome
+    """)
+    List<Object[]> contarCompetenciasPorAprendiz(
+            @org.springframework.data.repository.query.Param("aprendizIds") Collection<Long> aprendizIds);
 }

@@ -41,3 +41,4 @@ Regras que **nenhuma spec, código ou teste pode violar**. Se uma spec precisar 
 | 005 | Indicações, entrevistas e alocação | RF14, RF15, RF16, RF17 |
 | 006 | Indicadores | RF18, RF20 |
 | 007 | Histórico e carga de dados | RF21 + seed |
+| 008 | Aprendizes do autor do processo | RF22 |
