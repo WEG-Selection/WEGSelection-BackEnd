@@ -10,6 +10,7 @@ import com.example.WEG_Selection.entrevista.repository.ResultadoEntrevistaReposi
 import com.example.WEG_Selection.indicacao.model.Indicacao;
 import com.example.WEG_Selection.indicacao.model.enums.StatusIndicacao;
 import com.example.WEG_Selection.indicacao.repository.IndicacaoRepository;
+import com.example.WEG_Selection.indicacao.service.AnulacaoProcessosService;
 import com.example.WEG_Selection.notificacao.service.NotificacaoService;
 import com.example.WEG_Selection.oportunidade.repository.OportunidadeRepository;
 import com.example.WEG_Selection.usuario.repository.UsuarioRepository;
@@ -31,7 +32,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * Regras entre oportunidades no agendamento de entrevista: um aprendiz só pode ter uma
- * vaga e só faz uma entrevista por vez. Teste de regra puro, com dublês.
+ * vaga, mas pode ter entrevistas simultâneas em vagas diferentes (RF16-A6). Teste de
+ * regra puro, com dublês.
  */
 class EntrevistaRegrasEntreOportunidadesTest {
 
@@ -55,7 +57,8 @@ class EntrevistaRegrasEntreOportunidadesTest {
                 mock(UsuarioRepository.class),
                 mock(EntrevistaMapper.class),
                 mock(NotificacaoService.class),
-                mock(OportunidadeRepository.class)
+                mock(OportunidadeRepository.class),
+                mock(AnulacaoProcessosService.class)
         );
 
         // Dado: indicação INDICADA de um aprendiz, sem entrevista ainda
@@ -90,19 +93,22 @@ class EntrevistaRegrasEntreOportunidadesTest {
     }
 
     @Test
-    @DisplayName("RN-UMA-ENTREVISTA: com outra entrevista sem resultado, a nova não é agendada")
-    void agendar_recusa_quando_outra_entrevista_aguarda_resultado() {
-        // Dado
+    @DisplayName("RF16-A6: com outra entrevista de outra vaga sem resultado, a nova é agendada")
+    void rf16_a6_agendar_permite_entrevistas_simultaneas_em_vagas_diferentes() {
+        // Dado: outra indicação do aprendiz já EM_ENTREVISTA
         when(indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(
                 APRENDIZ_ID, StatusIndicacao.EM_ENTREVISTA, INDICACAO_ID)).thenReturn(true);
 
-        // Quando / Então
-        assertThrows(ConflitoException.class, this::agendar);
-        verify(entrevistaRepository, never()).save(any(Entrevista.class));
+        // Quando
+        agendar();
+
+        // Então
+        assertEquals(StatusIndicacao.EM_ENTREVISTA, indicacao.getStatus());
+        verify(entrevistaRepository).save(any(Entrevista.class));
     }
 
     @Test
-    @DisplayName("RN-UMA-ENTREVISTA: indicado em várias vagas, sem entrevista pendente, pode agendar")
+    @DisplayName("RF16-A6: indicado em várias vagas, sem entrevista pendente, pode agendar")
     void agendar_permite_quando_nao_ha_outra_entrevista_nem_aprovacao() {
         // Dado: nenhuma aprovação e nenhuma outra entrevista pendente (padrão dos dublês)
 
