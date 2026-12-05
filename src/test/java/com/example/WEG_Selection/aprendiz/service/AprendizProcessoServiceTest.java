@@ -6,6 +6,7 @@ import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
 import com.example.WEG_Selection.aprendiz.model.enums.SituacaoProcessoAprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.conversa.model.Conversa;
 import com.example.WEG_Selection.conversa.repository.ConversaRepository;
 import com.example.WEG_Selection.curso.model.Curso;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
@@ -149,6 +150,27 @@ class AprendizProcessoServiceTest {
         assertEquals("Comunicativo", dto.competencias().get(0).nome());
         assertEquals(3L, dto.competencias().get(0).quantidade());
         assertEquals(List.of("back-end", "dados"), dto.areasInteresse());
+    }
+
+    @Test
+    @DisplayName("RF22-A6: traz a conversa 'Vagas de interesse' mais recente; sem ela, null")
+    void rf22_a6_conversa_vagas_de_interesse_mais_recente() {
+        Aprendiz ana = aprendiz(1L, "Ana", ds, 20);
+        Aprendiz bruno = aprendiz(2L, "Bruno", ds, 30);
+        when(aprendizRepository.findAtivosComFormaturaEntre(any(), any())).thenReturn(List.of(ana, bruno));
+        when(indicacaoRepository.findByAprendizIdIn(any())).thenReturn(List.of());
+        when(conversaRepository.contarCompetenciasPorAprendiz(any())).thenReturn(List.of());
+        Conversa recente = Conversa.builder().aprendiz(ana).assunto("Vagas de interesse")
+                .conteudo("<p>Gosta de APIs</p>").dataConversa(OffsetDateTime.now()).build();
+        Conversa antiga = Conversa.builder().aprendiz(ana).assunto("vagas de interesse ")
+                .conteudo("<p>Antiga</p>").dataConversa(OffsetDateTime.now().minusDays(30)).build();
+        when(conversaRepository.buscarPorAssunto(any(), org.mockito.ArgumentMatchers.eq("vagas de interesse")))
+                .thenReturn(List.of(recente, antiga));
+
+        List<AprendizProcessoDTO> lista = service.listar(autor);
+
+        assertEquals("<p>Gosta de APIs</p>", lista.get(0).conversaVagasInteresse().conteudo());
+        assertEquals(null, lista.get(1).conversaVagasInteresse());
     }
 
     @Test

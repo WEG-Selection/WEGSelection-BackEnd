@@ -2,12 +2,14 @@ package com.example.WEG_Selection.aprendiz.service;
 
 import com.example.WEG_Selection.aprendiz.dto.processo.AprendizProcessoDTO;
 import com.example.WEG_Selection.aprendiz.dto.processo.CompetenciaContagemDTO;
+import com.example.WEG_Selection.aprendiz.dto.processo.ConversaVagasInteresseDTO;
 import com.example.WEG_Selection.aprendiz.dto.processo.HistoricoProcessoItemDTO;
 import com.example.WEG_Selection.aprendiz.model.Aprendiz;
 import com.example.WEG_Selection.aprendiz.model.AreaInteresse;
 import com.example.WEG_Selection.aprendiz.model.enums.SituacaoProcessoAprendiz;
 import com.example.WEG_Selection.aprendiz.repository.AprendizRepository;
 import com.example.WEG_Selection.compartilhado.escopo.service.EscopoService;
+import com.example.WEG_Selection.conversa.model.Conversa;
 import com.example.WEG_Selection.conversa.repository.ConversaRepository;
 import com.example.WEG_Selection.entrevista.model.Entrevista;
 import com.example.WEG_Selection.entrevista.model.enums.StatusEntrevista;
@@ -37,13 +39,14 @@ import java.util.stream.Collectors;
 /**
  * Visão do autor do processo sobre os aprendizes que estão para se formar: todos os
  * cursos (sem recorte por turma), a situação de cada um no processo e um resumo com
- * áreas de interesse, competências marcadas nas conversas e o histórico de indicações e
- * entrevistas. Não expõe notas, CPF nem o texto das conversas.
+ * áreas de interesse, competências marcadas nas conversas, o histórico de indicações e
+ * entrevistas e a última conversa "Vagas de interesse" (provisório, RF22-A6). Não expõe
+ * notas, CPF nem o texto das outras conversas.
  *
  * <p>Só leitura: nada é gravado. As consultas são feitas em lote (uma por tipo de dado),
  * sem uma consulta por aprendiz.</p>
  *
- * <p>Atende RF22-A1 a RF22-A5 (specs/008-aprendizes-do-autor-do-processo).</p>
+ * <p>Atende RF22-A1 a RF22-A6 (specs/008-aprendizes-do-autor-do-processo).</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -51,6 +54,12 @@ public class AprendizProcessoService {
 
     /** Janela de formatura considerada: hoje até hoje + 120 dias (mesma regra da indicação). */
     public static final int DIAS_ATE_A_FORMATURA = 120;
+
+    /**
+     * Título (assunto) da conversa em que o coordenador pergunta ao aprendiz as vagas de
+     * interesse. É uma das opções do título da conversa no front.
+     */
+    public static final String ASSUNTO_VAGAS_INTERESSE = "Vagas de interesse";
 
     private final AprendizRepository aprendizRepository;
     private final com.example.WEG_Selection.indicacao.repository.IndicacaoRepository indicacaoRepository;
@@ -99,12 +108,14 @@ public class AprendizProcessoService {
                 .collect(Collectors.toMap(Oportunidade::getId, Function.identity()));
 
         Map<Long, List<CompetenciaContagemDTO>> competencias = contarCompetencias(aprendizIds);
+        Map<Long, ConversaVagasInteresseDTO> conversasVagas = ultimaConversaVagasInteresse(aprendizIds);
 
         return aprendizes.stream()
                 .map(aprendiz -> paraDTO(aprendiz, hoje,
                         indicacoesPorAprendiz.getOrDefault(aprendiz.getId(), List.of()),
                         entrevistaPorIndicacao, oportunidades,
-                        competencias.getOrDefault(aprendiz.getId(), List.of())))
+                        competencias.getOrDefault(aprendiz.getId(), List.of()),
+                        conversasVagas.get(aprendiz.getId())))
                 .sorted(Comparator.comparing(AprendizProcessoDTO::dataFormatura)
                         .thenComparing(AprendizProcessoDTO::nome, Comparator.nullsLast(String::compareToIgnoreCase)))
                 .toList();
@@ -137,10 +148,28 @@ public class AprendizProcessoService {
         return porAprendiz;
     }
 
+    /**
+     * Última conversa "Vagas de interesse" de cada aprendiz. Exceção provisória à
+     * constituição, regra 4: só esta conversa sai para o autor do processo (RF22-A6), ainda
+     * a validar com a stakeholder. Para tirar, basta devolver um mapa vazio aqui.
+     */
+    private Map<Long, ConversaVagasInteresseDTO> ultimaConversaVagasInteresse(Set<Long> aprendizIds) {
+        Map<Long, ConversaVagasInteresseDTO> porAprendiz = new HashMap<>();
+        List<Conversa> conversas = conversaRepository.buscarPorAssunto(
+                aprendizIds, ASSUNTO_VAGAS_INTERESSE.toLowerCase());
+        for (Conversa conversa : conversas == null ? List.<Conversa>of() : conversas) {
+            // A lista vem da mais recente para a mais antiga: fica a primeira de cada aprendiz.
+            porAprendiz.putIfAbsent(conversa.getAprendiz().getId(),
+                    new ConversaVagasInteresseDTO(conversa.getDataConversa(), conversa.getConteudo()));
+        }
+        return porAprendiz;
+    }
+
     private AprendizProcessoDTO paraDTO(Aprendiz aprendiz, LocalDate hoje, List<Indicacao> indicacoes,
                                         Map<Long, Entrevista> entrevistaPorIndicacao,
                                         Map<Long, Oportunidade> oportunidades,
-                                        List<CompetenciaContagemDTO> competencias) {
+                                        List<CompetenciaContagemDTO> competencias,
+                                        ConversaVagasInteresseDTO conversaVagasInteresse) {
         Turma turma = aprendiz.getTurma();
 
         SituacaoProcessoAprendiz situacao = SituacaoProcessoAprendiz.calcular(
@@ -178,7 +207,8 @@ public class AprendizProcessoService {
                 entrevistasPendentes,
                 areas,
                 competencias,
-                historico);
+                historico,
+                conversaVagasInteresse);
     }
 
     private static HistoricoProcessoItemDTO paraHistorico(Indicacao indicacao, Entrevista entrevista,

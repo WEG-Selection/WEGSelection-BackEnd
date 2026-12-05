@@ -8,7 +8,7 @@ Dar ao autor do processo (hoje o Emerson) uma visão de todos os aprendizes que 
 ## 2. Regras
 - Entra quem está `ATIVO` e se forma entre hoje e os próximos **120 dias** (mesma janela da indicação). Quem se forma depois não aparece; selecionados continuam aparecendo.
 - Sem recorte por turma: o autor do processo vê todos os cursos. O coordenador, se usar a rota, vê só os cursos do escopo dele (constituição, regra 2).
-- O autor **não vê notas**, CPF nem o texto das conversas (constituição, regra 4). Vê só nomes e contagens das competências.
+- O autor **não vê notas**, CPF nem o texto das conversas (constituição, regra 4). Vê só nomes e contagens das competências. **Exceção provisória:** a última conversa com o título "Vagas de interesse" (RF22-A6), ainda a validar com a Natália.
 - Só leitura: a rota não grava nada.
 
 ## 3. Situação no processo (calculada, não gravada)
@@ -28,9 +28,9 @@ Vale a primeira que se aplica:
 - **RF22-A3** Cada aprendiz traz as `areasInteresse` ativas e as `competencias` marcadas nas conversas, com a quantidade de conversas que marcaram cada uma, da mais marcada para a menos marcada. O texto das conversas não é devolvido.
 - **RF22-A4** Cada aprendiz traz o `historico`: cada indicação com oportunidade (título e área), status, data e, se houver, a entrevista (data/hora e status), da mais recente para a mais antiga.
 - **RF22-A5** Exige `APRENDIZ_VISUALIZAR`; sem permissão → `403`. Coordenador recebe só os cursos do escopo dele.
+- **RF22-A6** *(provisório, a validar com a Natália)* Cada aprendiz traz `conversaVagasInteresse`: a conversa mais recente com o assunto "Vagas de interesse" (sem diferença de maiúsculas e espaços nas pontas), com data e texto; `null` se não houver. É a única conversa cujo texto sai nesta rota. Para desfazer, basta parar de preencher esse campo.
 
 ## 5. Fora de escopo (por enquanto)
-- Mostrar ao autor a conversa "Vagas de interesse" (a validar com a Natália; exigiria rever a regra 4, que hoje limita o texto de conversa a `CONVERSA_VISUALIZAR`).
 - Sugestão do autor ao coordenador (a validar com a Natália).
 
 ## 6. Dados

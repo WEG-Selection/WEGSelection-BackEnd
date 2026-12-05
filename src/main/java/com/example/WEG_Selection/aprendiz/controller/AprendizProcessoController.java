@@ -54,7 +54,8 @@ public class AprendizProcessoController {
                     + "todos), ordenados pela formatura mais próxima. Cada um traz a situação calculada "
                     + "(SELECIONADO, EM_ENTREVISTA, INDICADO, NAO_SELECIONADO ou DISPONIVEL), as áreas de "
                     + "interesse, as competências marcadas nas conversas com a contagem e o histórico de "
-                    + "indicações e entrevistas. Não traz notas, CPF nem texto de conversa (RF22)."
+                    + "indicações e entrevistas, e a última conversa 'Vagas de interesse' (provisório, RF22-A6). "
+                    + "Não traz notas, CPF nem o texto das outras conversas (RF22)."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Sucesso",

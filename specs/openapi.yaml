@@ -996,6 +996,13 @@ paths:
                           entrevistaId: {type: integer, format: int64}
                           entrevistaDataHora: {type: string, format: date-time}
                           entrevistaStatus: {type: string}
+                    conversaVagasInteresse:
+                      type: object
+                      nullable: true
+                      description: Provisório (RF22-A6). Última conversa 'Vagas de interesse'.
+                      properties:
+                        data: {type: string, format: date-time}
+                        conteudo: {type: string}
         '401':
           description: Não autenticado
           content:
