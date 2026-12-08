@@ -80,8 +80,7 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long>, Jpa
 
     /**
      * Verifica se o aprendiz tem outra indicação (diferente da informada) no status pedido.
-     * Usado para a regra "uma entrevista por vez": com outra indicação
-     * {@code EM_ENTREVISTA}, ainda sem resultado, não se agenda nova entrevista.
+     * Usado para a regra "um aprendiz só pode ter uma vaga" (com {@code APROVADA}).
      *
      * @param aprendizId  id do aprendiz
      * @param status      status procurado
@@ -89,6 +88,20 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long>, Jpa
      * @return {@code true} se existir outra indicação do aprendiz nesse status
      */
     boolean existsByAprendizIdAndStatusAndIdNot(Long aprendizId, StatusIndicacao status, Long indicacaoId);
+
+    /**
+     * Outras indicações do aprendiz (diferentes da informada) em um dos status pedidos.
+     * Usado para anular os processos em aberto quando o aprendiz é selecionado em uma
+     * vaga (RF16-A7, specs/005-indicacoes-entrevistas-alocacao).
+     *
+     * @param aprendizId  id do aprendiz
+     * @param status      status procurados (ex.: {@code INDICADA} e {@code EM_ENTREVISTA})
+     * @param indicacaoId indicação a desconsiderar (a selecionada)
+     * @return indicações encontradas
+     */
+    List<Indicacao> findByAprendizIdAndStatusInAndIdNot(Long aprendizId,
+                                                        java.util.Collection<StatusIndicacao> status,
+                                                        Long indicacaoId);
 
     /**
      * Indicações no status informado, com aprendiz, turma e curso carregados (lista de
@@ -110,4 +123,14 @@ public interface IndicacaoRepository extends JpaRepository<Indicacao, Long>, Jpa
      */
     @Query("SELECT DISTINCT i.aprendiz.id FROM Indicacao i WHERE i.status IN :status")
     java.util.Set<Long> findAprendizIdsComStatus(@Param("status") java.util.Collection<StatusIndicacao> status);
+
+    /**
+     * Todas as indicações dos aprendizes informados, em qualquer status. Usado para calcular
+     * a situação e o histórico de cada aprendiz na visão do autor do processo (RF22-A2,
+     * specs/008-aprendizes-do-autor-do-processo).
+     *
+     * @param aprendizIds ids dos aprendizes
+     * @return indicações desses aprendizes
+     */
+    List<Indicacao> findByAprendizIdIn(java.util.Collection<Long> aprendizIds);
 }

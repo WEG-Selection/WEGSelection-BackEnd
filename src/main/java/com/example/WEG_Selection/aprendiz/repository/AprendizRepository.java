@@ -366,4 +366,26 @@ public interface AprendizRepository extends JpaRepository<Aprendiz, Long> {
      */
     @Query("SELECT a.id, a.turma.id FROM Aprendiz a WHERE a.turma.id IN :turmaIds")
     List<Object[]> findIdsETurmaPorTurmas(@Param("turmaIds") Collection<Long> turmaIds);
+
+    /**
+     * Aprendizes {@code ATIVO} de todos os cursos que se formam entre as datas informadas,
+     * com turma, curso e áreas de interesse já carregados. Base da visão do autor do
+     * processo (RF22-A1, specs/008-aprendizes-do-autor-do-processo).
+     *
+     * @param dataInicial primeira data de formatura considerada (hoje)
+     * @param dataLimite  última data de formatura considerada (hoje + 120 dias)
+     * @return aprendizes que se formam no período
+     */
+    @Query("""
+        SELECT DISTINCT a FROM Aprendiz a
+        JOIN FETCH a.turma t
+        LEFT JOIN FETCH t.curso
+        LEFT JOIN FETCH a.areasInteresse
+        WHERE a.status = com.example.WEG_Selection.aprendiz.model.enums.StatusAprendiz.ATIVO
+          AND a.dataFimCurso IS NOT NULL
+          AND a.dataFimCurso >= :dataInicial
+          AND a.dataFimCurso <= :dataLimite
+    """)
+    List<Aprendiz> findAtivosComFormaturaEntre(@Param("dataInicial") LocalDate dataInicial,
+                                               @Param("dataLimite") LocalDate dataLimite);
 }

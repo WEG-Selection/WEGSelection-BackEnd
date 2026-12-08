@@ -67,4 +67,13 @@ public interface EntrevistaRepository extends JpaRepository<Entrevista, Long> {
      */
     @EntityGraph(attributePaths = {"indicacao", "agendadoPor", "resultado", "resultado.registradoPor", "agendadoPor.unidade", "resultado.registradoPor.unidade"})
     Optional<Entrevista> findById(Long id);
+
+    /**
+     * Entrevistas das indicações informadas (histórico do aprendiz, RF22-A4,
+     * specs/008-aprendizes-do-autor-do-processo).
+     *
+     * @param indicacaoIds ids das indicações
+     * @return entrevistas dessas indicações
+     */
+    List<Entrevista> findByIndicacaoIdIn(java.util.Collection<Long> indicacaoIds);
 }
