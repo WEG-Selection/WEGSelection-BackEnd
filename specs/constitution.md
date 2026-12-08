@@ -11,7 +11,7 @@ Regras que **nenhuma spec, código ou teste pode violar**. Se uma spec precisar 
 | 1 | **O sistema recomenda, o Coordenador decide.** O matching é consulta pura e nunca altera estado. Indicar exige ação humana explícita. | `GET /candidatos` não escreve nada; teste prova que consultar o ranking não cria indicação |
 | 2 | **Escopo antes de tudo.** Dado fora do escopo (unidade/turma) do usuário não é lido, listado, retornado nem enviado à IA. | Teste de escopo em cada listagem e detalhe; `403` no detalhe, omissão na lista |
 | 3 | **Acesso por permissão, definida pelo perfil.** Cada usuário tem um perfil (`usuario.role`) e cada perfil tem um conjunto fixo de permissões, declarado em **um único lugar** do código. Os endpoints verificam o **código da permissão**, nunca o nome do perfil. Proibido `if role == X` nos serviços. | Teste da matriz perfil → permissões e teste de endpoint por permissão; revisão de PR contra comparação direta de perfil |
-| 4 | **Dado sensível é protegido.** CPF sempre mascarado; dados pessoais, de contato e de saúde (ex.: PCD) nunca entram em log, no cálculo do matching nem em resposta de quem não tem permissão. Texto de conversa só para `CONVERSA_VISUALIZAR`. | Testes de máscara e de permissão; teste prova que PCD não altera o score |
+| 4 | **Dado sensível é protegido.** CPF sempre mascarado; dados pessoais, de contato e de saúde (ex.: PCD) nunca entram em log, no cálculo do matching nem em resposta de quem não tem permissão. Texto de conversa só para `CONVERSA_VISUALIZAR` (exceção validada com a stakeholder: a última conversa "Vagas de interesse", completa, para o autor do processo, RF22-A6). | Testes de máscara e de permissão; teste prova que PCD não altera o score |
 | 5 | **Todo estado é válido e rastreável.** Só existem transições previstas, sem duplicidade (ex.: mesma indicação ativa), e cada mudança grava em `historico_processo`. | Máquinas de estado testadas; índice único parcial; teste de auditoria por transição |
 
 ## Como trabalhamos (SDD)
@@ -41,3 +41,6 @@ Regras que **nenhuma spec, código ou teste pode violar**. Se uma spec precisar 
 | 005 | Indicações, entrevistas e alocação | RF14, RF15, RF16, RF17 |
 | 006 | Indicadores | RF18, RF20 |
 | 007 | Histórico e carga de dados | RF21 + seed |
+| 008 | Aprendizes do autor do processo | RF22 |
+| 009 | Correções do administrador | RF23 |
+| 010 | Observabilidade do administrador | RF24 |

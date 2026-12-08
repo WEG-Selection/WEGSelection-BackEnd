@@ -43,6 +43,7 @@ O sistema é dividido em dois repositórios:
    - abre o Docker Desktop, se estiver fechado;
    - libera as portas 3000, 8080 e 8025, parando o que estiver nelas;
    - sobe o banco, a API, o front-end e o Mailpit;
+   - completa o banco com os [dados de demonstração](#dados-de-demonstração) (só na primeira vez em cada banco);
    - abre o navegador quando o sistema estiver pronto.
 
 3. Na primeira vez leva alguns minutos (a API é compilada e o banco é restaurado). Depois, entre com um dos [usuários de teste](#2-usuários-de-teste).
@@ -55,7 +56,12 @@ cd WEGSelection-BackEnd
 docker compose -f docker/docker-compose.dev.yml up -d --build
 ```
 
-Aguarde alguns minutos e abra **http://localhost:3000**. Por esse caminho, as portas não são liberadas automaticamente (veja [Porta ocupada](#porta-ocupada)).
+Aguarde alguns minutos e abra **http://localhost:3000**. Por esse caminho, as portas não são liberadas automaticamente (veja [Porta ocupada](#porta-ocupada)) e os [dados de demonstração](#dados-de-demonstração) não entram sozinhos. Com a API no ar, aplique-os com:
+
+```bash
+docker cp docker/dev/dados-demonstracao.sql weg_dev_db:/tmp/dados-demonstracao.sql
+docker exec weg_dev_db psql -U weg -d weg_selection -v ON_ERROR_STOP=1 -q -f /tmp/dados-demonstracao.sql
+```
 
 ### Endereços
 
@@ -79,7 +85,9 @@ docker compose -f docker/docker-compose.dev.yml down -v           # parar e apag
 
 ### Porta ocupada
 
-O `iniciar.cmd` resolve sozinho: ele para os containers e encerra os programas que estiverem usando as portas 3000, 8080 ou 8025 antes de subir o sistema.
+O `iniciar.cmd` resolve sozinho: ele para os containers e tenta encerrar os programas que estiverem usando as portas 3000, 8080 ou 8025 antes de subir o sistema.
+
+Algumas portas não podem ser liberadas: um serviço do Windows (o **Grafana**, por exemplo, usa a 3000), um programa de outro usuário quando falta permissão de administrador, ou uma porta reservada pelo Windows. Nesses casos o `iniciar.cmd` usa **a próxima porta livre** (por exemplo, `http://localhost:3001`), avisa na janela qual porta escolheu e abre o navegador no endereço certo. Ele não encerra nem desinstala nada que você precise.
 
 Pelo `docker compose`, dá para escolher outras portas com as variáveis `PORTA_FRONT`, `PORTA_API` e `PORTA_EMAIL`:
 
@@ -118,6 +126,23 @@ Para ver o fluxo completo:
 4. Entre como **gestão** e registre a alocação do aprendiz aprovado.
 
 Os e-mails de cada etapa aparecem no Mailpit (http://localhost:8025).
+
+### Dados de demonstração
+
+O `iniciar.cmd` completa o banco local com dados fictícios para mostrar todas as funcionalidades. O script é [`docker/dev/dados-demonstracao.sql`](docker/dev/dados-demonstracao.sql): roda uma vez por banco e nunca no Neon.
+
+| O que entra | Onde ver |
+|---|---|
+| Turmas novas: **MI-78** (ativa, 15 aprendizes), **MA-78** (planejada) e **ME-75** (finalizada) | Turmas |
+| Notas por matéria de todos os aprendizes | Detalhe do aprendiz e ranking da turma |
+| Requisitos técnicos e comportamentais em todas as vagas abertas, com prazo futuro | Ranking de candidatos da vaga (como coordenador) |
+| Vagas novas de Química e Elétrica, e uma vaga cancelada | Oportunidades |
+| Entrevistas agendadas, aprovadas e reprovadas, indicação retirada, aprovado aguardando alocação e alocação ativa | Indicações, entrevistas, aprovados e painel |
+| Conversas com competências e histórico de cada etapa | Detalhe do aprendiz e histórico |
+
+As datas são relativas ao dia em que o script roda: as turmas que terminariam logo passam a terminar daqui a 90 dias, para que os aprendizes possam ser indicados.
+
+Para começar de novo com o banco original, zere o banco (`docker compose -f docker/docker-compose.dev.yml down -v`) e rode o `iniciar.cmd`.
 
 ## 3. Perfis e fluxo do processo
 

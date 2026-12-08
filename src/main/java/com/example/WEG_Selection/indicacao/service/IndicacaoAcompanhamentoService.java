@@ -57,6 +57,7 @@ public class IndicacaoAcompanhamentoService {
     private final OportunidadeRepository oportunidadeRepository;
     private final EscopoService escopoService;
     private final HistoricoService historicoService;
+    private final AnulacaoProcessosService anulacaoProcessosService;
 
     /**
      * Lista as indicações com os filtros informados, só com aprendizes no escopo do usuário
@@ -103,7 +104,8 @@ public class IndicacaoAcompanhamentoService {
      *
      * <p>{@code APROVADA}/{@code REPROVADA} não podem ser forçadas enquanto houver entrevista
      * {@code AGENDADA}: o resultado deve vir do registro da entrevista (RF16-A3). Ao aprovar,
-     * a oportunidade é finalizada se as vagas aprovadas alcançarem a quantidade (RF17-A3).</p>
+     * a oportunidade é finalizada se as vagas aprovadas alcançarem a quantidade (RF17-A3) e
+     * os outros processos em aberto do aprendiz são anulados (RF16-A7).</p>
      *
      * @param id      identificador da indicação
      * @param novo    status pedido
@@ -131,6 +133,7 @@ public class IndicacaoAcompanhamentoService {
 
         if (novo == APROVADA) {
             finalizarOportunidadeSeVagasPreenchidas(indicacao.getOportunidadeId());
+            anulacaoProcessosService.anularOutrosProcessos(indicacao, usuario);
         }
         return paraResposta(indicacao);
     }
@@ -190,14 +193,14 @@ public class IndicacaoAcompanhamentoService {
     }
 
     /**
-     * Mesmas regras do agendamento de entrevista, para a troca de status manual:
-     * um aprendiz só pode ter uma vaga (não vai para {@code EM_ENTREVISTA} nem
-     * {@code APROVADA} se já foi aprovado em outra) e uma entrevista por vez (não vai
-     * para {@code EM_ENTREVISTA} com outra entrevista ainda sem resultado).
+     * Mesma regra do agendamento de entrevista, para a troca de status manual: um
+     * aprendiz só pode ter uma vaga (não vai para {@code EM_ENTREVISTA} nem
+     * {@code APROVADA} se já foi aprovado em outra). Entrevistas simultâneas em vagas
+     * diferentes são permitidas (RF16-A6).
      *
      * @param indicacao indicação que vai mudar de status
      * @param novo      status pedido
-     * @throws ConflitoException se alguma regra for violada (409)
+     * @throws ConflitoException se o aprendiz já foi aprovado em outra vaga (409)
      */
     private void exigirRegrasEntreOportunidades(Indicacao indicacao, StatusIndicacao novo) {
         if ((novo != EM_ENTREVISTA && novo != APROVADA)
@@ -210,11 +213,6 @@ public class IndicacaoAcompanhamentoService {
         if (indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(aprendizId, APROVADA, indicacao.getId())) {
             throw new ConflitoException(
                     "O aprendiz " + nome + " já foi aprovado em outra vaga. Um aprendiz só pode ter uma vaga.");
-        }
-        if (novo == EM_ENTREVISTA
-                && indicacaoRepository.existsByAprendizIdAndStatusAndIdNot(aprendizId, EM_ENTREVISTA, indicacao.getId())) {
-            throw new ConflitoException(
-                    "O aprendiz " + nome + " tem uma entrevista de outra vaga aguardando resultado.");
         }
     }
 

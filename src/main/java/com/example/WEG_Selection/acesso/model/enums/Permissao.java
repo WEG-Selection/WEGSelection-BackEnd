@@ -36,5 +36,7 @@ public enum Permissao {
     INDICADORES_VISUALIZAR,
     HISTORICO_VISUALIZAR,
     USUARIO_GERENCIAR,
-    HISTORICO_COORDENADOR
+    HISTORICO_COORDENADOR,
+    /** Corrigir registros do processo feitos por engano (só o administrador, RF23). */
+    PROCESSO_CORRIGIR
 }
