@@ -119,7 +119,7 @@ class EntrevistaControllerTest extends ApiWebMvcTestBase {
     @Test
     @DisplayName("RF16-A2 · rejeita status de entrevista fora do enum")
     void rf16_a2_rejeita_status_entrevista_fora_do_enum() throws Exception {
-        String corpoComStatusInvalido = corpoValido().replace("AGENDADA", "CANCELADA");
+        String corpoComStatusInvalido = corpoValido().replace("AGENDADA", "INEXISTENTE");
 
         mockMvc.perform(comJson(post(ENTREVISTAS), corpoComStatusInvalido))
                 .andExpect(status().isBadRequest());

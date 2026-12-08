@@ -204,6 +204,16 @@ if (-not $pronto) {
     Falha "O sistema não respondeu. Veja os logs com: docker compose -f docker/docker-compose.dev.yml logs backend"
 }
 
+# Só depois da API no ar: ela completa o schema do backup (colunas novas) ao subir.
+# O script roda uma vez por banco; nas próximas vezes só confere a marca e sai.
+Etapa 'Conferindo os dados de demonstração (turmas, notas, vagas e processo seletivo)'
+$dadosDemo = Join-Path $PSScriptRoot 'dev\dados-demonstracao.sql'
+& docker cp $dadosDemo weg_dev_db:/tmp/dados-demonstracao.sql *> $null
+& docker exec weg_dev_db psql -U weg -d weg_selection -v ON_ERROR_STOP=1 -q -f /tmp/dados-demonstracao.sql
+if ($LASTEXITCODE -ne 0) {
+    Aviso 'Não deu para aplicar os dados de demonstração (o sistema funciona mesmo assim; veja a mensagem acima).'
+}
+
 Write-Host ''
 Write-Host 'WEG Selection rodando!' -ForegroundColor Green
 Write-Host "    Sistema:  http://localhost:$portaFront"
