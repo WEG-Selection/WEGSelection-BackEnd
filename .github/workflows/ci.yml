@@ -56,7 +56,7 @@ jobs:
 
       - name: Publicar relatórios de teste e cobertura
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: relatorios-testes
           path: |
@@ -86,7 +86,7 @@ jobs:
 
       - name: Publicar evidências
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: evidencias-nao-conformidades
           path: target/surefire-reports/
