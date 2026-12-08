@@ -126,7 +126,7 @@ paths:
       tags:
       - Acesso
       summary: Encerra a sessão e revoga o token atual
-      description: Permissão exigida: autenticado. Revoga o bearer token desta chamada imediatamente até sua expiração.
+      description: 'Permissão exigida: autenticado. Revoga o bearer token desta chamada imediatamente até sua expiração.'
       operationId: post_auth_logout
       x-permission: autenticado
       x-spec: '000'
@@ -999,7 +999,7 @@ paths:
                     conversaVagasInteresse:
                       type: object
                       nullable: true
-                      description: Provisório (RF22-A6). Última conversa 'Vagas de interesse'.
+                      description: Última conversa 'Vagas de interesse', com o texto completo (RF22-A6, validado com a stakeholder).
                       properties:
                         data: {type: string, format: date-time}
                         conteudo: {type: string}
@@ -3113,6 +3113,217 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /admin/correcoes/entrevistas/{id}/resultado:
+    post:
+      tags:
+      - Administração
+      summary: Corrige o resultado de uma entrevista já decidida
+      operationId: post_admin_correcoes_entrevistas_id_resultado
+      x-permission: PROCESSO_CORRIGIR
+      x-spec: '009'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [resultado, motivo]
+              properties:
+                resultado: {type: string, enum: [APROVADO, REPROVADO, PENDENTE]}
+                motivo: {type: string, maxLength: 200}
+                notificarAprendiz: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Corrigido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entidade: {type: string, enum: [ENTREVISTA, INDICACAO]}
+                  id: {type: integer, format: int64}
+                  statusAnterior: {type: string}
+                  statusNovo: {type: string}
+                  indicacaoId: {type: integer, format: int64}
+                  statusIndicacao: {type: string}
+                  indicacoesRestauradas: {type: array, items: {type: integer, format: int64}}
+                  indicacoesAnuladas: {type: array, items: {type: integer, format: int64}}
+                  entrevistasCanceladas: {type: array, items: {type: integer, format: int64}}
+                  oportunidadeReaberta: {type: integer, format: int64, nullable: true}
+                  aprendizNotificado: {type: boolean}
+        '400':
+          description: Dados inválidos (motivo ou resultado ausente)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Correção não permitida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/correcoes/indicacoes/{id}/desfazer:
+    post:
+      tags:
+      - Administração
+      summary: Desfaz uma indicação feita por engano (RETIRADA e cancela entrevistas agendadas)
+      operationId: post_admin_correcoes_indicacoes_id_desfazer
+      x-permission: PROCESSO_CORRIGIR
+      x-spec: '009'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo: {type: string, maxLength: 200}
+      responses:
+        '200':
+          description: Desfeita
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  entidade: {type: string, enum: [ENTREVISTA, INDICACAO]}
+                  id: {type: integer, format: int64}
+                  statusAnterior: {type: string}
+                  statusNovo: {type: string}
+                  indicacaoId: {type: integer, format: int64}
+                  statusIndicacao: {type: string}
+                  indicacoesRestauradas: {type: array, items: {type: integer, format: int64}}
+                  indicacoesAnuladas: {type: array, items: {type: integer, format: int64}}
+                  entrevistasCanceladas: {type: array, items: {type: integer, format: int64}}
+                  oportunidadeReaberta: {type: integer, format: int64, nullable: true}
+                  aprendizNotificado: {type: boolean}
+        '400':
+          description: Dados inválidos (motivo ou resultado ausente)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Não encontrado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Correção não permitida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /admin/dashboard/desempenho:
+    get:
+      tags:
+      - Administração
+      summary: Desempenho e saúde da API (contadores em memória desde a subida)
+      operationId: get_admin_dashboard_desempenho
+      x-permission: USUARIO_GERENCIAR
+      x-spec: '010'
+      responses:
+        '200':
+          description: Sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  monitoradoDesde: {type: string, format: date-time}
+                  tempoNoArSegundos: {type: integer, format: int64}
+                  requisicoes: {type: integer, format: int64}
+                  erros4xx: {type: integer, format: int64}
+                  erros5xx: {type: integer, format: int64}
+                  tempoMedioMs: {type: integer, format: int64}
+                  tempoP95Ms: {type: integer, format: int64}
+                  logins:
+                    type: object
+                    properties:
+                      sucesso: {type: integer, format: int64}
+                      falha: {type: integer, format: int64}
+                      bloqueados: {type: integer, format: int64}
+                  porMinuto:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        inicio: {type: string, format: date-time}
+                        requisicoes: {type: integer, format: int64}
+                        erros: {type: integer, format: int64}
+                        mediaMs: {type: integer, format: int64}
+                  rotasMaisLentas: {type: array, items: {$ref: '#/components/schemas/DesempenhoRota'}}
+                  rotasComMaisErros: {type: array, items: {$ref: '#/components/schemas/DesempenhoRota'}}
+                  banco:
+                    type: object
+                    properties:
+                      disponivel: {type: boolean}
+                      latenciaMs: {type: integer, format: int64}
+                  memoria:
+                    type: object
+                    properties:
+                      usadaMb: {type: integer, format: int64}
+                      maximaMb: {type: integer, format: int64}
+                      threads: {type: integer}
+        '401':
+          description: Não autenticado
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Sem permissão
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 components:
   securitySchemes:
     bearerAuth:
@@ -3120,6 +3331,15 @@ components:
       scheme: bearer
       bearerFormat: JWT
   schemas:
+    DesempenhoRota:
+      type: object
+      properties:
+        rota: {type: string, example: 'GET /api/v1/aprendizes/{id}'}
+        requisicoes: {type: integer, format: int64}
+        erros4xx: {type: integer, format: int64}
+        erros5xx: {type: integer, format: int64}
+        mediaMs: {type: integer, format: int64}
+        maximoMs: {type: integer, format: int64}
     ForgotPasswordRequest:
       type: object
       required: [email]

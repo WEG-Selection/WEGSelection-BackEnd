@@ -7,9 +7,9 @@ import java.time.OffsetDateTime;
 /**
  * Última conversa "Vagas de interesse" do aprendiz, mostrada ao autor do processo.
  *
- * <p>Exceção provisória à constituição, regra 4 (texto de conversa só para
- * {@code CONVERSA_VISUALIZAR}): liberada só para esta conversa, ainda a validar com a
- * stakeholder. Atende RF22-A6 (specs/008-aprendizes-do-autor-do-processo).</p>
+ * <p>Exceção à constituição, regra 4 (texto de conversa só para
+ * {@code CONVERSA_VISUALIZAR}), validada com a stakeholder em dez/2026: liberada só para
+ * esta conversa, com o texto completo. Atende RF22-A6 (specs/008-aprendizes-do-autor-do-processo).</p>
  *
  * @param data     quando a conversa aconteceu
  * @param conteudo texto da conversa (HTML do editor)

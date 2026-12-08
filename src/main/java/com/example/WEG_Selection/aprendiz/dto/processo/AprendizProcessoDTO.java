@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Aprendiz na visão do autor do processo: dados de identificação, formatura, situação no
  * processo e o resumo (áreas de interesse, competências e histórico). Não traz notas nem
- * CPF; de conversa, só a última "Vagas de interesse" (exceção provisória à regra 4, RF22-A6).
+ * CPF; de conversa, só a última "Vagas de interesse" (exceção à regra 4 validada com a stakeholder, RF22-A6).
  *
  * <p>Atende RF22 (specs/008-aprendizes-do-autor-do-processo).</p>
  *
@@ -56,7 +56,7 @@ public record AprendizProcessoDTO(
         List<CompetenciaContagemDTO> competencias,
         @Schema(description = "Indicações e entrevistas, da mais recente para a mais antiga")
         List<HistoricoProcessoItemDTO> historico,
-        @Schema(description = "Última conversa 'Vagas de interesse' (provisório, RF22-A6); null se não houver")
+        @Schema(description = "Última conversa 'Vagas de interesse' completa (RF22-A6); null se não houver")
         ConversaVagasInteresseDTO conversaVagasInteresse
 ) {
 }

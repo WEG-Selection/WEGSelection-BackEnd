@@ -162,9 +162,9 @@ class AprendizProcessoServiceTest {
         when(conversaRepository.contarCompetenciasPorAprendiz(any())).thenReturn(List.of());
         Conversa recente = Conversa.builder().aprendiz(ana).assunto("Vagas de interesse")
                 .conteudo("<p>Gosta de APIs</p>").dataConversa(OffsetDateTime.now()).build();
-        Conversa antiga = Conversa.builder().aprendiz(ana).assunto("vagas de interesse ")
+        Conversa antiga = Conversa.builder().aprendiz(ana).assunto("Vagas Interesse ")
                 .conteudo("<p>Antiga</p>").dataConversa(OffsetDateTime.now().minusDays(30)).build();
-        when(conversaRepository.buscarPorAssunto(any(), org.mockito.ArgumentMatchers.eq("vagas de interesse")))
+        when(conversaRepository.buscarPorAssuntos(any(), org.mockito.ArgumentMatchers.eq(AprendizProcessoService.ASSUNTOS_VAGAS_INTERESSE)))
                 .thenReturn(List.of(recente, antiga));
 
         List<AprendizProcessoDTO> lista = service.listar(autor);

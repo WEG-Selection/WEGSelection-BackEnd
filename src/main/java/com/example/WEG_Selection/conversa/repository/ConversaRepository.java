@@ -55,22 +55,22 @@ public interface ConversaRepository extends
             @org.springframework.data.repository.query.Param("aprendizIds") Collection<Long> aprendizIds);
 
     /**
-     * Conversas dos aprendizes informados cujo assunto é o informado (comparado sem
+     * Conversas dos aprendizes informados cujo assunto é um dos informados (comparado sem
      * diferença de maiúsculas e espaços nas pontas), da mais recente para a mais antiga.
      * Usado para a conversa "Vagas de interesse" no resumo do autor do processo
      * (RF22-A6, specs/008-aprendizes-do-autor-do-processo).
      *
      * @param aprendizIds ids dos aprendizes
-     * @param assunto     assunto em minúsculas (ex.: {@code "vagas de interesse"})
+     * @param assuntos    assuntos aceitos, em minúsculas (ex.: {@code "vagas de interesse"})
      * @return conversas encontradas, mais recentes primeiro
      */
     @org.springframework.data.jpa.repository.Query("""
         SELECT c FROM Conversa c
         WHERE c.aprendiz.id IN :aprendizIds
-          AND LOWER(TRIM(c.assunto)) = :assunto
+          AND LOWER(TRIM(c.assunto)) IN :assuntos
         ORDER BY c.dataConversa DESC
     """)
-    List<Conversa> buscarPorAssunto(
+    List<Conversa> buscarPorAssuntos(
             @org.springframework.data.repository.query.Param("aprendizIds") Collection<Long> aprendizIds,
-            @org.springframework.data.repository.query.Param("assunto") String assunto);
+            @org.springframework.data.repository.query.Param("assuntos") Collection<String> assuntos);
 }

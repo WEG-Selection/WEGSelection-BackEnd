@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
  * Visão do autor do processo sobre os aprendizes que estão para se formar: todos os
  * cursos (sem recorte por turma), a situação de cada um no processo e um resumo com
  * áreas de interesse, competências marcadas nas conversas, o histórico de indicações e
- * entrevistas e a última conversa "Vagas de interesse" (provisório, RF22-A6). Não expõe
+ * entrevistas e a última conversa "Vagas de interesse" completa (RF22-A6). Não expõe
  * notas, CPF nem o texto das outras conversas.
  *
  * <p>Só leitura: nada é gravado. As consultas são feitas em lote (uma por tipo de dado),
@@ -60,6 +60,12 @@ public class AprendizProcessoService {
      * interesse. É uma das opções do título da conversa no front.
      */
     public static final String ASSUNTO_VAGAS_INTERESSE = "Vagas de interesse";
+
+    /**
+     * Assuntos aceitos como "Vagas de interesse", em minúsculas: o título oficial e a forma
+     * "Vagas Interesse", usada nas conversas já cadastradas (RF22-A6).
+     */
+    public static final List<String> ASSUNTOS_VAGAS_INTERESSE = List.of("vagas de interesse", "vagas interesse");
 
     private final AprendizRepository aprendizRepository;
     private final com.example.WEG_Selection.indicacao.repository.IndicacaoRepository indicacaoRepository;
@@ -149,14 +155,14 @@ public class AprendizProcessoService {
     }
 
     /**
-     * Última conversa "Vagas de interesse" de cada aprendiz. Exceção provisória à
-     * constituição, regra 4: só esta conversa sai para o autor do processo (RF22-A6), ainda
-     * a validar com a stakeholder. Para tirar, basta devolver um mapa vazio aqui.
+     * Última conversa "Vagas de interesse" de cada aprendiz. Exceção à
+     * constituição, regra 4, validada com a stakeholder: só esta conversa sai para o autor
+     * do processo, com o texto completo (RF22-A6).
      */
     private Map<Long, ConversaVagasInteresseDTO> ultimaConversaVagasInteresse(Set<Long> aprendizIds) {
         Map<Long, ConversaVagasInteresseDTO> porAprendiz = new HashMap<>();
-        List<Conversa> conversas = conversaRepository.buscarPorAssunto(
-                aprendizIds, ASSUNTO_VAGAS_INTERESSE.toLowerCase());
+        List<Conversa> conversas = conversaRepository.buscarPorAssuntos(
+                aprendizIds, ASSUNTOS_VAGAS_INTERESSE);
         for (Conversa conversa : conversas == null ? List.<Conversa>of() : conversas) {
             // A lista vem da mais recente para a mais antiga: fica a primeira de cada aprendiz.
             porAprendiz.putIfAbsent(conversa.getAprendiz().getId(),
