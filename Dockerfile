@@ -12,7 +12,7 @@
 # =============================================================================
 
 # ---------------------------------------------------------------- 1. Build
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /build
 
 # Dependências primeiro, em camada separada: mudar só o código não baixa tudo de novo.
