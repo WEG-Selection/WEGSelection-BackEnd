@@ -28,7 +28,7 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q clean package -DskipTests \
     && java -Djarmode=tools -jar app.jar extract --layers --destination extraido
 
 # ---------------------------------------------------------------- 2. Runtime
-FROM eclipse-temurin:21-jre AS runtime
+FROM eclipse-temurin:25-jre AS runtime
 
 # Usuário e grupo próprios, sem privilégios de administrador (não roda como root).
 RUN groupadd --system --gid 1001 weg \
