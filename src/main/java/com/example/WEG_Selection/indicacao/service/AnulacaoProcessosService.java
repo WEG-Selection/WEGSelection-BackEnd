@@ -35,7 +35,7 @@ import java.util.Set;
 public class AnulacaoProcessosService {
 
     /** Motivo gravado na indicação anulada e no histórico. */
-    static final String MOTIVO = "SELECIONADO_EM_OUTRA_VAGA";
+    public static final String MOTIVO = "SELECIONADO_EM_OUTRA_VAGA";
 
     private static final Set<StatusIndicacao> EM_ABERTO =
             EnumSet.of(StatusIndicacao.INDICADA, StatusIndicacao.EM_ENTREVISTA);

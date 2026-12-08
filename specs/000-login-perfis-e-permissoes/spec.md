@@ -70,6 +70,7 @@ Autenticar usuários, gerenciar colaboradores e controlar o que cada um pode faz
 | `HISTORICO_VISUALIZAR` | | | ✔ |
 | `HISTORICO_COORDENADOR` (histórico das indicações do próprio coordenador, PR #336) | ✔ | | |
 | `USUARIO_GERENCIAR` | | | |
+| `PROCESSO_CORRIGIR` (corrigir resultado de entrevista e desfazer indicação, spec 009) | | | |
 
 ## 5. API
 `POST /auth/login` · `POST /auth/forgot-password` · `POST /auth/reset-password` · `POST /auth/logout` · `GET /auth/me` · `GET|POST /usuarios` · `GET|PATCH /usuarios/{id}` · `PUT /usuarios/{id}/escopo` · `GET /usuarios/{id}/permissoes` · `GET /perfis` (perfis e suas permissões)

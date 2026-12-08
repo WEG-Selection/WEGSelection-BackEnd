@@ -1,11 +1,13 @@
 package com.example.WEG_Selection.admin.controller;
 
 import com.example.WEG_Selection.admin.dto.AdminResumoDTO;
+import com.example.WEG_Selection.admin.dto.DesempenhoDTO;
 import com.example.WEG_Selection.admin.dto.FalhaEmailDTO;
 import com.example.WEG_Selection.admin.dto.FalhaLoginDTO;
 import com.example.WEG_Selection.admin.dto.PendenciaDTO;
 import com.example.WEG_Selection.admin.dto.UsuarioProblemaDTO;
 import com.example.WEG_Selection.admin.service.AdminDashboardService;
+import com.example.WEG_Selection.admin.service.AdminDesempenhoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -26,7 +28,7 @@ import java.util.List;
 
 /**
  * Dashboard do administrador ({@code /api/v1/admin/dashboard/**}): usuários com problema,
- * falhas de login e de e-mail e pendências do processo seletivo.
+ * falhas de login e de e-mail, pendências do processo seletivo e desempenho da API.
  *
  * <p>Somente leitura. Exige {@code USUARIO_GERENCIAR}, que pela matriz da spec 000 só o
  * administrador tem.</p>
@@ -40,6 +42,7 @@ import java.util.List;
 public class AdminDashboardController {
 
     private final AdminDashboardService service;
+    private final AdminDesempenhoService desempenhoService;
 
     /**
      * Cards do dashboard.
@@ -184,5 +187,34 @@ public class AdminDashboardController {
     })
     public ResponseEntity<List<PendenciaDTO>> pendencias() {
         return ResponseEntity.ok(service.pendencias());
+    }
+
+    /**
+     * Desempenho e saúde da API.
+     *
+     * @return {@code 200} com o desempenho desde a subida da API
+     */
+    @GetMapping("/desempenho")
+    @Operation(
+            summary = "Desempenho da API",
+            operationId = "get_admin_dashboard_desempenho",
+            description = "Permissão exigida: USUARIO_GERENCIAR. Requisições, erros 4xx e 5xx, tempo médio "
+                    + "e percentil 95, logins (aceitos, recusados e bloqueados), linha do tempo dos últimos "
+                    + "60 minutos, as 5 rotas mais lentas e as 5 com mais erros, situação do banco e "
+                    + "memória da JVM. Contadores em memória desde monitoradoDesde (RF24-A1 a RF24-A4)."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Sucesso",
+                    content = @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = DesempenhoDTO.class))),
+            @ApiResponse(responseCode = "401", description = "Não autenticado",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "403", description = "Sem permissão",
+                    content = @Content(mediaType = "application/problem+json",
+                            schema = @Schema(implementation = ProblemDetail.class)))
+    })
+    public ResponseEntity<DesempenhoDTO> desempenho() {
+        return ResponseEntity.ok(desempenhoService.desempenho());
     }
 }
