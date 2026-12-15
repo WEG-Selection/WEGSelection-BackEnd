@@ -20,8 +20,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * E-mail de apresentação para novos usuários, com login, senha pré-cadastrada e link
- * para a tela de login. Dados fictícios no domínio {@code .test}.
+ * E-mail de apresentação para novos usuários, com login, senha pré-cadastrada e links
+ * para a tela de login e para a página de boas-vindas. Dados fictícios no domínio {@code .test}.
  */
 @DisplayName("NotificacaoUsuarioService · apresentação do WEG Selection")
 class NotificacaoUsuarioServiceTest {
@@ -40,7 +40,7 @@ class NotificacaoUsuarioServiceTest {
     }
 
     @Test
-    @DisplayName("CT-NOT-40 · envia login e link da tela de login, sem a senha (N-17)")
+    @DisplayName("CT-NOT-40 · envia login, link do login e da página de boas-vindas, sem a senha (N-17)")
     @SuppressWarnings("unchecked")
     void enviaDadosDeAcesso() throws Exception {
         // Dado
@@ -58,7 +58,8 @@ class NotificacaoUsuarioServiceTest {
                 .containsEntry("nomeDestinatario", "Usuária Fictícia")
                 .containsEntry("emailLogin", "usuaria@ficticio.test")
                 .doesNotContainKey("senhaInicial")
-                .containsEntry("urlLogin", "http://frontend.ficticio.test/login");
+                .containsEntry("urlLogin", "http://frontend.ficticio.test/login")
+                .containsEntry("urlBoasVindas", "http://frontend.ficticio.test/bem-vindo");
 
         String html = new EmailTemplateService().renderizar("apresentacao-weg-selection.html", variaveis.getValue());
         assertThat(html)
@@ -66,6 +67,8 @@ class NotificacaoUsuarioServiceTest {
                 .doesNotContain("Senha pré-cadastrada")
                 .contains("Esqueci minha senha")
                 .contains("http://frontend.ficticio.test/login")
+                .contains("href=\"http://frontend.ficticio.test/bem-vindo\"")
+                .doesNotContain("github.com/WEG-Selection")
                 .doesNotContain("{{");
     }
 }
