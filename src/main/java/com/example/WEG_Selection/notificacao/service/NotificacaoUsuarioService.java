@@ -15,7 +15,8 @@ import java.util.Map;
 /**
  * Monta e envia o e-mail de apresentação do WEG Selection para um usuário recém-cadastrado,
  * com o login, a senha pré-cadastrada e a orientação para trocá-la pelo
- * "Esqueci minha senha" da tela de login.
+ * "Esqueci minha senha" da tela de login, e o link para a página de boas-vindas
+ * ({@code /bem-vindo}), onde a pessoa entende o sistema e tira dúvidas.
  *
  * <p>A senha em texto puro só é usada para montar o corpo do e-mail: não é gravada,
  * não aparece em log e não volta em nenhuma resposta da API (RF01-A5).</p>
@@ -56,7 +57,8 @@ public class NotificacaoUsuarioService {
         Map<String, ?> variaveis = Map.of(
                 "nomeDestinatario", valorOuPadrao(usuario.getNome(), "colaborador(a)"),
                 "emailLogin", usuario.getEmail().trim(),
-                "urlLogin", urlLogin(),
+                "urlLogin", urlFrontend("/login"),
+                "urlBoasVindas", urlFrontend("/bem-vindo"),
                 "emailContato", valorOuPadrao(emailContato, "centroweg@weg.net")
         );
 
@@ -74,16 +76,17 @@ public class NotificacaoUsuarioService {
     }
 
     /**
-     * Endereço da tela de login do front-end, sem barra duplicada.
+     * Monta o endereço de uma página do front-end, sem barra duplicada.
      *
-     * @return URL completa da tela de login
+     * @param caminho caminho da página, começando com "/" (ex.: "/login", "/bem-vindo")
+     * @return URL completa da página
      */
-    private String urlLogin() {
+    private String urlFrontend(String caminho) {
         String base = valorOuPadrao(frontendUrl, "http://localhost:3000").trim();
         while (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
-        return base + "/login";
+        return base + caminho;
     }
 
     private String valorOuPadrao(String valor, String padrao) {
